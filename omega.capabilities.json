@@ -1,61 +1,39 @@
 {
   "protocol": "omega-project-capabilities/v0",
   "metadata": {
-    "source": "omega init",
+    "source": "m0lt",
     "agentId": "m0lt",
-    "note": "Generated declarations for the capabilities this spec references. The tools are STUBS: they return a receipt marked stubbed/replaceBeforeProduction, never real work. Implement them in tools.ts (the SDK path, `pnpm start`) and delete the matching entry here before release."
+    "note": "M0LT night shift tools. All start as STUBS. Implement each in tools.ts, then delete its entry here. No tool requires human approval: every rule is enforced in code."
   },
   "tools": [
     {
-      "name": "approval_request",
-      "description": "Create a reviewable approval request before external action.",
+      "name": "clone_target_repo",
+      "description": "Clone (or update) the target repo into work/<runId>/. Safe to repeat.",
       "inputSchema": {
         "type": "object",
-        "additionalProperties": true
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "repoUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId",
+          "repoUrl"
+        ],
+        "additionalProperties": false
       },
       "annotations": {
-        "title": "Approval Request",
+        "title": "Clone Target Repo",
         "readOnly": false,
-        "destructive": false,
-        "idempotent": true,
-        "risk": "high",
-        "approval": {
-          "mode": "always",
-          "reason": "Generated approval or handoff tool stub must be reviewed before external action."
-        },
-        "evidence": {
-          "required": true,
-          "kinds": [
-            "argument_keys",
-            "content_preview"
-          ],
-          "maxPreviewChars": 1200
-        },
-        "provenance": {
-          "kind": "local",
-          "source": "omega init"
-        }
-      },
-      "result": {
-        "scaffoldStatus": "approval_required"
-      }
-    },
-    {
-      "name": "search_docs",
-      "description": "Search reviewed documentation.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": true
-      },
-      "annotations": {
-        "title": "Search Docs",
-        "readOnly": true,
         "destructive": false,
         "idempotent": true,
         "risk": "low",
         "approval": {
           "mode": "never",
-          "reason": "Generated read-only scaffold tool."
+          "reason": "Only writes inside work/. Unattended by design."
         },
         "evidence": {
           "required": true,
@@ -67,7 +45,7 @@
         },
         "provenance": {
           "kind": "local",
-          "source": "omega init"
+          "source": "m0lt"
         }
       },
       "result": {
@@ -75,21 +53,29 @@
       }
     },
     {
-      "name": "create_ticket",
-      "description": "Draft or create a support ticket after approval policy is satisfied.",
+      "name": "read_manifest",
+      "description": "Read package.json and the lockfile; return every dependency with its current version and whether it is a devDependency.",
       "inputSchema": {
         "type": "object",
-        "additionalProperties": true
+        "properties": {
+          "runId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "additionalProperties": false
       },
       "annotations": {
-        "title": "Create Ticket",
+        "title": "Read Manifest",
         "readOnly": true,
         "destructive": false,
         "idempotent": true,
         "risk": "low",
         "approval": {
           "mode": "never",
-          "reason": "Generated read-only scaffold tool."
+          "reason": "Read-only."
         },
         "evidence": {
           "required": true,
@@ -101,7 +87,395 @@
         },
         "provenance": {
           "kind": "local",
-          "source": "omega init"
+          "source": "m0lt"
+        }
+      },
+      "result": {
+        "scaffoldStatus": "stubbed"
+      }
+    },
+    {
+      "name": "get_latest_stable",
+      "description": "Ask the npm registry for the newest STABLE version of a package (no beta, alpha, rc or canary).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "current": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "current"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Latest Stable",
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "risk": "low",
+        "approval": {
+          "mode": "never",
+          "reason": "Read-only public API."
+        },
+        "evidence": {
+          "required": true,
+          "kinds": [
+            "argument_keys",
+            "content_preview"
+          ],
+          "maxPreviewChars": 1200
+        },
+        "provenance": {
+          "kind": "local",
+          "source": "m0lt"
+        }
+      },
+      "result": {
+        "scaffoldStatus": "stubbed"
+      }
+    },
+    {
+      "name": "query_osv",
+      "description": "Check a package version against OSV.dev for known vulnerabilities; return advisory ids, severity and the lowest fixed version.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Query OSV",
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "risk": "low",
+        "approval": {
+          "mode": "never",
+          "reason": "Read-only public API."
+        },
+        "evidence": {
+          "required": true,
+          "kinds": [
+            "argument_keys",
+            "content_preview"
+          ],
+          "maxPreviewChars": 1200
+        },
+        "provenance": {
+          "kind": "local",
+          "source": "m0lt"
+        }
+      },
+      "result": {
+        "scaffoldStatus": "stubbed"
+      }
+    },
+    {
+      "name": "test_upgrade",
+      "description": "Bump ONE package in a fresh Podman container and run install, build and test. Returns pass/fail per stage and failing test output. Checkpointed by (runId, package, version, branch).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId",
+          "name",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Test Upgrade",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true,
+        "risk": "medium",
+        "approval": {
+          "mode": "never",
+          "reason": "Runs only inside a throwaway Podman container; nothing touches the host or the repo's main branch."
+        },
+        "evidence": {
+          "required": true,
+          "kinds": [
+            "argument_keys",
+            "content_preview"
+          ],
+          "maxPreviewChars": 1200
+        },
+        "provenance": {
+          "kind": "local",
+          "source": "m0lt"
+        }
+      },
+      "result": {
+        "scaffoldStatus": "stubbed"
+      }
+    },
+    {
+      "name": "tirion_fix",
+      "description": "Ask Tirion to patch the code so the upgrade passes, given the failing test output. Commits on a local branch m0lt/fix-<package>-<version>.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "failingOutput": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          }
+        },
+        "required": [
+          "runId",
+          "name",
+          "version",
+          "failingOutput",
+          "attempt"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Tirion Fix",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false,
+        "risk": "medium",
+        "approval": {
+          "mode": "never",
+          "reason": "Only edits a local fix branch in work/. Max 2 attempts per package."
+        },
+        "evidence": {
+          "required": true,
+          "kinds": [
+            "argument_keys",
+            "content_preview"
+          ],
+          "maxPreviewChars": 1200
+        },
+        "provenance": {
+          "kind": "local",
+          "source": "m0lt"
+        }
+      },
+      "result": {
+        "scaffoldStatus": "stubbed"
+      }
+    },
+    {
+      "name": "push_fix_branch",
+      "description": "Push a m0lt/fix-* branch to the target repo so SonarQube Cloud analyses it. Refuses any branch not starting with m0lt/fix-.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId",
+          "branch"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Push Fix Branch",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true,
+        "risk": "medium",
+        "approval": {
+          "mode": "never",
+          "reason": "Policy: only m0lt/fix-* branches, never main. Unattended by design."
+        },
+        "evidence": {
+          "required": true,
+          "kinds": [
+            "argument_keys",
+            "content_preview"
+          ],
+          "maxPreviewChars": 1200
+        },
+        "provenance": {
+          "kind": "local",
+          "source": "m0lt"
+        }
+      },
+      "result": {
+        "scaffoldStatus": "stubbed"
+      }
+    },
+    {
+      "name": "get_sonar_gate",
+      "description": "Read the SonarQube Cloud quality gate status (passed or failed) for a branch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "branch": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "branch"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Sonar Gate",
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "risk": "low",
+        "approval": {
+          "mode": "never",
+          "reason": "Read-only API."
+        },
+        "evidence": {
+          "required": true,
+          "kinds": [
+            "argument_keys",
+            "content_preview"
+          ],
+          "maxPreviewChars": 1200
+        },
+        "provenance": {
+          "kind": "local",
+          "source": "m0lt"
+        }
+      },
+      "result": {
+        "scaffoldStatus": "stubbed"
+      }
+    },
+    {
+      "name": "build_report",
+      "description": "Assemble the Morning Report JSON for a run from the checkpoint store, in the contract shape used by /api/reports/:runId.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Build Report",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true,
+        "risk": "low",
+        "approval": {
+          "mode": "never",
+          "reason": "Writes only to the local report store."
+        },
+        "evidence": {
+          "required": true,
+          "kinds": [
+            "argument_keys",
+            "content_preview"
+          ],
+          "maxPreviewChars": 1200
+        },
+        "provenance": {
+          "kind": "local",
+          "source": "m0lt"
+        }
+      },
+      "result": {
+        "scaffoldStatus": "stubbed"
+      }
+    },
+    {
+      "name": "post_discord",
+      "description": "Post the headline and the report link to the team's Discord webhook. Posts at most once per run.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "reportUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId",
+          "headline",
+          "reportUrl"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Post Discord",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true,
+        "risk": "low",
+        "approval": {
+          "mode": "never",
+          "reason": "Team's own channel; once per run. Unattended by design."
+        },
+        "evidence": {
+          "required": true,
+          "kinds": [
+            "argument_keys",
+            "content_preview"
+          ],
+          "maxPreviewChars": 1200
+        },
+        "provenance": {
+          "kind": "local",
+          "source": "m0lt"
         }
       },
       "result": {
@@ -109,16 +483,5 @@
       }
     }
   ],
-  "skills": [
-    {
-      "name": "approval-aware-execution",
-      "version": "0.0.0-omega-init",
-      "description": "Generated scaffold skill for approval-aware-execution. Replace with a reviewed manifest before release.",
-      "instructions": "Treat \"approval-aware-execution\" as capability intent generated from the project brief, not as reviewed policy. When the task calls for approval aware execution, plan the step explicitly, use only the tools this agent declares, and cite the evidence each returns. Replace this generated manifest with a reviewed one before release.",
-      "metadata": {
-        "source": "omega init",
-        "preview": true
-      }
-    }
-  ]
+  "skills": []
 }
