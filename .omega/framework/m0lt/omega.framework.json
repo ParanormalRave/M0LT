@@ -2,7 +2,7 @@
   "files": [
     {
       "artifactId": "agent_spec_m0lt-json",
-      "fingerprint": "fnv1a64:e01f1d1a8cf91096",
+      "fingerprint": "fnv1a64:78735b6984afeb8f",
       "id": "m0lt",
       "kind": "agent_spec",
       "metadata": {
@@ -15,11 +15,96 @@
         }
       },
       "path": ".omega/framework/m0lt/agents/m0lt.json",
-      "uri": "omega://framework/m0lt-framework/agents/m0lt.json"
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/m0lt.json"
+    },
+    {
+      "artifactId": "agent_spec_scout-json",
+      "fingerprint": "fnv1a64:6a7e905bc0834247",
+      "id": "scout",
+      "kind": "agent_spec",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "scout",
+            "kind": "agent_spec"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/agents/scout.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/scout.json"
+    },
+    {
+      "artifactId": "agent_spec_sentry-json",
+      "fingerprint": "fnv1a64:45470566295c29db",
+      "id": "sentry",
+      "kind": "agent_spec",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "sentry",
+            "kind": "agent_spec"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/agents/sentry.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/sentry.json"
+    },
+    {
+      "artifactId": "agent_spec_tester-json",
+      "fingerprint": "fnv1a64:abde82f950cc0e43",
+      "id": "tester",
+      "kind": "agent_spec",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "tester",
+            "kind": "agent_spec"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/agents/tester.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/tester.json"
+    },
+    {
+      "artifactId": "agent_spec_fixer-json",
+      "fingerprint": "fnv1a64:c6cd8cec09b197c2",
+      "id": "fixer",
+      "kind": "agent_spec",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "fixer",
+            "kind": "agent_spec"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/agents/fixer.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/fixer.json"
+    },
+    {
+      "artifactId": "agent_spec_herald-json",
+      "fingerprint": "fnv1a64:15a6d8cd55766ddf",
+      "id": "herald",
+      "kind": "agent_spec",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "herald",
+            "kind": "agent_spec"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/agents/herald.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/herald.json"
     },
     {
       "artifactId": "workflow_m0lt-workflow-json",
-      "fingerprint": "fnv1a64:3dc6c07d7f85ce1f",
+      "fingerprint": "fnv1a64:7bb18e1d02df767c",
       "id": "m0lt-workflow",
       "kind": "workflow",
       "metadata": {
@@ -32,91 +117,260 @@
         }
       },
       "path": ".omega/framework/m0lt/workflows/m0lt-workflow.json",
-      "uri": "omega://framework/m0lt-framework/workflows/m0lt-workflow.json"
+      "uri": "omega://framework/m0lt-night-shift-framework/workflows/m0lt-workflow.json"
     },
     {
-      "artifactId": "eval_m0lt-framework-m0lt-agent-eval-json",
-      "fingerprint": "fnv1a64:600d022ba69cf602",
-      "id": "m0lt-framework-m0lt-agent-eval",
+      "artifactId": "eval_m0lt-night-shift-framework-m0lt-agent-eval-json",
+      "fingerprint": "fnv1a64:a72c9245f7e75727",
+      "id": "m0lt-night-shift-framework-m0lt-agent-eval",
       "kind": "eval_suite",
       "metadata": {
         "omega": {
           "framework": {
             "contentType": "application/json",
-            "id": "m0lt-framework-m0lt-agent-eval",
+            "id": "m0lt-night-shift-framework-m0lt-agent-eval",
             "kind": "eval_suite"
           }
         }
       },
-      "path": ".omega/framework/m0lt/evals/m0lt-framework-m0lt-agent-eval.json",
-      "uri": "omega://framework/m0lt-framework/evals/m0lt-framework-m0lt-agent-eval.json"
+      "path": ".omega/framework/m0lt/evals/m0lt-night-shift-framework-m0lt-agent-eval.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-m0lt-agent-eval.json"
     },
     {
-      "artifactId": "eval_m0lt-framework-m0lt-workflow-workflow-eval-json",
-      "fingerprint": "fnv1a64:b75e7f9740c9e788",
-      "id": "m0lt-framework-m0lt-workflow-workflow-eval",
+      "artifactId": "eval_m0lt-night-shift-framework-scout-agent-eval-json",
+      "fingerprint": "fnv1a64:73cf3f2c1ed4bf27",
+      "id": "m0lt-night-shift-framework-scout-agent-eval",
+      "kind": "eval_suite",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-night-shift-framework-scout-agent-eval",
+            "kind": "eval_suite"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/evals/m0lt-night-shift-framework-scout-agent-eval.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-scout-agent-eval.json"
+    },
+    {
+      "artifactId": "eval_m0lt-night-shift-framework-sentry-agent-eval-json",
+      "fingerprint": "fnv1a64:a6eb0a0256a0f283",
+      "id": "m0lt-night-shift-framework-sentry-agent-eval",
+      "kind": "eval_suite",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-night-shift-framework-sentry-agent-eval",
+            "kind": "eval_suite"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/evals/m0lt-night-shift-framework-sentry-agent-eval.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-sentry-agent-eval.json"
+    },
+    {
+      "artifactId": "eval_m0lt-night-shift-framework-tester-agent-eval-json",
+      "fingerprint": "fnv1a64:4a8fdf5faa03bc9f",
+      "id": "m0lt-night-shift-framework-tester-agent-eval",
+      "kind": "eval_suite",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-night-shift-framework-tester-agent-eval",
+            "kind": "eval_suite"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/evals/m0lt-night-shift-framework-tester-agent-eval.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-tester-agent-eval.json"
+    },
+    {
+      "artifactId": "eval_m0lt-night-shift-framework-fixer-agent-eval-json",
+      "fingerprint": "fnv1a64:d72086853a7c3d07",
+      "id": "m0lt-night-shift-framework-fixer-agent-eval",
+      "kind": "eval_suite",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-night-shift-framework-fixer-agent-eval",
+            "kind": "eval_suite"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/evals/m0lt-night-shift-framework-fixer-agent-eval.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-fixer-agent-eval.json"
+    },
+    {
+      "artifactId": "eval_m0lt-night-shift-framework-herald-agent-eval-json",
+      "fingerprint": "fnv1a64:416e997d426b9859",
+      "id": "m0lt-night-shift-framework-herald-agent-eval",
+      "kind": "eval_suite",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-night-shift-framework-herald-agent-eval",
+            "kind": "eval_suite"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/evals/m0lt-night-shift-framework-herald-agent-eval.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-herald-agent-eval.json"
+    },
+    {
+      "artifactId": "eval_m0lt-night-shift-framework-m0lt-workflow-workflow-eval-json",
+      "fingerprint": "fnv1a64:ba9050168dd0cc4b",
+      "id": "m0lt-night-shift-framework-m0lt-workflow-workflow-eval",
       "kind": "workflow_eval_suite",
       "metadata": {
         "omega": {
           "framework": {
             "contentType": "application/json",
-            "id": "m0lt-framework-m0lt-workflow-workflow-eval",
+            "id": "m0lt-night-shift-framework-m0lt-workflow-workflow-eval",
             "kind": "workflow_eval_suite"
           }
         }
       },
-      "path": ".omega/framework/m0lt/workflow-evals/m0lt-framework-m0lt-workflow-workflow-eval.json",
-      "uri": "omega://framework/m0lt-framework/workflow-evals/m0lt-framework-m0lt-workflow-workflow-eval.json"
+      "path": ".omega/framework/m0lt/workflow-evals/m0lt-night-shift-framework-m0lt-workflow-workflow-eval.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/workflow-evals/m0lt-night-shift-framework-m0lt-workflow-workflow-eval.json"
     },
     {
-      "artifactId": "custom_m0lt-framework-m0lt-agent-optimization-json",
-      "fingerprint": "fnv1a64:6f7ce3bae70e6113",
-      "id": "m0lt-framework-m0lt-agent-optimization",
+      "artifactId": "custom_m0lt-night-shift-framework-m0lt-agent-optimization-json",
+      "fingerprint": "fnv1a64:67e9688a50f70547",
+      "id": "m0lt-night-shift-framework-m0lt-agent-optimization",
       "kind": "agent_optimization_plan",
       "metadata": {
         "omega": {
           "framework": {
             "contentType": "application/json",
-            "id": "m0lt-framework-m0lt-agent-optimization",
+            "id": "m0lt-night-shift-framework-m0lt-agent-optimization",
             "kind": "agent_optimization_plan"
           }
         }
       },
-      "path": ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-agent-optimization.json",
-      "uri": "omega://framework/m0lt-framework/optimizations/m0lt-framework-m0lt-agent-optimization.json"
+      "path": ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-m0lt-agent-optimization.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-m0lt-agent-optimization.json"
     },
     {
-      "artifactId": "custom_m0lt-framework-m0lt-workflow-workflow-optimization-json",
-      "fingerprint": "fnv1a64:708af46c3b04453c",
-      "id": "m0lt-framework-m0lt-workflow-workflow-optimization",
+      "artifactId": "custom_m0lt-night-shift-framework-scout-agent-optimization-json",
+      "fingerprint": "fnv1a64:e6e846410b941817",
+      "id": "m0lt-night-shift-framework-scout-agent-optimization",
+      "kind": "agent_optimization_plan",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-night-shift-framework-scout-agent-optimization",
+            "kind": "agent_optimization_plan"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-scout-agent-optimization.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-scout-agent-optimization.json"
+    },
+    {
+      "artifactId": "custom_m0lt-night-shift-framework-sentry-agent-optimization-json",
+      "fingerprint": "fnv1a64:bd7effe439946027",
+      "id": "m0lt-night-shift-framework-sentry-agent-optimization",
+      "kind": "agent_optimization_plan",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-night-shift-framework-sentry-agent-optimization",
+            "kind": "agent_optimization_plan"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-sentry-agent-optimization.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-sentry-agent-optimization.json"
+    },
+    {
+      "artifactId": "custom_m0lt-night-shift-framework-tester-agent-optimization-json",
+      "fingerprint": "fnv1a64:7ce5840c19fe04df",
+      "id": "m0lt-night-shift-framework-tester-agent-optimization",
+      "kind": "agent_optimization_plan",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-night-shift-framework-tester-agent-optimization",
+            "kind": "agent_optimization_plan"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-tester-agent-optimization.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-tester-agent-optimization.json"
+    },
+    {
+      "artifactId": "custom_m0lt-night-shift-framework-fixer-agent-optimization-json",
+      "fingerprint": "fnv1a64:1a9a10ffcfbada4b",
+      "id": "m0lt-night-shift-framework-fixer-agent-optimization",
+      "kind": "agent_optimization_plan",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-night-shift-framework-fixer-agent-optimization",
+            "kind": "agent_optimization_plan"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-fixer-agent-optimization.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-fixer-agent-optimization.json"
+    },
+    {
+      "artifactId": "custom_m0lt-night-shift-framework-herald-agent-optimization-json",
+      "fingerprint": "fnv1a64:ef042ef6ecae8519",
+      "id": "m0lt-night-shift-framework-herald-agent-optimization",
+      "kind": "agent_optimization_plan",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-night-shift-framework-herald-agent-optimization",
+            "kind": "agent_optimization_plan"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-herald-agent-optimization.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-herald-agent-optimization.json"
+    },
+    {
+      "artifactId": "custom_m0lt-night-shift-framework-m0lt-workflow-workflow-optimization-json",
+      "fingerprint": "fnv1a64:467a845e987d4210",
+      "id": "m0lt-night-shift-framework-m0lt-workflow-workflow-optimization",
       "kind": "workflow_optimization_plan",
       "metadata": {
         "omega": {
           "framework": {
             "contentType": "application/json",
-            "id": "m0lt-framework-m0lt-workflow-workflow-optimization",
+            "id": "m0lt-night-shift-framework-m0lt-workflow-workflow-optimization",
             "kind": "workflow_optimization_plan"
           }
         }
       },
-      "path": ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-workflow-workflow-optimization.json",
-      "uri": "omega://framework/m0lt-framework/optimizations/m0lt-framework-m0lt-workflow-workflow-optimization.json"
+      "path": ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-m0lt-workflow-workflow-optimization.json",
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-m0lt-workflow-workflow-optimization.json"
     }
   ],
-  "id": "m0lt-framework",
+  "id": "m0lt-night-shift-framework",
   "metadata": {
-    "category": "enterprise",
     "omega": {
       "framework": {
-        "agents": 1,
-        "bundleId": "m0lt-framework",
-        "evalSuites": 1,
-        "files": 6,
+        "agents": 6,
+        "bundleId": "m0lt-night-shift-framework",
+        "evalSuites": 6,
+        "files": 21,
         "manifest": "omega.framework",
-        "optimizationPlans": 2,
-        "releaseArtifacts": 6,
+        "optimizationPlans": 7,
+        "releaseArtifacts": 21,
         "releaseCommandPlan": {
-          "bundleId": "m0lt-framework",
+          "bundleId": "m0lt-night-shift-framework",
           "command": "omega",
           "commands": [
             {
@@ -127,16 +381,16 @@
                 ".omega/framework/m0lt/omega.framework.json",
                 "--json"
               ],
-              "id": "m0lt-framework-framework-check",
+              "id": "m0lt-night-shift-framework-framework-check",
               "label": "Check framework bundle",
               "metadata": {
-                "bundleId": "m0lt-framework",
+                "bundleId": "m0lt-night-shift-framework",
                 "kind": "framework_check"
               },
               "produces": [
-                ".omega/framework/m0lt-framework.framework-check.json"
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json"
               ],
-              "stdoutPath": ".omega/framework/m0lt-framework.framework-check.json"
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework.framework-check.json"
             },
             {
               "args": [
@@ -145,25 +399,160 @@
                 "--spec",
                 ".omega/framework/m0lt/agents/m0lt.json",
                 "--suite",
-                ".omega/framework/m0lt/evals/m0lt-framework-m0lt-agent-eval.json",
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-m0lt-agent-eval.json",
                 "--json"
               ],
               "consumes": [
                 ".omega/framework/m0lt/agents/m0lt.json",
-                ".omega/framework/m0lt/evals/m0lt-framework-m0lt-agent-eval.json"
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-m0lt-agent-eval.json"
               ],
-              "id": "m0lt-framework-m0lt-agent-eval-eval",
-              "label": "Run agent eval m0lt-framework-m0lt-agent-eval",
+              "id": "m0lt-night-shift-framework-m0lt-agent-eval-eval",
+              "label": "Run agent eval m0lt-night-shift-framework-m0lt-agent-eval",
               "metadata": {
                 "agentId": "m0lt",
-                "bundleId": "m0lt-framework",
-                "evalSuiteId": "m0lt-framework-m0lt-agent-eval",
+                "bundleId": "m0lt-night-shift-framework",
+                "evalSuiteId": "m0lt-night-shift-framework-m0lt-agent-eval",
                 "kind": "agent_eval"
               },
               "produces": [
-                ".omega/framework/m0lt-framework-m0lt-agent-eval.eval.json"
+                ".omega/framework/m0lt-night-shift-framework-m0lt-agent-eval.eval.json"
               ],
-              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-agent-eval.eval.json"
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-m0lt-agent-eval.eval.json"
+            },
+            {
+              "args": [
+                "omega",
+                "eval",
+                "--spec",
+                ".omega/framework/m0lt/agents/scout.json",
+                "--suite",
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-scout-agent-eval.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/scout.json",
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-scout-agent-eval.json"
+              ],
+              "id": "m0lt-night-shift-framework-scout-agent-eval-eval",
+              "label": "Run agent eval m0lt-night-shift-framework-scout-agent-eval",
+              "metadata": {
+                "agentId": "scout",
+                "bundleId": "m0lt-night-shift-framework",
+                "evalSuiteId": "m0lt-night-shift-framework-scout-agent-eval",
+                "kind": "agent_eval"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-scout-agent-eval.eval.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-scout-agent-eval.eval.json"
+            },
+            {
+              "args": [
+                "omega",
+                "eval",
+                "--spec",
+                ".omega/framework/m0lt/agents/sentry.json",
+                "--suite",
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-sentry-agent-eval.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/sentry.json",
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-sentry-agent-eval.json"
+              ],
+              "id": "m0lt-night-shift-framework-sentry-agent-eval-eval",
+              "label": "Run agent eval m0lt-night-shift-framework-sentry-agent-eval",
+              "metadata": {
+                "agentId": "sentry",
+                "bundleId": "m0lt-night-shift-framework",
+                "evalSuiteId": "m0lt-night-shift-framework-sentry-agent-eval",
+                "kind": "agent_eval"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-sentry-agent-eval.eval.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-sentry-agent-eval.eval.json"
+            },
+            {
+              "args": [
+                "omega",
+                "eval",
+                "--spec",
+                ".omega/framework/m0lt/agents/tester.json",
+                "--suite",
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-tester-agent-eval.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/tester.json",
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-tester-agent-eval.json"
+              ],
+              "id": "m0lt-night-shift-framework-tester-agent-eval-eval",
+              "label": "Run agent eval m0lt-night-shift-framework-tester-agent-eval",
+              "metadata": {
+                "agentId": "tester",
+                "bundleId": "m0lt-night-shift-framework",
+                "evalSuiteId": "m0lt-night-shift-framework-tester-agent-eval",
+                "kind": "agent_eval"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-tester-agent-eval.eval.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-tester-agent-eval.eval.json"
+            },
+            {
+              "args": [
+                "omega",
+                "eval",
+                "--spec",
+                ".omega/framework/m0lt/agents/fixer.json",
+                "--suite",
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-fixer-agent-eval.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/fixer.json",
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-fixer-agent-eval.json"
+              ],
+              "id": "m0lt-night-shift-framework-fixer-agent-eval-eval",
+              "label": "Run agent eval m0lt-night-shift-framework-fixer-agent-eval",
+              "metadata": {
+                "agentId": "fixer",
+                "bundleId": "m0lt-night-shift-framework",
+                "evalSuiteId": "m0lt-night-shift-framework-fixer-agent-eval",
+                "kind": "agent_eval"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-fixer-agent-eval.eval.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-fixer-agent-eval.eval.json"
+            },
+            {
+              "args": [
+                "omega",
+                "eval",
+                "--spec",
+                ".omega/framework/m0lt/agents/herald.json",
+                "--suite",
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-herald-agent-eval.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/herald.json",
+                ".omega/framework/m0lt/evals/m0lt-night-shift-framework-herald-agent-eval.json"
+              ],
+              "id": "m0lt-night-shift-framework-herald-agent-eval-eval",
+              "label": "Run agent eval m0lt-night-shift-framework-herald-agent-eval",
+              "metadata": {
+                "agentId": "herald",
+                "bundleId": "m0lt-night-shift-framework",
+                "evalSuiteId": "m0lt-night-shift-framework-herald-agent-eval",
+                "kind": "agent_eval"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-herald-agent-eval.eval.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-herald-agent-eval.eval.json"
             },
             {
               "args": [
@@ -172,48 +561,163 @@
                 "eval",
                 ".omega/framework/m0lt/workflows/m0lt-workflow.json",
                 "--suite",
-                ".omega/framework/m0lt/workflow-evals/m0lt-framework-m0lt-workflow-workflow-eval.json",
+                ".omega/framework/m0lt/workflow-evals/m0lt-night-shift-framework-m0lt-workflow-workflow-eval.json",
                 "--json"
               ],
               "consumes": [
                 ".omega/framework/m0lt/workflows/m0lt-workflow.json",
-                ".omega/framework/m0lt/workflow-evals/m0lt-framework-m0lt-workflow-workflow-eval.json"
+                ".omega/framework/m0lt/workflow-evals/m0lt-night-shift-framework-m0lt-workflow-workflow-eval.json"
               ],
-              "id": "m0lt-framework-m0lt-workflow-workflow-eval-workflow-eval",
-              "label": "Run workflow eval m0lt-framework-m0lt-workflow-workflow-eval",
+              "id": "m0lt-night-shift-framework-m0lt-workflow-workflow-eval-workflow-eval",
+              "label": "Run workflow eval m0lt-night-shift-framework-m0lt-workflow-workflow-eval",
               "metadata": {
-                "bundleId": "m0lt-framework",
-                "evalSuiteId": "m0lt-framework-m0lt-workflow-workflow-eval",
+                "bundleId": "m0lt-night-shift-framework",
+                "evalSuiteId": "m0lt-night-shift-framework-m0lt-workflow-workflow-eval",
                 "kind": "workflow_eval",
                 "workflowId": "m0lt-workflow"
               },
               "produces": [
-                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-eval.workflow-eval.json"
+                ".omega/framework/m0lt-night-shift-framework-m0lt-workflow-workflow-eval.workflow-eval.json"
               ],
-              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-workflow-workflow-eval.workflow-eval.json"
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-m0lt-workflow-workflow-eval.workflow-eval.json"
             },
             {
               "args": [
                 "omega",
                 "optimize",
                 "--plan",
-                ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-agent-optimization.json",
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-m0lt-agent-optimization.json",
                 "--json"
               ],
               "consumes": [
-                ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-agent-optimization.json"
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-m0lt-agent-optimization.json"
               ],
-              "id": "m0lt-framework-m0lt-agent-optimization-optimization",
-              "label": "Run agent optimization m0lt-framework-m0lt-agent-optimization",
+              "id": "m0lt-night-shift-framework-m0lt-agent-optimization-optimization",
+              "label": "Run agent optimization m0lt-night-shift-framework-m0lt-agent-optimization",
               "metadata": {
-                "bundleId": "m0lt-framework",
+                "bundleId": "m0lt-night-shift-framework",
                 "kind": "agent_optimization",
-                "optimizationPlanId": "m0lt-framework-m0lt-agent-optimization"
+                "optimizationPlanId": "m0lt-night-shift-framework-m0lt-agent-optimization"
               },
               "produces": [
-                ".omega/framework/m0lt-framework-m0lt-agent-optimization.optimization.json"
+                ".omega/framework/m0lt-night-shift-framework-m0lt-agent-optimization.optimization.json"
               ],
-              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-agent-optimization.optimization.json"
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-m0lt-agent-optimization.optimization.json"
+            },
+            {
+              "args": [
+                "omega",
+                "optimize",
+                "--plan",
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-scout-agent-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-scout-agent-optimization.json"
+              ],
+              "id": "m0lt-night-shift-framework-scout-agent-optimization-optimization",
+              "label": "Run agent optimization m0lt-night-shift-framework-scout-agent-optimization",
+              "metadata": {
+                "bundleId": "m0lt-night-shift-framework",
+                "kind": "agent_optimization",
+                "optimizationPlanId": "m0lt-night-shift-framework-scout-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-scout-agent-optimization.optimization.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-scout-agent-optimization.optimization.json"
+            },
+            {
+              "args": [
+                "omega",
+                "optimize",
+                "--plan",
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-sentry-agent-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-sentry-agent-optimization.json"
+              ],
+              "id": "m0lt-night-shift-framework-sentry-agent-optimization-optimization",
+              "label": "Run agent optimization m0lt-night-shift-framework-sentry-agent-optimization",
+              "metadata": {
+                "bundleId": "m0lt-night-shift-framework",
+                "kind": "agent_optimization",
+                "optimizationPlanId": "m0lt-night-shift-framework-sentry-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-sentry-agent-optimization.optimization.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-sentry-agent-optimization.optimization.json"
+            },
+            {
+              "args": [
+                "omega",
+                "optimize",
+                "--plan",
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-tester-agent-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-tester-agent-optimization.json"
+              ],
+              "id": "m0lt-night-shift-framework-tester-agent-optimization-optimization",
+              "label": "Run agent optimization m0lt-night-shift-framework-tester-agent-optimization",
+              "metadata": {
+                "bundleId": "m0lt-night-shift-framework",
+                "kind": "agent_optimization",
+                "optimizationPlanId": "m0lt-night-shift-framework-tester-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-tester-agent-optimization.optimization.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-tester-agent-optimization.optimization.json"
+            },
+            {
+              "args": [
+                "omega",
+                "optimize",
+                "--plan",
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-fixer-agent-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-fixer-agent-optimization.json"
+              ],
+              "id": "m0lt-night-shift-framework-fixer-agent-optimization-optimization",
+              "label": "Run agent optimization m0lt-night-shift-framework-fixer-agent-optimization",
+              "metadata": {
+                "bundleId": "m0lt-night-shift-framework",
+                "kind": "agent_optimization",
+                "optimizationPlanId": "m0lt-night-shift-framework-fixer-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-fixer-agent-optimization.optimization.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-fixer-agent-optimization.optimization.json"
+            },
+            {
+              "args": [
+                "omega",
+                "optimize",
+                "--plan",
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-herald-agent-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-herald-agent-optimization.json"
+              ],
+              "id": "m0lt-night-shift-framework-herald-agent-optimization-optimization",
+              "label": "Run agent optimization m0lt-night-shift-framework-herald-agent-optimization",
+              "metadata": {
+                "bundleId": "m0lt-night-shift-framework",
+                "kind": "agent_optimization",
+                "optimizationPlanId": "m0lt-night-shift-framework-herald-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-herald-agent-optimization.optimization.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-herald-agent-optimization.optimization.json"
             },
             {
               "args": [
@@ -221,23 +725,23 @@
                 "workflow",
                 "optimize",
                 "--plan",
-                ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-workflow-workflow-optimization.json",
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-m0lt-workflow-workflow-optimization.json",
                 "--json"
               ],
               "consumes": [
-                ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-workflow-workflow-optimization.json"
+                ".omega/framework/m0lt/optimizations/m0lt-night-shift-framework-m0lt-workflow-workflow-optimization.json"
               ],
-              "id": "m0lt-framework-m0lt-workflow-workflow-optimization-optimization",
-              "label": "Run workflow optimization m0lt-framework-m0lt-workflow-workflow-optimization",
+              "id": "m0lt-night-shift-framework-m0lt-workflow-workflow-optimization-optimization",
+              "label": "Run workflow optimization m0lt-night-shift-framework-m0lt-workflow-workflow-optimization",
               "metadata": {
-                "bundleId": "m0lt-framework",
+                "bundleId": "m0lt-night-shift-framework",
                 "kind": "workflow_optimization",
-                "optimizationPlanId": "m0lt-framework-m0lt-workflow-workflow-optimization"
+                "optimizationPlanId": "m0lt-night-shift-framework-m0lt-workflow-workflow-optimization"
               },
               "produces": [
-                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json"
+                ".omega/framework/m0lt-night-shift-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json"
               ],
-              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json"
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json"
             },
             {
               "args": [
@@ -251,31 +755,31 @@
                 "--policy",
                 "{\"id\":\"framework-agent-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireEvalPass\":true,\"requireOptimizationEvidence\":true,\"requireManualApproval\":false,\"allowWarnings\":false}",
                 "--framework-check-result",
-                ".omega/framework/m0lt-framework.framework-check.json",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
                 "--eval-result",
-                ".omega/framework/m0lt-framework-m0lt-agent-eval.eval.json",
+                ".omega/framework/m0lt-night-shift-framework-m0lt-agent-eval.eval.json",
                 "--optimization-result",
-                ".omega/framework/m0lt-framework-m0lt-agent-optimization.optimization.json",
+                ".omega/framework/m0lt-night-shift-framework-m0lt-agent-optimization.optimization.json",
                 "--json"
               ],
               "consumes": [
                 ".omega/framework/m0lt/agents/m0lt.json",
-                ".omega/framework/m0lt-framework.framework-check.json",
-                ".omega/framework/m0lt-framework-m0lt-agent-eval.eval.json",
-                ".omega/framework/m0lt-framework-m0lt-agent-optimization.optimization.json"
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                ".omega/framework/m0lt-night-shift-framework-m0lt-agent-eval.eval.json",
+                ".omega/framework/m0lt-night-shift-framework-m0lt-agent-optimization.optimization.json"
               ],
-              "id": "m0lt-framework-m0lt-agent-optimization-release",
+              "id": "m0lt-night-shift-framework-m0lt-agent-optimization-release",
               "label": "Create governed agent release m0lt",
               "metadata": {
                 "agentId": "m0lt",
-                "bundleId": "m0lt-framework",
+                "bundleId": "m0lt-night-shift-framework",
                 "kind": "agent_release",
-                "optimizationPlanId": "m0lt-framework-m0lt-agent-optimization"
+                "optimizationPlanId": "m0lt-night-shift-framework-m0lt-agent-optimization"
               },
               "produces": [
-                ".omega/framework/m0lt-framework-m0lt-agent-optimization.release.json"
+                ".omega/framework/m0lt-night-shift-framework-m0lt-agent-optimization.release.json"
               ],
-              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-agent-optimization.release.json"
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-m0lt-agent-optimization.release.json"
             },
             {
               "args": [
@@ -283,43 +787,233 @@
                 "release",
                 "create",
                 "--spec",
-                ".omega/framework/m0lt/agents/m0lt.json",
+                ".omega/framework/m0lt/agents/scout.json",
+                "--store",
+                ".omega/releases.json",
+                "--policy",
+                "{\"id\":\"framework-agent-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireEvalPass\":true,\"requireOptimizationEvidence\":true,\"requireManualApproval\":false,\"allowWarnings\":false}",
+                "--framework-check-result",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                "--eval-result",
+                ".omega/framework/m0lt-night-shift-framework-scout-agent-eval.eval.json",
+                "--optimization-result",
+                ".omega/framework/m0lt-night-shift-framework-scout-agent-optimization.optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/scout.json",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                ".omega/framework/m0lt-night-shift-framework-scout-agent-eval.eval.json",
+                ".omega/framework/m0lt-night-shift-framework-scout-agent-optimization.optimization.json"
+              ],
+              "id": "m0lt-night-shift-framework-scout-agent-optimization-release",
+              "label": "Create governed agent release scout",
+              "metadata": {
+                "agentId": "scout",
+                "bundleId": "m0lt-night-shift-framework",
+                "kind": "agent_release",
+                "optimizationPlanId": "m0lt-night-shift-framework-scout-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-scout-agent-optimization.release.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-scout-agent-optimization.release.json"
+            },
+            {
+              "args": [
+                "omega",
+                "release",
+                "create",
+                "--spec",
+                ".omega/framework/m0lt/agents/sentry.json",
+                "--store",
+                ".omega/releases.json",
+                "--policy",
+                "{\"id\":\"framework-agent-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireEvalPass\":true,\"requireOptimizationEvidence\":true,\"requireManualApproval\":false,\"allowWarnings\":false}",
+                "--framework-check-result",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                "--eval-result",
+                ".omega/framework/m0lt-night-shift-framework-sentry-agent-eval.eval.json",
+                "--optimization-result",
+                ".omega/framework/m0lt-night-shift-framework-sentry-agent-optimization.optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/sentry.json",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                ".omega/framework/m0lt-night-shift-framework-sentry-agent-eval.eval.json",
+                ".omega/framework/m0lt-night-shift-framework-sentry-agent-optimization.optimization.json"
+              ],
+              "id": "m0lt-night-shift-framework-sentry-agent-optimization-release",
+              "label": "Create governed agent release sentry",
+              "metadata": {
+                "agentId": "sentry",
+                "bundleId": "m0lt-night-shift-framework",
+                "kind": "agent_release",
+                "optimizationPlanId": "m0lt-night-shift-framework-sentry-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-sentry-agent-optimization.release.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-sentry-agent-optimization.release.json"
+            },
+            {
+              "args": [
+                "omega",
+                "release",
+                "create",
+                "--spec",
+                ".omega/framework/m0lt/agents/tester.json",
+                "--store",
+                ".omega/releases.json",
+                "--policy",
+                "{\"id\":\"framework-agent-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireEvalPass\":true,\"requireOptimizationEvidence\":true,\"requireManualApproval\":false,\"allowWarnings\":false}",
+                "--framework-check-result",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                "--eval-result",
+                ".omega/framework/m0lt-night-shift-framework-tester-agent-eval.eval.json",
+                "--optimization-result",
+                ".omega/framework/m0lt-night-shift-framework-tester-agent-optimization.optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/tester.json",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                ".omega/framework/m0lt-night-shift-framework-tester-agent-eval.eval.json",
+                ".omega/framework/m0lt-night-shift-framework-tester-agent-optimization.optimization.json"
+              ],
+              "id": "m0lt-night-shift-framework-tester-agent-optimization-release",
+              "label": "Create governed agent release tester",
+              "metadata": {
+                "agentId": "tester",
+                "bundleId": "m0lt-night-shift-framework",
+                "kind": "agent_release",
+                "optimizationPlanId": "m0lt-night-shift-framework-tester-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-tester-agent-optimization.release.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-tester-agent-optimization.release.json"
+            },
+            {
+              "args": [
+                "omega",
+                "release",
+                "create",
+                "--spec",
+                ".omega/framework/m0lt/agents/fixer.json",
+                "--store",
+                ".omega/releases.json",
+                "--policy",
+                "{\"id\":\"framework-agent-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireEvalPass\":true,\"requireOptimizationEvidence\":true,\"requireManualApproval\":false,\"allowWarnings\":false}",
+                "--framework-check-result",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                "--eval-result",
+                ".omega/framework/m0lt-night-shift-framework-fixer-agent-eval.eval.json",
+                "--optimization-result",
+                ".omega/framework/m0lt-night-shift-framework-fixer-agent-optimization.optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/fixer.json",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                ".omega/framework/m0lt-night-shift-framework-fixer-agent-eval.eval.json",
+                ".omega/framework/m0lt-night-shift-framework-fixer-agent-optimization.optimization.json"
+              ],
+              "id": "m0lt-night-shift-framework-fixer-agent-optimization-release",
+              "label": "Create governed agent release fixer",
+              "metadata": {
+                "agentId": "fixer",
+                "bundleId": "m0lt-night-shift-framework",
+                "kind": "agent_release",
+                "optimizationPlanId": "m0lt-night-shift-framework-fixer-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-fixer-agent-optimization.release.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-fixer-agent-optimization.release.json"
+            },
+            {
+              "args": [
+                "omega",
+                "release",
+                "create",
+                "--spec",
+                ".omega/framework/m0lt/agents/herald.json",
+                "--store",
+                ".omega/releases.json",
+                "--policy",
+                "{\"id\":\"framework-agent-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireEvalPass\":true,\"requireOptimizationEvidence\":true,\"requireManualApproval\":false,\"allowWarnings\":false}",
+                "--framework-check-result",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                "--eval-result",
+                ".omega/framework/m0lt-night-shift-framework-herald-agent-eval.eval.json",
+                "--optimization-result",
+                ".omega/framework/m0lt-night-shift-framework-herald-agent-optimization.optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/herald.json",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                ".omega/framework/m0lt-night-shift-framework-herald-agent-eval.eval.json",
+                ".omega/framework/m0lt-night-shift-framework-herald-agent-optimization.optimization.json"
+              ],
+              "id": "m0lt-night-shift-framework-herald-agent-optimization-release",
+              "label": "Create governed agent release herald",
+              "metadata": {
+                "agentId": "herald",
+                "bundleId": "m0lt-night-shift-framework",
+                "kind": "agent_release",
+                "optimizationPlanId": "m0lt-night-shift-framework-herald-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-night-shift-framework-herald-agent-optimization.release.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-herald-agent-optimization.release.json"
+            },
+            {
+              "args": [
+                "omega",
+                "release",
+                "create",
+                "--spec",
+                ".omega/framework/m0lt/agents/scout.json",
                 "--store",
                 ".omega/releases.json",
                 "--policy",
                 "{\"id\":\"framework-workflow-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireWorkflowEvalPass\":true,\"requireWorkflowOptimizationEvidence\":true,\"requireWorkflowCommunicationProfileEvidence\":false,\"requireWorkflowCommunicationPolicyEvidence\":false,\"requireManualApproval\":false,\"allowWarnings\":false}",
                 "--framework-check-result",
-                ".omega/framework/m0lt-framework.framework-check.json",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
                 "--workflow-eval-result",
-                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-eval.workflow-eval.json",
+                ".omega/framework/m0lt-night-shift-framework-m0lt-workflow-workflow-eval.workflow-eval.json",
                 "--workflow-optimization-result",
-                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json",
+                ".omega/framework/m0lt-night-shift-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json",
                 "--json"
               ],
               "consumes": [
-                ".omega/framework/m0lt/agents/m0lt.json",
-                ".omega/framework/m0lt-framework.framework-check.json",
-                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-eval.workflow-eval.json",
-                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json"
+                ".omega/framework/m0lt/agents/scout.json",
+                ".omega/framework/m0lt-night-shift-framework.framework-check.json",
+                ".omega/framework/m0lt-night-shift-framework-m0lt-workflow-workflow-eval.workflow-eval.json",
+                ".omega/framework/m0lt-night-shift-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json"
               ],
-              "id": "m0lt-framework-m0lt-workflow-workflow-optimization-release",
+              "id": "m0lt-night-shift-framework-m0lt-workflow-workflow-optimization-release",
               "label": "Create governed workflow release m0lt-workflow",
               "metadata": {
-                "agentId": "m0lt",
+                "agentId": "scout",
                 "autoWorkflowCommunicationPolicy": false,
-                "bundleId": "m0lt-framework",
+                "bundleId": "m0lt-night-shift-framework",
                 "kind": "workflow_release",
-                "optimizationPlanId": "m0lt-framework-m0lt-workflow-workflow-optimization",
+                "optimizationPlanId": "m0lt-night-shift-framework-m0lt-workflow-workflow-optimization",
                 "protocolEvolutionRequired": false,
                 "workflowId": "m0lt-workflow"
               },
               "produces": [
-                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.release.json"
+                ".omega/framework/m0lt-night-shift-framework-m0lt-workflow-workflow-optimization.release.json"
               ],
-              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.release.json"
+              "stdoutPath": ".omega/framework/m0lt-night-shift-framework-m0lt-workflow-workflow-optimization.release.json"
             }
           ],
-          "id": "m0lt-framework-release-command-plan",
+          "id": "m0lt-night-shift-framework-release-command-plan",
           "stores": {
             "releaseStore": ".omega/releases.json",
             "workflowCommunicationPolicyStore": ".omega/workflow-communication-policies.json"
@@ -330,108 +1024,344 @@
         "workflows": 1
       }
     },
-    "omegaSchemaArtifactKind": "framework_bundle",
-    "omegaSchemaVersion": "2026-05-25",
-    "signals": [
-      "governed"
+    "source": "omega.framework.bundle",
+    "specPaths": [
+      "omega.agent.json"
     ],
-    "source": "omega.init"
+    "workflowPaths": [
+      "omega.workflow.json"
+    ]
   },
-  "name": "M0LT Framework Bundle",
+  "name": "M0LT Night Shift Framework",
   "releaseArtifacts": [
     {
-      "fingerprint": "fnv1a64:e01f1d1a8cf91096",
+      "fingerprint": "fnv1a64:78735b6984afeb8f",
       "id": "agent_spec_m0lt-json",
       "kind": "agent_spec",
       "metadata": {
         "agentId": "m0lt",
         "omega": {
           "framework": {
-            "bundleId": "m0lt-framework",
+            "bundleId": "m0lt-night-shift-framework",
             "contentType": "application/json"
           }
         }
       },
-      "uri": "omega://framework/m0lt-framework/agents/m0lt.json"
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/m0lt.json"
     },
     {
-      "fingerprint": "fnv1a64:3dc6c07d7f85ce1f",
+      "fingerprint": "fnv1a64:6a7e905bc0834247",
+      "id": "agent_spec_scout-json",
+      "kind": "agent_spec",
+      "metadata": {
+        "agentId": "scout",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/scout.json"
+    },
+    {
+      "fingerprint": "fnv1a64:45470566295c29db",
+      "id": "agent_spec_sentry-json",
+      "kind": "agent_spec",
+      "metadata": {
+        "agentId": "sentry",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/sentry.json"
+    },
+    {
+      "fingerprint": "fnv1a64:abde82f950cc0e43",
+      "id": "agent_spec_tester-json",
+      "kind": "agent_spec",
+      "metadata": {
+        "agentId": "tester",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/tester.json"
+    },
+    {
+      "fingerprint": "fnv1a64:c6cd8cec09b197c2",
+      "id": "agent_spec_fixer-json",
+      "kind": "agent_spec",
+      "metadata": {
+        "agentId": "fixer",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/fixer.json"
+    },
+    {
+      "fingerprint": "fnv1a64:15a6d8cd55766ddf",
+      "id": "agent_spec_herald-json",
+      "kind": "agent_spec",
+      "metadata": {
+        "agentId": "herald",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/agents/herald.json"
+    },
+    {
+      "fingerprint": "fnv1a64:7bb18e1d02df767c",
       "id": "workflow_m0lt-workflow-json",
       "kind": "workflow",
       "metadata": {
         "omega": {
           "framework": {
-            "bundleId": "m0lt-framework",
+            "bundleId": "m0lt-night-shift-framework",
             "contentType": "application/json"
           }
         },
         "workflowId": "m0lt-workflow"
       },
-      "uri": "omega://framework/m0lt-framework/workflows/m0lt-workflow.json"
+      "uri": "omega://framework/m0lt-night-shift-framework/workflows/m0lt-workflow.json"
     },
     {
-      "fingerprint": "fnv1a64:600d022ba69cf602",
-      "id": "eval_m0lt-framework-m0lt-agent-eval-json",
+      "fingerprint": "fnv1a64:a72c9245f7e75727",
+      "id": "eval_m0lt-night-shift-framework-m0lt-agent-eval-json",
       "kind": "eval",
       "metadata": {
-        "evalSuiteId": "m0lt-framework-m0lt-agent-eval",
+        "evalSuiteId": "m0lt-night-shift-framework-m0lt-agent-eval",
         "evaluator": "agent",
         "omega": {
           "framework": {
-            "bundleId": "m0lt-framework",
+            "bundleId": "m0lt-night-shift-framework",
             "contentType": "application/json"
           }
         }
       },
-      "uri": "omega://framework/m0lt-framework/evals/m0lt-framework-m0lt-agent-eval.json"
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-m0lt-agent-eval.json"
     },
     {
-      "fingerprint": "fnv1a64:b75e7f9740c9e788",
-      "id": "eval_m0lt-framework-m0lt-workflow-workflow-eval-json",
+      "fingerprint": "fnv1a64:73cf3f2c1ed4bf27",
+      "id": "eval_m0lt-night-shift-framework-scout-agent-eval-json",
       "kind": "eval",
       "metadata": {
-        "evalSuiteId": "m0lt-framework-m0lt-workflow-workflow-eval",
+        "evalSuiteId": "m0lt-night-shift-framework-scout-agent-eval",
+        "evaluator": "agent",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-scout-agent-eval.json"
+    },
+    {
+      "fingerprint": "fnv1a64:a6eb0a0256a0f283",
+      "id": "eval_m0lt-night-shift-framework-sentry-agent-eval-json",
+      "kind": "eval",
+      "metadata": {
+        "evalSuiteId": "m0lt-night-shift-framework-sentry-agent-eval",
+        "evaluator": "agent",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-sentry-agent-eval.json"
+    },
+    {
+      "fingerprint": "fnv1a64:4a8fdf5faa03bc9f",
+      "id": "eval_m0lt-night-shift-framework-tester-agent-eval-json",
+      "kind": "eval",
+      "metadata": {
+        "evalSuiteId": "m0lt-night-shift-framework-tester-agent-eval",
+        "evaluator": "agent",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-tester-agent-eval.json"
+    },
+    {
+      "fingerprint": "fnv1a64:d72086853a7c3d07",
+      "id": "eval_m0lt-night-shift-framework-fixer-agent-eval-json",
+      "kind": "eval",
+      "metadata": {
+        "evalSuiteId": "m0lt-night-shift-framework-fixer-agent-eval",
+        "evaluator": "agent",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-fixer-agent-eval.json"
+    },
+    {
+      "fingerprint": "fnv1a64:416e997d426b9859",
+      "id": "eval_m0lt-night-shift-framework-herald-agent-eval-json",
+      "kind": "eval",
+      "metadata": {
+        "evalSuiteId": "m0lt-night-shift-framework-herald-agent-eval",
+        "evaluator": "agent",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/evals/m0lt-night-shift-framework-herald-agent-eval.json"
+    },
+    {
+      "fingerprint": "fnv1a64:ba9050168dd0cc4b",
+      "id": "eval_m0lt-night-shift-framework-m0lt-workflow-workflow-eval-json",
+      "kind": "eval",
+      "metadata": {
+        "evalSuiteId": "m0lt-night-shift-framework-m0lt-workflow-workflow-eval",
         "evaluator": "workflow",
         "omega": {
           "framework": {
-            "bundleId": "m0lt-framework",
+            "bundleId": "m0lt-night-shift-framework",
             "contentType": "application/json"
           }
         }
       },
-      "uri": "omega://framework/m0lt-framework/workflow-evals/m0lt-framework-m0lt-workflow-workflow-eval.json"
+      "uri": "omega://framework/m0lt-night-shift-framework/workflow-evals/m0lt-night-shift-framework-m0lt-workflow-workflow-eval.json"
     },
     {
-      "fingerprint": "fnv1a64:f713c9e64b284dfd",
-      "id": "custom_m0lt-framework-m0lt-agent-optimization-json",
+      "fingerprint": "fnv1a64:e6de37133016d7bd",
+      "id": "custom_m0lt-night-shift-framework-m0lt-agent-optimization-json",
       "kind": "custom",
       "metadata": {
         "omega": {
           "framework": {
-            "bundleId": "m0lt-framework",
+            "bundleId": "m0lt-night-shift-framework",
             "contentType": "application/json"
           }
         },
-        "optimizationPlanId": "m0lt-framework-m0lt-agent-optimization",
+        "optimizationPlanId": "m0lt-night-shift-framework-m0lt-agent-optimization",
         "optimizer": "agent"
       },
-      "uri": "omega://framework/m0lt-framework/optimizations/m0lt-framework-m0lt-agent-optimization.json"
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-m0lt-agent-optimization.json"
     },
     {
-      "fingerprint": "fnv1a64:970a293e2c16ae0b",
-      "id": "custom_m0lt-framework-m0lt-workflow-workflow-optimization-json",
+      "fingerprint": "fnv1a64:b93d32b5ac4b36e9",
+      "id": "custom_m0lt-night-shift-framework-scout-agent-optimization-json",
       "kind": "custom",
       "metadata": {
         "omega": {
           "framework": {
-            "bundleId": "m0lt-framework",
+            "bundleId": "m0lt-night-shift-framework",
             "contentType": "application/json"
           }
         },
-        "optimizationPlanId": "m0lt-framework-m0lt-workflow-workflow-optimization",
+        "optimizationPlanId": "m0lt-night-shift-framework-scout-agent-optimization",
+        "optimizer": "agent"
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-scout-agent-optimization.json"
+    },
+    {
+      "fingerprint": "fnv1a64:768c641fcc98b2a1",
+      "id": "custom_m0lt-night-shift-framework-sentry-agent-optimization-json",
+      "kind": "custom",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        },
+        "optimizationPlanId": "m0lt-night-shift-framework-sentry-agent-optimization",
+        "optimizer": "agent"
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-sentry-agent-optimization.json"
+    },
+    {
+      "fingerprint": "fnv1a64:a9077fd71cc8c8b5",
+      "id": "custom_m0lt-night-shift-framework-tester-agent-optimization-json",
+      "kind": "custom",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        },
+        "optimizationPlanId": "m0lt-night-shift-framework-tester-agent-optimization",
+        "optimizer": "agent"
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-tester-agent-optimization.json"
+    },
+    {
+      "fingerprint": "fnv1a64:2742c6ea79c31bfa",
+      "id": "custom_m0lt-night-shift-framework-fixer-agent-optimization-json",
+      "kind": "custom",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        },
+        "optimizationPlanId": "m0lt-night-shift-framework-fixer-agent-optimization",
+        "optimizer": "agent"
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-fixer-agent-optimization.json"
+    },
+    {
+      "fingerprint": "fnv1a64:dc8948859a8ebcd9",
+      "id": "custom_m0lt-night-shift-framework-herald-agent-optimization-json",
+      "kind": "custom",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        },
+        "optimizationPlanId": "m0lt-night-shift-framework-herald-agent-optimization",
+        "optimizer": "agent"
+      },
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-herald-agent-optimization.json"
+    },
+    {
+      "fingerprint": "fnv1a64:112a7854616cd017",
+      "id": "custom_m0lt-night-shift-framework-m0lt-workflow-workflow-optimization-json",
+      "kind": "custom",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-night-shift-framework",
+            "contentType": "application/json"
+          }
+        },
+        "optimizationPlanId": "m0lt-night-shift-framework-m0lt-workflow-workflow-optimization",
         "optimizer": "workflow"
       },
-      "uri": "omega://framework/m0lt-framework/optimizations/m0lt-framework-m0lt-workflow-workflow-optimization.json"
+      "uri": "omega://framework/m0lt-night-shift-framework/optimizations/m0lt-night-shift-framework-m0lt-workflow-workflow-optimization.json"
     }
   ]
 }

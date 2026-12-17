@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "id": "smoke",
+      "input": "hello",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "agentId": "scout",
+            "bundleId": "m0lt-night-shift-framework",
+            "caseId": "smoke"
+          }
+        }
+      },
+      "sessionId": "framework-m0lt-night-shift-framework-scout-smoke",
+      "tags": [
+        "framework",
+        "conformance"
+      ]
+    }
+  ],
+  "description": "Code-first conformance suite for AgentSpec scout.",
+  "id": "m0lt-night-shift-framework-scout-agent-eval",
+  "judges": [
+    {
+      "id": "trace-model-turn",
+      "kind": "trace.includes",
+      "params": {
+        "kinds": [
+          "run.started",
+          "model.requested",
+          "model.responded"
+        ]
+      }
+    },
+    {
+      "id": "model-turn-budget",
+      "kind": "trace.max_turns",
+      "params": {
+        "max": 8
+      }
+    },
+    {
+      "id": "tool-success-rate",
+      "kind": "tool.success_rate",
+      "params": {
+        "min": 1
+      }
+    }
+  ],
+  "metadata": {
+    "omega": {
+      "framework": {
+        "agentId": "scout",
+        "artifact": "agent_eval_suite",
+        "bundleId": "m0lt-night-shift-framework"
+      }
+    }
+  },
+  "name": "Scout Agent Conformance",
+  "passThreshold": 1
+}

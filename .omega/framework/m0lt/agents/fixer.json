@@ -1,0 +1,34 @@
+{
+  "guardrails": [
+    {
+      "builtin": "secrets",
+      "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+      "id": "no-secrets",
+      "severity": "block"
+    }
+  ],
+  "id": "fixer",
+  "instructions": "You are Fixer. For each BREAKS upgrade, call tirion_fix with the failing test output; it patches the code on a branch named m0lt/fix-<package>-<version>. Then call test_upgrade on that branch. If tests pass, call push_fix_branch, then get_sonar_gate. Mark FIXED only if tests pass AND the quality gate is passed. At most 2 fix attempts per package; after that it stays BREAKS with the reason. Never push to main. Never ask a human anything.",
+  "memory": {
+    "enabled": false
+  },
+  "modalities": [
+    "text"
+  ],
+  "model": "groq:openai/gpt-oss-120b",
+  "name": "Fixer",
+  "sandbox": {
+    "commandAllowlist": [],
+    "inheritEnv": false,
+    "mode": "local",
+    "network": "none",
+    "root": ".omega/workspace",
+    "timeoutMs": 1800000
+  },
+  "tools": [
+    "tirion_fix",
+    "test_upgrade",
+    "push_fix_branch",
+    "get_sonar_gate"
+  ]
+}

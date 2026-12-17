@@ -2,17 +2,17 @@
   "candidates": [
     {
       "description": "Baseline candidate generated from a code-first Omega agent.",
-      "id": "m0lt-baseline",
+      "id": "scout-baseline",
       "metadata": {
         "omega": {
           "framework": {
-            "agentId": "m0lt",
-            "bundleId": "m0lt-framework",
+            "agentId": "scout",
+            "bundleId": "m0lt-night-shift-framework",
             "role": "baseline"
           }
         }
       },
-      "spec": "../agents/m0lt.json"
+      "spec": "../agents/scout.json"
     }
   ],
   "constraints": {
@@ -23,14 +23,14 @@
     "requireAllPassed": true
   },
   "evalSuites": [
-    "../evals/m0lt-framework-m0lt-agent-eval.json"
+    "../evals/m0lt-night-shift-framework-scout-agent-eval.json"
   ],
-  "id": "m0lt-framework-m0lt-agent-optimization",
+  "id": "m0lt-night-shift-framework-scout-agent-optimization",
   "metadata": {
     "omega": {
       "framework": {
-        "agentId": "m0lt",
-        "bundleId": "m0lt-framework",
+        "agentId": "scout",
+        "bundleId": "m0lt-night-shift-framework",
         "optimizer": "agent"
       }
     }

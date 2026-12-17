@@ -1,14 +1,14 @@
 {
   "id": "m0lt-blueprint",
-  "name": "M0LT Blueprint",
-  "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for M0LT.",
+  "name": "M0LT blueprint",
+  "description": "Night shift lead for M0LT: the single-agent version of the five-agent workflow, used for quick runs and debugging.",
   "entryNodeId": "agent",
   "nodes": [
     {
       "id": "agent",
       "kind": "agent",
       "label": "M0LT",
-      "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for M0LT.",
+      "description": "Night shift lead for M0LT: the single-agent version of the five-agent workflow, used for quick runs and debugging.",
       "position": {
         "x": 36,
         "y": 78
@@ -16,60 +16,22 @@
       "config": {
         "id": "m0lt",
         "name": "M0LT",
-        "instructions": "Operate as Reliable Local M0LT Agent. User goal: Build a reliable local agent for M0LT.. Convert each request into an explicit plan before using tools. Assemble cited context from memory and attached files before making decisions. Prefer deterministic workflow steps for routing, checks, approvals, and finalization. Use tools only when their output is needed and summarize the evidence they return. Escalate or ask for approval before risky, irreversible, external, or policy-sensitive actions.",
-        "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for M0LT.",
+        "instructions": "You are the M0LT night shift lead. You upgrade a Node.js project's dependencies overnight with no human present. Follow this order: clone the target repo and list outdated dependencies (latest STABLE versions only); check current versions for known vulnerabilities; test each upgrade alone in a fresh container; for upgrades that break, ask Tirion for a fix (at most 2 attempts), re-test it, push it to a m0lt/fix-* branch and read the SonarQube quality gate; finally build the Morning Report and post it to Discord. Verdicts: SAFE, FIXED (tests pass AND gate passed), REVIEW, BREAKS, URGENT. Never push to main. Never ask a human anything: every decision has a default. If a step fails, record why and continue with the next package.",
+        "description": "Night shift lead for M0LT: the single-agent version of the five-agent workflow, used for quick runs and debugging.",
         "tools": [
-          "approval_request",
-          "search_docs",
-          "create_ticket"
-        ],
-        "skills": [
-          "approval-aware-execution"
-        ],
-        "handoffs": [
-          "human-reviewer"
+          "clone_target_repo",
+          "read_manifest",
+          "get_latest_stable",
+          "query_osv",
+          "test_upgrade",
+          "tirion_fix",
+          "push_fix_branch",
+          "get_sonar_gate",
+          "build_report",
+          "post_discord"
         ],
         "metadata": {
-          "omegaBuilderBrief": {
-            "source": "brief-compiler",
-            "brief": "Build a reliable local agent for M0LT.",
-            "category": "enterprise",
-            "signals": [
-              "governed"
-            ],
-            "tools": [
-              "approval_request",
-              "search_docs",
-              "create_ticket"
-            ],
-            "skills": [
-              "approval-aware-execution"
-            ],
-            "handoffs": [
-              "human-reviewer"
-            ],
-            "recommendedTools": [
-              "approval_request",
-              "search_docs",
-              "create_ticket"
-            ],
-            "recommendedSkills": [
-              "approval-aware-execution"
-            ],
-            "recommendedHandoffs": [
-              "human-reviewer"
-            ],
-            "guardrails": [
-              "no-secrets",
-              "approval-for-external-actions"
-            ]
-          },
-          "omegaInit": {
-            "source": "omega init",
-            "brief": "Build a reliable local agent for M0LT.",
-            "generatedAt": "2026-12-17T13:15:55.562Z",
-            "sandboxMode": "local"
-          },
+          "source": "m0lt",
           "omegaSchemaVersion": "2026-05-25",
           "omegaSchemaArtifactKind": "agent_spec"
         }
@@ -78,96 +40,147 @@
     {
       "id": "model",
       "kind": "model",
-      "label": "echo",
+      "label": "groq:openai/gpt-oss-120b",
       "description": "Model and native modality contract",
       "position": {
         "x": 344,
         "y": 78
       },
       "config": {
-        "model": "echo",
+        "model": "groq:openai/gpt-oss-120b",
         "modalities": [
           "text"
         ]
       }
     },
     {
-      "id": "tool_approval_request",
+      "id": "tool_clone_target_repo",
       "kind": "tool",
-      "label": "approval_request",
+      "label": "clone_target_repo",
       "description": "Governed callable capability",
       "position": {
         "x": 654,
         "y": 48
       },
       "config": {
-        "name": "approval_request"
+        "name": "clone_target_repo"
       }
     },
     {
-      "id": "tool_search_docs",
+      "id": "tool_read_manifest",
       "kind": "tool",
-      "label": "search_docs",
+      "label": "read_manifest",
       "description": "Governed callable capability",
       "position": {
         "x": 654,
         "y": 164
       },
       "config": {
-        "name": "search_docs"
+        "name": "read_manifest"
       }
     },
     {
-      "id": "tool_create_ticket",
+      "id": "tool_get_latest_stable",
       "kind": "tool",
-      "label": "create_ticket",
+      "label": "get_latest_stable",
       "description": "Governed callable capability",
       "position": {
         "x": 654,
         "y": 280
       },
       "config": {
-        "name": "create_ticket"
+        "name": "get_latest_stable"
       }
     },
     {
-      "id": "skill_approval_aware_execution",
-      "kind": "skill",
-      "label": "approval-aware-execution",
-      "description": "Reusable instruction and tool bundle",
+      "id": "tool_query_osv",
+      "kind": "tool",
+      "label": "query_osv",
+      "description": "Governed callable capability",
       "position": {
-        "x": 862,
-        "y": 48
+        "x": 654,
+        "y": 396
       },
       "config": {
-        "name": "approval-aware-execution"
+        "name": "query_osv"
       }
     },
     {
-      "id": "handoff_human_reviewer",
-      "kind": "handoff",
-      "label": "human-reviewer",
-      "description": "Peer agent or human handoff route",
+      "id": "tool_test_upgrade",
+      "kind": "tool",
+      "label": "test_upgrade",
+      "description": "Governed callable capability",
       "position": {
-        "x": 862,
-        "y": 164
+        "x": 654,
+        "y": 512
       },
       "config": {
-        "name": "human-reviewer",
-        "toAgentId": "human-reviewer",
-        "purpose": "Route work to a peer when the current agent reaches that specialty boundary.",
-        "trustLevel": "review_required",
-        "requireApproval": true,
-        "budget": {
-          "maxDurationMs": 120000,
-          "maxModelCalls": 8,
-          "maxToolCalls": 6
-        },
-        "expectedEvidence": [
-          "handoff_reason",
-          "context_summary",
-          "peer_result"
-        ]
+        "name": "test_upgrade"
+      }
+    },
+    {
+      "id": "tool_tirion_fix",
+      "kind": "tool",
+      "label": "tirion_fix",
+      "description": "Governed callable capability",
+      "position": {
+        "x": 654,
+        "y": 628
+      },
+      "config": {
+        "name": "tirion_fix"
+      }
+    },
+    {
+      "id": "tool_push_fix_branch",
+      "kind": "tool",
+      "label": "push_fix_branch",
+      "description": "Governed callable capability",
+      "position": {
+        "x": 654,
+        "y": 744
+      },
+      "config": {
+        "name": "push_fix_branch"
+      }
+    },
+    {
+      "id": "tool_get_sonar_gate",
+      "kind": "tool",
+      "label": "get_sonar_gate",
+      "description": "Governed callable capability",
+      "position": {
+        "x": 654,
+        "y": 860
+      },
+      "config": {
+        "name": "get_sonar_gate"
+      }
+    },
+    {
+      "id": "tool_build_report",
+      "kind": "tool",
+      "label": "build_report",
+      "description": "Governed callable capability",
+      "position": {
+        "x": 654,
+        "y": 976
+      },
+      "config": {
+        "name": "build_report"
+      }
+    },
+    {
+      "id": "tool_post_discord",
+      "kind": "tool",
+      "label": "post_discord",
+      "description": "Governed callable capability",
+      "position": {
+        "x": 654,
+        "y": 1092
+      },
+      "config": {
+        "name": "post_discord"
       }
     },
     {
@@ -180,24 +193,14 @@
         "y": 284
       },
       "config": {
-        "enabled": true,
+        "enabled": false,
         "scopes": [
           "agent",
           "workspace"
         ],
-        "kinds": [
-          "semantic",
-          "procedural",
-          "episodic"
-        ],
         "topK": 8,
-        "contextBudget": 1200,
         "writeUserMessages": true,
-        "writeAssistantMessages": true,
-        "tags": [
-          "enterprise",
-          "governed"
-        ]
+        "writeAssistantMessages": true
       }
     },
     {
@@ -210,8 +213,8 @@
         "y": 284
       },
       "config": {
-        "mode": "supervised",
-        "minConfidence": 0.78,
+        "mode": "candidate",
+        "minConfidence": 0.7,
         "promoteAfter": 3,
         "scopes": [
           "agent",
@@ -219,8 +222,7 @@
         ],
         "reviewRequiredFor": [
           "safety",
-          "procedure",
-          "external-action"
+          "procedure"
         ]
       }
     },
@@ -237,12 +239,9 @@
         "mode": "local",
         "root": ".omega/workspace",
         "network": "none",
-        "timeoutMs": 60000,
+        "timeoutMs": 1800000,
         "inheritEnv": false,
-        "commandAllowlist": [
-          "node",
-          "python3"
-        ]
+        "commandAllowlist": []
       }
     },
     {
@@ -262,28 +261,13 @@
       }
     },
     {
-      "id": "guardrail_approval_for_external_actions",
-      "kind": "guardrail",
-      "label": "approval-for-external-actions",
-      "description": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes.",
-      "position": {
-        "x": 344,
-        "y": 606
-      },
-      "config": {
-        "id": "approval-for-external-actions",
-        "description": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes.",
-        "severity": "warn"
-      }
-    },
-    {
       "id": "eval_gate",
       "kind": "eval",
       "label": "Eval gate",
       "description": "Deterministic scorecard before release",
       "position": {
         "x": 344,
-        "y": 726
+        "y": 610
       },
       "config": {
         "id": "quality-gate",
@@ -298,7 +282,7 @@
       "description": "Multi-turn persona rehearsal",
       "position": {
         "x": 654,
-        "y": 726
+        "y": 610
       },
       "config": {
         "id": "conversation-gate",
@@ -313,7 +297,7 @@
       "description": "Constrained candidate comparison with rollback",
       "position": {
         "x": 654,
-        "y": 898
+        "y": 782
       },
       "config": {
         "id": "safe-optimizer",
@@ -328,7 +312,7 @@
       "description": "CLI, API worker, container, or embedded SDK target",
       "position": {
         "x": 36,
-        "y": 1018
+        "y": 902
       },
       "config": {
         "targets": [
@@ -351,34 +335,64 @@
       "kind": "uses"
     },
     {
-      "id": "edge_agent_tool_approval_request_uses",
+      "id": "edge_agent_tool_clone_target_repo_uses",
       "source": "agent",
-      "target": "tool_approval_request",
+      "target": "tool_clone_target_repo",
       "kind": "uses"
     },
     {
-      "id": "edge_agent_tool_search_docs_uses",
+      "id": "edge_agent_tool_read_manifest_uses",
       "source": "agent",
-      "target": "tool_search_docs",
+      "target": "tool_read_manifest",
       "kind": "uses"
     },
     {
-      "id": "edge_agent_tool_create_ticket_uses",
+      "id": "edge_agent_tool_get_latest_stable_uses",
       "source": "agent",
-      "target": "tool_create_ticket",
+      "target": "tool_get_latest_stable",
       "kind": "uses"
     },
     {
-      "id": "edge_agent_skill_approval_aware_execution_uses",
+      "id": "edge_agent_tool_query_osv_uses",
       "source": "agent",
-      "target": "skill_approval_aware_execution",
+      "target": "tool_query_osv",
       "kind": "uses"
     },
     {
-      "id": "edge_agent_handoff_human_reviewer_routes",
+      "id": "edge_agent_tool_test_upgrade_uses",
       "source": "agent",
-      "target": "handoff_human_reviewer",
-      "kind": "routes"
+      "target": "tool_test_upgrade",
+      "kind": "uses"
+    },
+    {
+      "id": "edge_agent_tool_tirion_fix_uses",
+      "source": "agent",
+      "target": "tool_tirion_fix",
+      "kind": "uses"
+    },
+    {
+      "id": "edge_agent_tool_push_fix_branch_uses",
+      "source": "agent",
+      "target": "tool_push_fix_branch",
+      "kind": "uses"
+    },
+    {
+      "id": "edge_agent_tool_get_sonar_gate_uses",
+      "source": "agent",
+      "target": "tool_get_sonar_gate",
+      "kind": "uses"
+    },
+    {
+      "id": "edge_agent_tool_build_report_uses",
+      "source": "agent",
+      "target": "tool_build_report",
+      "kind": "uses"
+    },
+    {
+      "id": "edge_agent_tool_post_discord_uses",
+      "source": "agent",
+      "target": "tool_post_discord",
+      "kind": "uses"
     },
     {
       "id": "edge_agent_memory_uses",
@@ -402,12 +416,6 @@
       "id": "edge_agent_guardrail_no_secrets_guards",
       "source": "agent",
       "target": "guardrail_no_secrets",
-      "kind": "guards"
-    },
-    {
-      "id": "edge_agent_guardrail_approval_for_external_actions_guards",
-      "source": "agent",
-      "target": "guardrail_approval_for_external_actions",
       "kind": "guards"
     },
     {

@@ -1,123 +1,46 @@
 {
-  "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for M0LT.",
+  "description": "Night shift lead for M0LT: the single-agent version of the five-agent workflow, used for quick runs and debugging.",
   "guardrails": [
     {
       "builtin": "secrets",
       "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
       "id": "no-secrets",
       "severity": "block"
-    },
-    {
-      "description": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes.",
-      "id": "approval-for-external-actions",
-      "severity": "warn"
     }
   ],
-  "handoffs": [
-    "human-reviewer"
-  ],
   "id": "m0lt",
-  "instructions": "Operate as Reliable Local M0LT Agent. User goal: Build a reliable local agent for M0LT.. Convert each request into an explicit plan before using tools. Assemble cited context from memory and attached files before making decisions. Prefer deterministic workflow steps for routing, checks, approvals, and finalization. Use tools only when their output is needed and summarize the evidence they return. Escalate or ask for approval before risky, irreversible, external, or policy-sensitive actions.",
-  "learning": {
-    "minConfidence": 0.78,
-    "mode": "supervised",
-    "promoteAfter": 3,
-    "reviewRequiredFor": [
-      "safety",
-      "procedure",
-      "external-action"
-    ],
-    "scopes": [
-      "agent",
-      "workspace"
-    ]
-  },
+  "instructions": "You are the M0LT night shift lead. You upgrade a Node.js project's dependencies overnight with no human present. Follow this order: clone the target repo and list outdated dependencies (latest STABLE versions only); check current versions for known vulnerabilities; test each upgrade alone in a fresh container; for upgrades that break, ask Tirion for a fix (at most 2 attempts), re-test it, push it to a m0lt/fix-* branch and read the SonarQube quality gate; finally build the Morning Report and post it to Discord. Verdicts: SAFE, FIXED (tests pass AND gate passed), REVIEW, BREAKS, URGENT. Never push to main. Never ask a human anything: every decision has a default. If a step fails, record why and continue with the next package.",
   "memory": {
-    "contextBudget": 1200,
-    "enabled": true,
-    "kinds": [
-      "semantic",
-      "procedural",
-      "episodic"
-    ],
-    "scopes": [
-      "agent",
-      "workspace"
-    ],
-    "tags": [
-      "enterprise",
-      "governed"
-    ],
-    "topK": 8,
-    "writeAssistantMessages": true,
-    "writeUserMessages": true
+    "enabled": false
   },
   "metadata": {
-    "omegaBuilderBrief": {
-      "brief": "Build a reliable local agent for M0LT.",
-      "category": "enterprise",
-      "guardrails": [
-        "no-secrets",
-        "approval-for-external-actions"
-      ],
-      "handoffs": [
-        "human-reviewer"
-      ],
-      "recommendedHandoffs": [
-        "human-reviewer"
-      ],
-      "recommendedSkills": [
-        "approval-aware-execution"
-      ],
-      "recommendedTools": [
-        "approval_request",
-        "search_docs",
-        "create_ticket"
-      ],
-      "signals": [
-        "governed"
-      ],
-      "skills": [
-        "approval-aware-execution"
-      ],
-      "source": "brief-compiler",
-      "tools": [
-        "approval_request",
-        "search_docs",
-        "create_ticket"
-      ]
-    },
-    "omegaInit": {
-      "brief": "Build a reliable local agent for M0LT.",
-      "generatedAt": "2026-12-17T13:15:55.562Z",
-      "sandboxMode": "local",
-      "source": "omega init"
-    },
     "omegaSchemaArtifactKind": "agent_spec",
-    "omegaSchemaVersion": "2026-05-25"
+    "omegaSchemaVersion": "2026-05-25",
+    "source": "m0lt"
   },
   "modalities": [
     "text"
   ],
-  "model": "echo",
+  "model": "groq:openai/gpt-oss-120b",
   "name": "M0LT",
   "sandbox": {
-    "commandAllowlist": [
-      "node",
-      "python3"
-    ],
+    "commandAllowlist": [],
     "inheritEnv": false,
     "mode": "local",
     "network": "none",
     "root": ".omega/workspace",
-    "timeoutMs": 60000
+    "timeoutMs": 1800000
   },
-  "skills": [
-    "approval-aware-execution"
-  ],
   "tools": [
-    "approval_request",
-    "search_docs",
-    "create_ticket"
+    "clone_target_repo",
+    "read_manifest",
+    "get_latest_stable",
+    "query_osv",
+    "test_upgrade",
+    "tirion_fix",
+    "push_fix_branch",
+    "get_sonar_gate",
+    "build_report",
+    "post_discord"
   ]
 }

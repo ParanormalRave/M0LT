@@ -1,0 +1,31 @@
+{
+  "guardrails": [
+    {
+      "builtin": "secrets",
+      "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+      "id": "no-secrets",
+      "severity": "block"
+    }
+  ],
+  "id": "sentry",
+  "instructions": "You are Sentry. For every dependency in Scout's list, call query_osv with its CURRENT version. Mark any package with a known vulnerability as URGENT and record the advisory id, severity and the lowest version that fixes it. URGENT packages must always be reported, even if later steps fail. Never ask a human anything.",
+  "memory": {
+    "enabled": false
+  },
+  "modalities": [
+    "text"
+  ],
+  "model": "groq:openai/gpt-oss-120b",
+  "name": "Sentry",
+  "sandbox": {
+    "commandAllowlist": [],
+    "inheritEnv": false,
+    "mode": "local",
+    "network": "none",
+    "root": ".omega/workspace",
+    "timeoutMs": 60000
+  },
+  "tools": [
+    "query_osv"
+  ]
+}

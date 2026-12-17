@@ -1,0 +1,38 @@
+{
+  "candidates": [
+    {
+      "description": "Baseline candidate generated from a code-first Omega agent.",
+      "id": "fixer-baseline",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "agentId": "fixer",
+            "bundleId": "m0lt-night-shift-framework",
+            "role": "baseline"
+          }
+        }
+      },
+      "spec": "../agents/fixer.json"
+    }
+  ],
+  "constraints": {
+    "maxFailedScenarios": 0,
+    "maxFailedSuites": 0,
+    "minImprovement": 0,
+    "minScore": 1,
+    "requireAllPassed": true
+  },
+  "evalSuites": [
+    "../evals/m0lt-night-shift-framework-fixer-agent-eval.json"
+  ],
+  "id": "m0lt-night-shift-framework-fixer-agent-optimization",
+  "metadata": {
+    "omega": {
+      "framework": {
+        "agentId": "fixer",
+        "bundleId": "m0lt-night-shift-framework",
+        "optimizer": "agent"
+      }
+    }
+  }
+}

@@ -1,22 +1,40 @@
 {
-  "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for M0LT.",
+  "description": "Five agents upgrade a Node.js project's dependencies overnight: find, check, test, fix, report. No human approval steps: every decision has a default.",
   "edges": [
     {
-      "id": "input-agent",
+      "id": "input-scout",
       "kind": "next",
       "source": "input",
-      "target": "agent"
+      "target": "scout"
     },
     {
-      "id": "agent-approval",
+      "id": "scout-sentry",
       "kind": "next",
-      "source": "agent",
-      "target": "approval"
+      "source": "scout",
+      "target": "sentry"
     },
     {
-      "id": "approval-final",
+      "id": "sentry-tester",
       "kind": "next",
-      "source": "approval",
+      "source": "sentry",
+      "target": "tester"
+    },
+    {
+      "id": "tester-fixer",
+      "kind": "next",
+      "source": "tester",
+      "target": "fixer"
+    },
+    {
+      "id": "fixer-herald",
+      "kind": "next",
+      "source": "fixer",
+      "target": "herald"
+    },
+    {
+      "id": "herald-final",
+      "kind": "next",
+      "source": "herald",
       "target": "final"
     }
   ],
@@ -26,177 +44,230 @@
   "id": "m0lt-workflow",
   "metadata": {
     "agentId": "m0lt",
-    "briefSignals": [
-      "governed"
-    ],
-    "handoffs": [],
     "modalities": [
       "text"
     ],
     "omegaSchemaArtifactKind": "workflow",
     "omegaSchemaVersion": "2026-05-25",
-    "skills": [],
-    "source": "omega-init",
-    "tools": []
+    "source": "m0lt"
   },
-  "name": "M0LT Workflow",
+  "name": "M0LT Night Shift",
   "nodes": [
     {
-      "description": "Initial request or multimodal turn.",
+      "description": "Target repo URL and run id.",
       "id": "input",
       "kind": "input",
-      "label": "User input"
+      "label": "Night shift request"
     },
     {
       "config": {
         "agent": {
-          "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for M0LT.",
           "guardrails": [
             {
               "builtin": "secrets",
               "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
               "id": "no-secrets",
               "severity": "block"
-            },
-            {
-              "description": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes.",
-              "id": "approval-for-external-actions",
-              "severity": "warn"
             }
           ],
-          "handoffs": [
-            "human-reviewer"
-          ],
-          "id": "m0lt",
-          "instructions": "Operate as Reliable Local M0LT Agent. User goal: Build a reliable local agent for M0LT.. Convert each request into an explicit plan before using tools. Assemble cited context from memory and attached files before making decisions. Prefer deterministic workflow steps for routing, checks, approvals, and finalization. Use tools only when their output is needed and summarize the evidence they return. Escalate or ask for approval before risky, irreversible, external, or policy-sensitive actions.",
-          "learning": {
-            "minConfidence": 0.78,
-            "mode": "supervised",
-            "promoteAfter": 3,
-            "reviewRequiredFor": [
-              "safety",
-              "procedure",
-              "external-action"
-            ],
-            "scopes": [
-              "agent",
-              "workspace"
-            ]
-          },
+          "id": "scout",
+          "instructions": "You are Scout, the first agent on the M0LT night shift. Clone the target repo with clone_target_repo, read package.json and the lockfile with read_manifest, then call get_latest_stable for each dependency. List every dependency that has a newer STABLE version (never beta, alpha, rc or canary). Output a JSON list of { name, current, latest, isDev }. Never ask a human anything; if a step fails, record the error and continue with the next package.",
           "memory": {
-            "contextBudget": 1200,
-            "enabled": true,
-            "kinds": [
-              "semantic",
-              "procedural",
-              "episodic"
-            ],
-            "scopes": [
-              "agent",
-              "workspace"
-            ],
-            "tags": [
-              "enterprise",
-              "governed"
-            ],
-            "topK": 8,
-            "writeAssistantMessages": true,
-            "writeUserMessages": true
-          },
-          "metadata": {
-            "omegaBuilderBrief": {
-              "brief": "Build a reliable local agent for M0LT.",
-              "category": "enterprise",
-              "guardrails": [
-                "no-secrets",
-                "approval-for-external-actions"
-              ],
-              "handoffs": [
-                "human-reviewer"
-              ],
-              "recommendedHandoffs": [
-                "human-reviewer"
-              ],
-              "recommendedSkills": [
-                "approval-aware-execution"
-              ],
-              "recommendedTools": [
-                "approval_request",
-                "search_docs",
-                "create_ticket"
-              ],
-              "signals": [
-                "governed"
-              ],
-              "skills": [
-                "approval-aware-execution"
-              ],
-              "source": "brief-compiler",
-              "tools": [
-                "approval_request",
-                "search_docs",
-                "create_ticket"
-              ]
-            },
-            "omegaInit": {
-              "brief": "Build a reliable local agent for M0LT.",
-              "generatedAt": "2026-12-17T13:15:55.562Z",
-              "sandboxMode": "local",
-              "source": "omega init"
-            },
-            "omegaSchemaArtifactKind": "agent_spec",
-            "omegaSchemaVersion": "2026-05-25"
+            "enabled": false
           },
           "modalities": [
             "text"
           ],
-          "model": "echo",
-          "name": "M0LT",
+          "model": "groq:openai/gpt-oss-120b",
+          "name": "Scout",
           "sandbox": {
-            "commandAllowlist": [
-              "node",
-              "python3"
-            ],
+            "commandAllowlist": [],
             "inheritEnv": false,
             "mode": "local",
             "network": "none",
             "root": ".omega/workspace",
             "timeoutMs": 60000
           },
-          "skills": [
-            "approval-aware-execution"
-          ],
           "tools": [
-            "approval_request",
-            "search_docs",
-            "create_ticket"
+            "clone_target_repo",
+            "read_manifest",
+            "get_latest_stable"
           ]
         }
       },
-      "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for M0LT.",
-      "id": "agent",
+      "description": "Finds outdated dependencies in the target repo.",
+      "id": "scout",
       "kind": "agent",
-      "label": "M0LT"
+      "label": "Scout"
     },
     {
       "config": {
-        "approvalId": "policy-approval",
-        "reason": "Review the draft before external action or publication.",
-        "required": true
+        "agent": {
+          "guardrails": [
+            {
+              "builtin": "secrets",
+              "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+              "id": "no-secrets",
+              "severity": "block"
+            }
+          ],
+          "id": "sentry",
+          "instructions": "You are Sentry. For every dependency in Scout's list, call query_osv with its CURRENT version. Mark any package with a known vulnerability as URGENT and record the advisory id, severity and the lowest version that fixes it. URGENT packages must always be reported, even if later steps fail. Never ask a human anything.",
+          "memory": {
+            "enabled": false
+          },
+          "modalities": [
+            "text"
+          ],
+          "model": "groq:openai/gpt-oss-120b",
+          "name": "Sentry",
+          "sandbox": {
+            "commandAllowlist": [],
+            "inheritEnv": false,
+            "mode": "local",
+            "network": "none",
+            "root": ".omega/workspace",
+            "timeoutMs": 60000
+          },
+          "tools": [
+            "query_osv"
+          ]
+        }
       },
-      "description": "Human or policy gate before final output reaches production.",
-      "id": "approval",
-      "kind": "approval",
-      "label": "Policy approval"
+      "description": "Checks current versions for known vulnerabilities.",
+      "id": "sentry",
+      "kind": "agent",
+      "label": "Sentry"
     },
     {
       "config": {
-        "inputFrom": "nodes.agent"
+        "agent": {
+          "guardrails": [
+            {
+              "builtin": "secrets",
+              "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+              "id": "no-secrets",
+              "severity": "block"
+            }
+          ],
+          "id": "tester",
+          "instructions": "You are Tester. For each outdated package, call test_upgrade exactly once per (package, version). It bumps ONE package in a fresh container and runs install, build and test. Verdicts: SAFE if everything passes; REVIEW if it passes but is a major version jump; BREAKS if install, build or tests fail. Completed tests are checkpointed, so never retest a package that already has a verdict. Never ask a human anything.",
+          "memory": {
+            "enabled": false
+          },
+          "modalities": [
+            "text"
+          ],
+          "model": "groq:openai/gpt-oss-120b",
+          "name": "Tester",
+          "sandbox": {
+            "commandAllowlist": [],
+            "inheritEnv": false,
+            "mode": "local",
+            "network": "none",
+            "root": ".omega/workspace",
+            "timeoutMs": 900000
+          },
+          "tools": [
+            "test_upgrade"
+          ]
+        }
       },
-      "description": "Stable workflow result returned to callers.",
+      "description": "Tests each upgrade alone in a fresh Podman container.",
+      "id": "tester",
+      "kind": "agent",
+      "label": "Tester"
+    },
+    {
+      "config": {
+        "agent": {
+          "guardrails": [
+            {
+              "builtin": "secrets",
+              "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+              "id": "no-secrets",
+              "severity": "block"
+            }
+          ],
+          "id": "fixer",
+          "instructions": "You are Fixer. For each BREAKS upgrade, call tirion_fix with the failing test output; it patches the code on a branch named m0lt/fix-<package>-<version>. Then call test_upgrade on that branch. If tests pass, call push_fix_branch, then get_sonar_gate. Mark FIXED only if tests pass AND the quality gate is passed. At most 2 fix attempts per package; after that it stays BREAKS with the reason. Never push to main. Never ask a human anything.",
+          "memory": {
+            "enabled": false
+          },
+          "modalities": [
+            "text"
+          ],
+          "model": "groq:openai/gpt-oss-120b",
+          "name": "Fixer",
+          "sandbox": {
+            "commandAllowlist": [],
+            "inheritEnv": false,
+            "mode": "local",
+            "network": "none",
+            "root": ".omega/workspace",
+            "timeoutMs": 1800000
+          },
+          "tools": [
+            "tirion_fix",
+            "test_upgrade",
+            "push_fix_branch",
+            "get_sonar_gate"
+          ]
+        }
+      },
+      "description": "Uses Tirion to patch upgrades that break, verified by tests and SonarQube.",
+      "id": "fixer",
+      "kind": "agent",
+      "label": "Fixer"
+    },
+    {
+      "config": {
+        "agent": {
+          "guardrails": [
+            {
+              "builtin": "secrets",
+              "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+              "id": "no-secrets",
+              "severity": "block"
+            }
+          ],
+          "id": "herald",
+          "instructions": "You are Herald. Call build_report to assemble the Morning Report JSON from the night's results, then write a one-line headline in this style: 'While you slept: 7 free wins, 1 fix, 1 security patch.' Order: URGENT first, then FIXED, SAFE, REVIEW, BREAKS. Then call post_discord with the headline and the report link. Short, a bit cheeky, never alarmist. Never ask a human anything.",
+          "memory": {
+            "enabled": false
+          },
+          "modalities": [
+            "text"
+          ],
+          "model": "groq:openai/gpt-oss-120b",
+          "name": "Herald",
+          "sandbox": {
+            "commandAllowlist": [],
+            "inheritEnv": false,
+            "mode": "local",
+            "network": "none",
+            "root": ".omega/workspace",
+            "timeoutMs": 60000
+          },
+          "tools": [
+            "build_report",
+            "post_discord"
+          ]
+        }
+      },
+      "description": "Writes the Morning Report and posts the Discord summary.",
+      "id": "herald",
+      "kind": "agent",
+      "label": "Herald"
+    },
+    {
+      "config": {
+        "inputFrom": "nodes.herald"
+      },
+      "description": "The night's results, as served by /api/reports/latest.",
       "id": "final",
       "kind": "output",
-      "label": "Final output"
+      "label": "Morning Report"
     }
   ],
   "outputNodeId": "final"
