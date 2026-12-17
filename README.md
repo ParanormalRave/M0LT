@@ -79,7 +79,7 @@ target repo →│ Scout  │ → │ Sentry │ → │ Tester │ → │ Fixe
 git clone https://github.com/REPLACE_WITH_ORG/m0lt.git
 cd m0lt
 npm install
-cp .env.example .env   # then fill in your keys
+cp .env.example .env   # then fill in your keys.
 ```
 
 ### Run the API (mock data for now)
