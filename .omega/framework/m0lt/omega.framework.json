@@ -1,0 +1,437 @@
+{
+  "files": [
+    {
+      "artifactId": "agent_spec_m0lt-json",
+      "fingerprint": "fnv1a64:e01f1d1a8cf91096",
+      "id": "m0lt",
+      "kind": "agent_spec",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt",
+            "kind": "agent_spec"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/agents/m0lt.json",
+      "uri": "omega://framework/m0lt-framework/agents/m0lt.json"
+    },
+    {
+      "artifactId": "workflow_m0lt-workflow-json",
+      "fingerprint": "fnv1a64:3dc6c07d7f85ce1f",
+      "id": "m0lt-workflow",
+      "kind": "workflow",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-workflow",
+            "kind": "workflow"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/workflows/m0lt-workflow.json",
+      "uri": "omega://framework/m0lt-framework/workflows/m0lt-workflow.json"
+    },
+    {
+      "artifactId": "eval_m0lt-framework-m0lt-agent-eval-json",
+      "fingerprint": "fnv1a64:600d022ba69cf602",
+      "id": "m0lt-framework-m0lt-agent-eval",
+      "kind": "eval_suite",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-framework-m0lt-agent-eval",
+            "kind": "eval_suite"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/evals/m0lt-framework-m0lt-agent-eval.json",
+      "uri": "omega://framework/m0lt-framework/evals/m0lt-framework-m0lt-agent-eval.json"
+    },
+    {
+      "artifactId": "eval_m0lt-framework-m0lt-workflow-workflow-eval-json",
+      "fingerprint": "fnv1a64:b75e7f9740c9e788",
+      "id": "m0lt-framework-m0lt-workflow-workflow-eval",
+      "kind": "workflow_eval_suite",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-framework-m0lt-workflow-workflow-eval",
+            "kind": "workflow_eval_suite"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/workflow-evals/m0lt-framework-m0lt-workflow-workflow-eval.json",
+      "uri": "omega://framework/m0lt-framework/workflow-evals/m0lt-framework-m0lt-workflow-workflow-eval.json"
+    },
+    {
+      "artifactId": "custom_m0lt-framework-m0lt-agent-optimization-json",
+      "fingerprint": "fnv1a64:6f7ce3bae70e6113",
+      "id": "m0lt-framework-m0lt-agent-optimization",
+      "kind": "agent_optimization_plan",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-framework-m0lt-agent-optimization",
+            "kind": "agent_optimization_plan"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-agent-optimization.json",
+      "uri": "omega://framework/m0lt-framework/optimizations/m0lt-framework-m0lt-agent-optimization.json"
+    },
+    {
+      "artifactId": "custom_m0lt-framework-m0lt-workflow-workflow-optimization-json",
+      "fingerprint": "fnv1a64:708af46c3b04453c",
+      "id": "m0lt-framework-m0lt-workflow-workflow-optimization",
+      "kind": "workflow_optimization_plan",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "m0lt-framework-m0lt-workflow-workflow-optimization",
+            "kind": "workflow_optimization_plan"
+          }
+        }
+      },
+      "path": ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-workflow-workflow-optimization.json",
+      "uri": "omega://framework/m0lt-framework/optimizations/m0lt-framework-m0lt-workflow-workflow-optimization.json"
+    }
+  ],
+  "id": "m0lt-framework",
+  "metadata": {
+    "category": "enterprise",
+    "omega": {
+      "framework": {
+        "agents": 1,
+        "bundleId": "m0lt-framework",
+        "evalSuites": 1,
+        "files": 6,
+        "manifest": "omega.framework",
+        "optimizationPlans": 2,
+        "releaseArtifacts": 6,
+        "releaseCommandPlan": {
+          "bundleId": "m0lt-framework",
+          "command": "omega",
+          "commands": [
+            {
+              "args": [
+                "omega",
+                "framework",
+                "check",
+                ".omega/framework/m0lt/omega.framework.json",
+                "--json"
+              ],
+              "id": "m0lt-framework-framework-check",
+              "label": "Check framework bundle",
+              "metadata": {
+                "bundleId": "m0lt-framework",
+                "kind": "framework_check"
+              },
+              "produces": [
+                ".omega/framework/m0lt-framework.framework-check.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-framework.framework-check.json"
+            },
+            {
+              "args": [
+                "omega",
+                "eval",
+                "--spec",
+                ".omega/framework/m0lt/agents/m0lt.json",
+                "--suite",
+                ".omega/framework/m0lt/evals/m0lt-framework-m0lt-agent-eval.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/m0lt.json",
+                ".omega/framework/m0lt/evals/m0lt-framework-m0lt-agent-eval.json"
+              ],
+              "id": "m0lt-framework-m0lt-agent-eval-eval",
+              "label": "Run agent eval m0lt-framework-m0lt-agent-eval",
+              "metadata": {
+                "agentId": "m0lt",
+                "bundleId": "m0lt-framework",
+                "evalSuiteId": "m0lt-framework-m0lt-agent-eval",
+                "kind": "agent_eval"
+              },
+              "produces": [
+                ".omega/framework/m0lt-framework-m0lt-agent-eval.eval.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-agent-eval.eval.json"
+            },
+            {
+              "args": [
+                "omega",
+                "workflow",
+                "eval",
+                ".omega/framework/m0lt/workflows/m0lt-workflow.json",
+                "--suite",
+                ".omega/framework/m0lt/workflow-evals/m0lt-framework-m0lt-workflow-workflow-eval.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/workflows/m0lt-workflow.json",
+                ".omega/framework/m0lt/workflow-evals/m0lt-framework-m0lt-workflow-workflow-eval.json"
+              ],
+              "id": "m0lt-framework-m0lt-workflow-workflow-eval-workflow-eval",
+              "label": "Run workflow eval m0lt-framework-m0lt-workflow-workflow-eval",
+              "metadata": {
+                "bundleId": "m0lt-framework",
+                "evalSuiteId": "m0lt-framework-m0lt-workflow-workflow-eval",
+                "kind": "workflow_eval",
+                "workflowId": "m0lt-workflow"
+              },
+              "produces": [
+                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-eval.workflow-eval.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-workflow-workflow-eval.workflow-eval.json"
+            },
+            {
+              "args": [
+                "omega",
+                "optimize",
+                "--plan",
+                ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-agent-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-agent-optimization.json"
+              ],
+              "id": "m0lt-framework-m0lt-agent-optimization-optimization",
+              "label": "Run agent optimization m0lt-framework-m0lt-agent-optimization",
+              "metadata": {
+                "bundleId": "m0lt-framework",
+                "kind": "agent_optimization",
+                "optimizationPlanId": "m0lt-framework-m0lt-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-framework-m0lt-agent-optimization.optimization.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-agent-optimization.optimization.json"
+            },
+            {
+              "args": [
+                "omega",
+                "workflow",
+                "optimize",
+                "--plan",
+                ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-workflow-workflow-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/optimizations/m0lt-framework-m0lt-workflow-workflow-optimization.json"
+              ],
+              "id": "m0lt-framework-m0lt-workflow-workflow-optimization-optimization",
+              "label": "Run workflow optimization m0lt-framework-m0lt-workflow-workflow-optimization",
+              "metadata": {
+                "bundleId": "m0lt-framework",
+                "kind": "workflow_optimization",
+                "optimizationPlanId": "m0lt-framework-m0lt-workflow-workflow-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json"
+            },
+            {
+              "args": [
+                "omega",
+                "release",
+                "create",
+                "--spec",
+                ".omega/framework/m0lt/agents/m0lt.json",
+                "--store",
+                ".omega/releases.json",
+                "--policy",
+                "{\"id\":\"framework-agent-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireEvalPass\":true,\"requireOptimizationEvidence\":true,\"requireManualApproval\":false,\"allowWarnings\":false}",
+                "--framework-check-result",
+                ".omega/framework/m0lt-framework.framework-check.json",
+                "--eval-result",
+                ".omega/framework/m0lt-framework-m0lt-agent-eval.eval.json",
+                "--optimization-result",
+                ".omega/framework/m0lt-framework-m0lt-agent-optimization.optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/m0lt.json",
+                ".omega/framework/m0lt-framework.framework-check.json",
+                ".omega/framework/m0lt-framework-m0lt-agent-eval.eval.json",
+                ".omega/framework/m0lt-framework-m0lt-agent-optimization.optimization.json"
+              ],
+              "id": "m0lt-framework-m0lt-agent-optimization-release",
+              "label": "Create governed agent release m0lt",
+              "metadata": {
+                "agentId": "m0lt",
+                "bundleId": "m0lt-framework",
+                "kind": "agent_release",
+                "optimizationPlanId": "m0lt-framework-m0lt-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/m0lt-framework-m0lt-agent-optimization.release.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-agent-optimization.release.json"
+            },
+            {
+              "args": [
+                "omega",
+                "release",
+                "create",
+                "--spec",
+                ".omega/framework/m0lt/agents/m0lt.json",
+                "--store",
+                ".omega/releases.json",
+                "--policy",
+                "{\"id\":\"framework-workflow-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireWorkflowEvalPass\":true,\"requireWorkflowOptimizationEvidence\":true,\"requireWorkflowCommunicationProfileEvidence\":false,\"requireWorkflowCommunicationPolicyEvidence\":false,\"requireManualApproval\":false,\"allowWarnings\":false}",
+                "--framework-check-result",
+                ".omega/framework/m0lt-framework.framework-check.json",
+                "--workflow-eval-result",
+                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-eval.workflow-eval.json",
+                "--workflow-optimization-result",
+                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/m0lt/agents/m0lt.json",
+                ".omega/framework/m0lt-framework.framework-check.json",
+                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-eval.workflow-eval.json",
+                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.workflow-optimization.json"
+              ],
+              "id": "m0lt-framework-m0lt-workflow-workflow-optimization-release",
+              "label": "Create governed workflow release m0lt-workflow",
+              "metadata": {
+                "agentId": "m0lt",
+                "autoWorkflowCommunicationPolicy": false,
+                "bundleId": "m0lt-framework",
+                "kind": "workflow_release",
+                "optimizationPlanId": "m0lt-framework-m0lt-workflow-workflow-optimization",
+                "protocolEvolutionRequired": false,
+                "workflowId": "m0lt-workflow"
+              },
+              "produces": [
+                ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.release.json"
+              ],
+              "stdoutPath": ".omega/framework/m0lt-framework-m0lt-workflow-workflow-optimization.release.json"
+            }
+          ],
+          "id": "m0lt-framework-release-command-plan",
+          "stores": {
+            "releaseStore": ".omega/releases.json",
+            "workflowCommunicationPolicyStore": ".omega/workflow-communication-policies.json"
+          }
+        },
+        "source": "@omega/core/framework",
+        "workflowEvalSuites": 1,
+        "workflows": 1
+      }
+    },
+    "omegaSchemaArtifactKind": "framework_bundle",
+    "omegaSchemaVersion": "2026-05-25",
+    "signals": [
+      "governed"
+    ],
+    "source": "omega.init"
+  },
+  "name": "M0LT Framework Bundle",
+  "releaseArtifacts": [
+    {
+      "fingerprint": "fnv1a64:e01f1d1a8cf91096",
+      "id": "agent_spec_m0lt-json",
+      "kind": "agent_spec",
+      "metadata": {
+        "agentId": "m0lt",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-framework/agents/m0lt.json"
+    },
+    {
+      "fingerprint": "fnv1a64:3dc6c07d7f85ce1f",
+      "id": "workflow_m0lt-workflow-json",
+      "kind": "workflow",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-framework",
+            "contentType": "application/json"
+          }
+        },
+        "workflowId": "m0lt-workflow"
+      },
+      "uri": "omega://framework/m0lt-framework/workflows/m0lt-workflow.json"
+    },
+    {
+      "fingerprint": "fnv1a64:600d022ba69cf602",
+      "id": "eval_m0lt-framework-m0lt-agent-eval-json",
+      "kind": "eval",
+      "metadata": {
+        "evalSuiteId": "m0lt-framework-m0lt-agent-eval",
+        "evaluator": "agent",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-framework/evals/m0lt-framework-m0lt-agent-eval.json"
+    },
+    {
+      "fingerprint": "fnv1a64:b75e7f9740c9e788",
+      "id": "eval_m0lt-framework-m0lt-workflow-workflow-eval-json",
+      "kind": "eval",
+      "metadata": {
+        "evalSuiteId": "m0lt-framework-m0lt-workflow-workflow-eval",
+        "evaluator": "workflow",
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/m0lt-framework/workflow-evals/m0lt-framework-m0lt-workflow-workflow-eval.json"
+    },
+    {
+      "fingerprint": "fnv1a64:f713c9e64b284dfd",
+      "id": "custom_m0lt-framework-m0lt-agent-optimization-json",
+      "kind": "custom",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-framework",
+            "contentType": "application/json"
+          }
+        },
+        "optimizationPlanId": "m0lt-framework-m0lt-agent-optimization",
+        "optimizer": "agent"
+      },
+      "uri": "omega://framework/m0lt-framework/optimizations/m0lt-framework-m0lt-agent-optimization.json"
+    },
+    {
+      "fingerprint": "fnv1a64:970a293e2c16ae0b",
+      "id": "custom_m0lt-framework-m0lt-workflow-workflow-optimization-json",
+      "kind": "custom",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-framework",
+            "contentType": "application/json"
+          }
+        },
+        "optimizationPlanId": "m0lt-framework-m0lt-workflow-workflow-optimization",
+        "optimizer": "workflow"
+      },
+      "uri": "omega://framework/m0lt-framework/optimizations/m0lt-framework-m0lt-workflow-workflow-optimization.json"
+    }
+  ]
+}

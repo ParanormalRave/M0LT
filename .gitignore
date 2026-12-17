@@ -1,0 +1,18 @@
+.omega/*
+!.omega/first-run.json
+!.omega/first-run-evidence.json
+!.omega/framework/
+node_modules/
+dist/
+.env
+
+#SQLite checkpoints (live data, never commit )
+*.db
+*.db-wal
+*db-shm
+
+#target repos the agents clone at night
+work/
+
+#coverage output (CI uploads it to SonarQube itself)
+coverage/

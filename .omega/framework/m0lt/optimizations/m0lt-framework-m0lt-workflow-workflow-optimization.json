@@ -1,0 +1,43 @@
+{
+  "agents": [
+    "../agents/m0lt.json"
+  ],
+  "candidates": [
+    {
+      "agents": [
+        "../agents/m0lt.json"
+      ],
+      "description": "Baseline candidate generated from a code-first Omega workflow.",
+      "id": "m0lt-workflow-baseline",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "m0lt-framework",
+            "role": "baseline",
+            "workflowId": "m0lt-workflow"
+          }
+        }
+      },
+      "workflow": "../workflows/m0lt-workflow.json"
+    }
+  ],
+  "constraints": {
+    "maxFailedSuites": 0,
+    "minImprovement": 0,
+    "minScore": 1,
+    "requireAllPassed": true
+  },
+  "id": "m0lt-framework-m0lt-workflow-workflow-optimization",
+  "metadata": {
+    "omega": {
+      "framework": {
+        "bundleId": "m0lt-framework",
+        "optimizer": "workflow",
+        "workflowId": "m0lt-workflow"
+      }
+    }
+  },
+  "workflowEvalSuites": [
+    "../workflow-evals/m0lt-framework-m0lt-workflow-workflow-eval.json"
+  ]
+}
