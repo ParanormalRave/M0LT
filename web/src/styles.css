@@ -55,3 +55,41 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/*
+ * Shed-0 mark: the old skin (dashed grey ring) slipping off behind the green
+ * ring — the reference's peel (docs/design/reference-screens/Main.html).
+ * The element keeps its static offset; the keyframes breathe0 → offset.
+ */
+@keyframes mark-peel-lg {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(14px, 10px);
+  }
+}
+
+@keyframes mark-peel-sm {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(5px, 4px);
+  }
+}
+
+.mark-peel-lg {
+  animation: mark-peel-lg 2.4s ease-in-out infinite alternate;
+}
+
+.mark-peel-sm {
+  animation: mark-peel-sm 2.4s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark-peel-lg,
+  .mark-peel-sm {
+    animation: none !important;
+  }
+}
