@@ -16,3 +16,7 @@ work/
 
 #coverage output (CI uploads it to SonarQube itself)
 coverage/
+
+#hstack-ui reference captures (other sites' screenshots, reference only)
+.hstack/ui/references/
+.hstack/ui/.chrome/
