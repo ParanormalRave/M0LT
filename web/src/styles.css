@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — distilled from docs/design/DESIGN_SPEC.md (approved design;
+ * reference screens in docs/design/reference-screens/). Variable names follow
+ * the shadcn convention so tools/contrast.mjs can check the :root pairs.
+ * No colour, size or radius outside this file and the reference screens.
+ */
+:root {
+  /* Charcoal story */
+  --background: #14161a;
+  --foreground: #f2f2f0;
+  --card: #0d0e10;
+  --card-foreground: #f7f7f5;
+  --muted: #24262b;
+  --muted-foreground: #9ea2a8;
+  --border: #2a2c31;
+
+  /* Verdict colours = meaning */
+  --primary: #3ddc84; /* Shed Green (SAFE) */
+  --primary-foreground: #14161a;
+  --destructive: #ff5f52; /* Urgent red */
+  --review: #f5b54a; /* Amber (REVIEW / restarts) — design value, not #f59e0b */
+  --fixed: #15803d; /* Deep Green (FIXED) */
+
+  --ring: #3ddc84;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+
+  color-scheme: dark;
+  font-family: Inter, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+}
