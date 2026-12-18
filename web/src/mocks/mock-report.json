@@ -1,7 +1,7 @@
 {
   "runId": "run-17",
   "project": "sample-app",
-  "headline": "While you slept, five agents worked the night shift on sample-app.",
+  "headline": "While you slept, five agents worked the night shift on",
   "startedAt": "2026-12-19T22:00:00+00:00",
   "finishedAt": "2026-12-20T05:12:00+00:00",
   "hoursUnattended": 7.2,
@@ -10,6 +10,7 @@
   "postedAt": "2026-12-20T05:12:00+00:00",
   "prListUrl": "https://github.com/REPLACE_WITH_ORG/sample-app/pulls",
   "totals": {
+    "dependencies": 48,
     "outdated": 11,
     "safe": 7,
     "fixed": 1,
@@ -38,10 +39,13 @@
       "from": "29.7.0",
       "to": "30.0.0",
       "verdict": "FIXED",
-      "branch": "m0lt/fix-jest-30",
-      "filesChanged": 2,
+      "fix": {
+        "by": "Tirion",
+        "branch": "m0lt/fix-jest-30",
+        "sonarGate": "passed",
+        "filesChanged": 2
+      },
       "tests": { "passed": 42, "total": 42 },
-      "qualityGate": "passed",
       "fixAttempts": { "used": 1, "total": 2 },
       "brokeAt": "2026-12-20T03:26:00+00:00",
       "fixedAt": "2026-12-20T03:41:00+00:00",
@@ -108,25 +112,25 @@
       "to": "15.1.0",
       "verdict": "REVIEW",
       "reason": "All tests pass, but the changelog lists breaking changes to caching.",
-      "changelogUrl": "https://github.com/vercel/next.js/releases"
+      "changelog": "https://github.com/vercel/next.js/releases"
     },
     {
       "name": "webpack",
       "from": "4.46.0",
       "to": "5.97.0",
       "verdict": "BREAKS",
+      "reason": "Tirion's notes point at the old loader config.",
       "failedTests": 3,
       "fixAttempts": { "used": 2, "total": 2 },
       "failingTests": ["webpack > loader chain > resolves config"],
-      "testsUrl": "https://github.com/REPLACE_WITH_ORG/sample-app/actions",
-      "notes": "Tirion's notes point at the old loader config."
+      "testsUrl": "https://github.com/REPLACE_WITH_ORG/sample-app/actions"
     }
   ],
   "agents": [
-    { "name": "Scout", "ms": 4000, "summary": "found 11 outdated" },
-    { "name": "Sentry", "ms": 9000, "summary": "48 checked, 1 CVE" },
-    { "name": "Tester", "ms": 1840000, "summary": "11 sandboxes" },
-    { "name": "Fixer", "ms": 610000, "summary": "2 Tirion patches" },
-    { "name": "Herald", "ms": 3000, "summary": "wrote this report" }
+    { "name": "Scout", "steps": 3, "ms": 4000, "summary": "found 11 outdated" },
+    { "name": "Sentry", "steps": 2, "ms": 9000, "summary": "48 checked, 1 CVE" },
+    { "name": "Tester", "steps": 11, "ms": 1840000, "summary": "11 sandboxes" },
+    { "name": "Fixer", "steps": 4, "ms": 610000, "summary": "2 Tirion patches" },
+    { "name": "Herald", "steps": 2, "ms": 3000, "summary": "wrote this report" }
   ]
 }

@@ -1,73 +1,109 @@
 # GAPS — Morning Report contract questions for Rave
 
-Source: `docs/design/DESIGN_SPEC.md` §"GAPS" and §"Data mapping".
-Until an item is answered, the UI **hides the element when data is missing** —
-it never fakes a value. Types live in `web/src/types/report.ts`; anything the
-spec's contract enumeration does not list is marked `PROPOSED` (optional) there.
+**Source of truth: Rave's brief (the original contract).** The design spec may
+add optional fields, but never renames, flattens or drops contract fields.
+Types: `web/src/types/report.ts`. Anything absent from the contract is marked
+`PROPOSED` there (optional — the element hides when the data is missing).
 
-## A. The spec's 8 gaps (numbering matches DESIGN_SPEC.md)
+## Contract fields we rely on (no gap)
 
-1. **PR URL per upgrade** — CTAs "Open the fix PR", "Review the PR" and
-   "Merge all N" render only with `upgrade.prUrl` / report `prListUrl`.
-   *Q: exact field names? What single URL should "Merge all N" open?*
+- **Top level:** `runId`, `project`, `startedAt`, `finishedAt`,
+  `hoursUnattended`, `restartsSurvived`, `headline`, `totals`, `oldest`,
+  `upgrades[]`, `agents[]`
+- **totals:** `dependencies`, `outdated`, `safe`, `fixed`, `review`, `breaks`,
+  `urgent`
+- **oldest:** `name`, `behindBy`
+- **upgrade:** `name`, `from`, `to`, `verdict`, `cve? {id, severity}`,
+  `fix? {by, branch, sonarGate, filesChanged}`, `changelog?`, `reason?`
+- **agent:** `name`, `steps`, `ms`
+- **log line:** `id`, `at`, `agent`, `event ∈ start|done|skip|retry|error`,
+  `key`, `detail`
+
+Entries from the spec's gap list that turned out to be contract fields (now
+implemented as contract, removed from the gap list): project name, headline,
+`reason` (covers old GAP 6 "Tirion's notes on BREAKS"), CVE id + severity,
+`fix.branch` / `fix.filesChanged` / `fix.sonarGate` (old flattened fields),
+`changelog` (was `changelogUrl` in the design).
+
+**Confirmations needed on contract semantics** (we guessed sensibly; say if
+wrong and we adapt):
+
+1. `agent.steps` — typed as a **number** (count of checkpointed steps). Is it
+   a count, or a list?
+2. `upgrade.changelog` — typed as a **string URL** (used as the
+   "Read the changelog" href).
+3. `headline` — expected as the card-1 sentence **without** the project name
+   (per the contract example). Card 1 renders `headline`, then `project` in its
+   own bold element exactly where the reference puts it, then a period.
+4. Log lines: `key`/`detail` are required strings; we send `""` when a line
+   has neither (e.g. "process stopped"). Confirm the API sends `""` rather
+   than omitting them.
+5. Log `event` mapping for the restart moment: the design's "process stopped"
+   line maps to `error`, the "restart run-17" line maps to `retry`. Confirm.
+6. Log response wrapper: accepted both bare `[…]` and `{lines:[…]}`.
+
+## A. The spec's remaining gaps (design shows, contract does not)
+
+Until answered, the UI **hides the element** — it never fakes a value.
+
+1. **PR URL per upgrade** — CTAs "Open the fix PR", "Review the PR" render
+   only with `upgrade.prUrl`; "Merge all N" only with report `prListUrl`.
+   *Q: what single URL should "Merge all N" open?*
 2. **Test counts** — "42 / 42 pass", "all 42 tests", "See the failing tests"
-   need `upgrade.tests`, `failedTests`, `failingTests`, `testsUrl`.
-   *Q: are these the right names/shape?*
-3. **Fix attempts + timestamps** — "1 of 2" and "broke at 03:26, fixed by 03:41"
-   need `fixAttempts {used,total}`, `brokeAt`, `fixedAt` (assumed ISO timestamps,
-   rendered in the viewer's timezone).
-4. **CVE title / lowest fixing version / tester line** — the URGENT bottom panel
-   sentence needs `fixingVersion` + `testerNote`. CVE **id + severity** are
-   assumed contract per spec §2 (`upgrade.cve {id, severity}`); the *title* stays
-   hidden until provided.
-5. **Diff snippet** — the FIXED panel shows branch + file count
-   (`branch`, `filesChanged`) and hides the diff lines unless `upgrade.diff`
-   (array of `-`/`+` lines) exists.
-6. **Tirion's notes on BREAKS** — hidden without `upgrade.notes`. The "major"
-   flag needs no field: derived client-side by comparing `from`/`to` majors.
-7. **Chat channel + posted-at** — share footer ("Posted to #dev at 05:12 by
-   Herald") hidden without report `channel` + `postedAt` (ISO).
-8. **Per-agent one-line summaries** — agent rows show name + duration only
-   without `agent.summary` (GAP: derivable from totals — confirm).
+   need `upgrade.tests`, `failedTests`, `testsUrl`, `failingTests`.
+3. **Fix attempts + timestamps** — "1 of 2" and the card-3 time line need
+   `fixAttempts {used,total}`, `brokeAt`, `fixedAt` (ISO, viewer TZ).
+4. **CVE title / lowest fixing version / tester line** — the URGENT panel
+   sentence needs `fixingVersion` + `testerNote`; the CVE *title* has no field
+   (id + severity are contract).
+5. **Diff snippet** — the FIXED panel shows `fix.branch` + `fix.filesChanged`
+   and hides the diff lines unless `upgrade.diff` (array of `-`/`+` lines).
+6. ~~Tirion's notes on BREAKS~~ — resolved: contract `reason` carries it.
+   The "major" flag needs no field: derived client-side from `from`/`to`.
+7. **Chat channel + posted-at** — share footer hidden without report
+   `channel` + `postedAt` (ISO).
+8. **Per-agent one-line summaries** — rows show name + duration only without
+   `agent.summary` (GAP: derivable from totals — confirm).
 
-## B. Extra questions found while typing the contract (not in the spec list)
+## B. Decisions taken (from the phase-2 review)
 
-- **`project` field** — the spec shows the project name on the loading card,
-  in the card-1 headline and on the share tile, but §"Data mapping" doesn't
-  list a field for it. Assumed `project: string`. The design's share line reads
-  "team/sample-app"; we render `{project} · {date}`, i.e. "sample-app · 19 Dec",
-  unless `project` should carry the org prefix.
-- **`headline` content** — assumed to be the full card-1 sentence *including*
-  the project name (spec §1 "headline sentence with project name"); card 1
-  bolds the first occurrence of `project`. Confirm it is not instead Herald's
-  Discord-style headline ("While you slept: 7 free wins, …").
-- **FIXED panel field names** — `branch`, `filesChanged`, `qualityGate`
-  ("passed"|"failed") are proposed from spec §3.
-- **REVIEW/BREAKS links** — `reason`, `changelogUrl`, `testsUrl` are proposed;
-  links have no contract source and hide when missing.
-- **FIXED headline fallback** — the reference sentence
-  "jest 30 broke 3 tests at 03:26. By 03:41, it didn't." needs `failedTests` +
-  `brokeAt`/`fixedAt`. Fallback copy when those are missing: *TBD — will ask
-  when building card 3.*
-- **Log endpoint shape** — spec doesn't say whether lines come wrapped
-  (`{lines:[…]}`) or bare; the fetch layer accepts both. `id` typed as number.
-- **Share legend colours** — the reference colours "1 fixed" with Shed Green
-  (#3DDC84) while the bar and spec semantics use Deep Green (#15803D) for FIXED
-  and Shed Green for SAFE. Looks like a design slip — **flagged for Gerald**
-  before card 7 is built.
-- **Loading card "91%"** — spec §0 says the progress can be fake/indeterminate;
-  the loading card shows a local counter, not report data.
+- **Share legend colours** — "1 fixed" uses Deep Green `#15803D`, matching the
+  FIXED segment of the bar. *The reference coloured it Shed Green; logged here
+  as a design slip we corrected (spec: FIXED = Deep Green).*
+- **Project name** — rendered exactly as the API sends it, no org prefix
+  added or stripped. The reference's "team/sample-app" on the share tile is
+  reference mock data, not a format requirement.
+- **Card-3 fallback** — when `brokeAt`/`fixedAt` are missing, only the
+  time-based line hides; the rest of the card stays as the reference. No new
+  copy was written.
+- **Tap zones** — real `<button>` elements (transparent, full height,
+  `aria-label="Previous card"` / `"Next card"`); no `onClick` on plain
+  elements.
 
 ## C. Server notes for Rave
 
 - **The server must serve index.html for /r/:runId** (SPA fallback; the Vite
   dev server already does this via `appType: "spa"`).
 - OG/meta tags for the Discord link preview need server-side fill
-  (spec §"Build rules"); static `index.html` tags can only be generic until then.
+  (spec §"Build rules"); static `index.html` tags can only be generic until
+  then.
 - The mock API on `:4000` described in the README does not exist yet (no `src/`
-  in the repo); the UI runs on the bundled mocks until it lands.
+  in the repo); in dev the UI falls back to bundled mocks, in production it
+  shows a proper error state with a retry button.
 
-## D. Approved deviation (already in the spec)
+## D. Root repo notes (pre-existing failures, not from this branch)
+
+These fail on base commit `25fc807` too (all inputs byte-identical on this
+branch — `git diff 25fc807 -- quickstart.ts tools.ts … scripts/` is empty).
+They belong to the team; the `gerald` branch does not touch them:
+
+- `npm run typecheck` (root) → `quickstart.ts:6`: `memory: {enabled}` lacks
+  `scopes`, required by `omega-core@1.4.2`'s `MemoryPolicy`.
+- `npm run check:scaffold` (root) → exits 1 by design while the generated
+  scaffold markers remain in `tools.ts` / `omega.capabilities.json`
+  (`OMEGA_ALLOW_SCAFFOLD_TOOLS=1` passes it, exit 0).
+
+## E. Approved deviation (already in the spec)
 
 - Weekday/date derive from `startedAt` via `Intl.DateTimeFormat` in the
   **viewer's** timezone: the design mock's "THU 19 DEC" is wrong — 19 Dec 2026

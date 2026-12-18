@@ -1,7 +1,7 @@
 {
   "runId": "run-23",
   "project": "sample-app",
-  "headline": "While you slept, five agents worked the night shift on sample-app.",
+  "headline": "While you slept, five agents worked the night shift on",
   "startedAt": "2026-12-17T23:10:00+00:00",
   "finishedAt": "2026-12-18T05:40:00+00:00",
   "hoursUnattended": 6.5,
@@ -10,6 +10,7 @@
   "postedAt": "2026-12-18T05:40:00+00:00",
   "prListUrl": "https://github.com/REPLACE_WITH_ORG/sample-app/pulls",
   "totals": {
+    "dependencies": 48,
     "outdated": 5,
     "safe": 5,
     "fixed": 0,
@@ -59,10 +60,10 @@
     }
   ],
   "agents": [
-    { "name": "Scout", "ms": 4000, "summary": "found 5 outdated" },
-    { "name": "Sentry", "ms": 7000, "summary": "12 checked, no CVEs" },
-    { "name": "Tester", "ms": 764000, "summary": "5 sandboxes" },
-    { "name": "Fixer", "ms": 0, "summary": "nothing to patch" },
-    { "name": "Herald", "ms": 3000, "summary": "wrote this report" }
+    { "name": "Scout", "steps": 3, "ms": 4000, "summary": "found 5 outdated" },
+    { "name": "Sentry", "steps": 2, "ms": 7000, "summary": "12 checked, no CVEs" },
+    { "name": "Tester", "steps": 5, "ms": 764000, "summary": "5 sandboxes" },
+    { "name": "Fixer", "steps": 0, "ms": 0, "summary": "nothing to patch" },
+    { "name": "Herald", "steps": 2, "ms": 3000, "summary": "wrote this report" }
   ]
 }

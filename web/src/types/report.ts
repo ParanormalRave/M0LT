@@ -1,22 +1,23 @@
 /**
  * Morning Report contract.
  *
- * Source of truth: docs/design/DESIGN_SPEC.md §"Data mapping" —
- * GET /api/reports/latest and GET /api/reports/:runId.
+ * Source of truth: Rave's brief (the original contract). The design spec may
+ * ADD optional fields, but never renames, flattens or drops contract fields.
+ * Contract top level: runId, project, startedAt, finishedAt, hoursUnattended,
+ * restartsSurvived, headline, totals, oldest, upgrades[], agents[].
  *
- * Fields marked PROPOSED are needed by the design but are NOT listed in the
- * spec's contract enumeration. They are OPTIONAL: when absent from the API
- * response the matching element must be hidden, never faked. Every PROPOSED
- * field is tracked in docs/design/GAPS.md for Rave to confirm or rename.
- *
- * Never invent a value for a field that is missing from the response.
+ * Fields marked PROPOSED are design-only extras (they are NOT in the
+ * contract): OPTIONAL, hidden when absent from the response, tracked in
+ * docs/design/GAPS.md. Never invent a value for a missing field.
  */
 
 /** Verdict of one upgrade. On-screen order: URGENT, FIXED, SAFE, REVIEW/BREAKS. */
 export type Verdict = "URGENT" | "FIXED" | "SAFE" | "REVIEW" | "BREAKS";
 
-/** Spec §Data mapping: totals.* */
+/** Contract: totals */
 export interface Totals {
+  /** Dependencies in the target project (not the same as outdated). */
+  dependencies: number;
   /** Upgrades tested tonight (card 1 "upgrades tested", share "N UPGRADES"). */
   outdated: number;
   safe: number;
@@ -26,7 +27,7 @@ export interface Totals {
   urgent: number;
 }
 
-/** Spec §Data mapping: oldest.{name,behindBy} */
+/** Contract: oldest.{name,behindBy} */
 export interface Oldest {
   /** Package name, e.g. "moment". */
   name: string;
@@ -34,10 +35,17 @@ export interface Oldest {
   behindBy: string;
 }
 
-/**
- * One upgrade. `name`, `from`, `to`, `verdict` are contract; everything else
- * is PROPOSED (GAPS.md) and hidden when absent.
- */
+/** Contract: upgrade.fix — Tirion's patch for a breaking upgrade. */
+export interface Fix {
+  /** Who produced the fix, e.g. "Tirion". */
+  by: string;
+  branch: string;
+  /** SonarQube quality gate result (spec §3 row: "✓ PASSED"). */
+  sonarGate: "passed" | "failed";
+  filesChanged: number;
+}
+
+/** Contract: one upgrade. */
 export interface Upgrade {
   name: string;
   /** Current version, e.g. "1.6.0". */
@@ -45,10 +53,17 @@ export interface Upgrade {
   /** Tested newer version, e.g. "1.7.4". */
   to: string;
   verdict: Verdict;
-
-  /** PROPOSED (spec §2 shows CVE id + severity on the URGENT card). */
+  /** Contract: known vulnerability (URGENT upgrades), id like "GHSA-…" / CVE. */
   cve?: { id: string; severity: string };
-  /** PROPOSED (GAP 4: "lowest fixing version that fixes it"). */
+  /** Contract: present when Tirion patched it (FIXED upgrades). */
+  fix?: Fix;
+  /** Contract: changelog URL for the upgrade ("Read the changelog"). */
+  changelog?: string;
+  /** Contract: why a REVIEW/BREAKS upgrade needs a human. */
+  reason?: string;
+
+  /* ---- PROPOSED design-only extras (GAPS.md; hidden when absent) ---- */
+  /** PROPOSED (GAP 4: "lowest version that fixes it"). */
   fixingVersion?: string;
   /** PROPOSED (GAP 4: "Tester already tried it: …" line). */
   testerNote?: string;
@@ -56,61 +71,53 @@ export interface Upgrade {
   prUrl?: string;
   /** PROPOSED (GAP 2: test counts, e.g. "42 / 42 pass"). */
   tests?: { passed: number; total: number };
-  /** PROPOSED (GAP 2: how many tests still fail, BREAKS card headline). */
+  /** PROPOSED (GAP 2: how many tests still fail). */
   failedTests?: number;
   /** PROPOSED (GAP 2: CTA "See the failing tests"). */
   testsUrl?: string;
   /** PROPOSED (GAP 2: names of failing tests). */
   failingTests?: string[];
-  /** PROPOSED (GAP 3: CTA row "Fix attempts: 1 of 2"). */
+  /** PROPOSED (GAP 3: row "Fix attempts: 1 of 2"). */
   fixAttempts?: { used: number; total: number };
-  /** PROPOSED (GAP 3: "broke at 03:26" — ISO timestamp, rendered in viewer TZ). */
+  /** PROPOSED (GAP 3: "broke at 03:26" — ISO, rendered in viewer TZ). */
   brokeAt?: string;
-  /** PROPOSED (GAP 3: "fixed by 03:41" — ISO timestamp, rendered in viewer TZ). */
+  /** PROPOSED (GAP 3: "fixed by 03:41" — ISO, rendered in viewer TZ). */
   fixedAt?: string;
-  /** PROPOSED (spec §3: FIXED panel branch, e.g. "m0lt/fix-jest-30"). */
-  branch?: string;
-  /** PROPOSED (spec §3: FIXED panel "· 2 files"). */
-  filesChanged?: number;
-  /** PROPOSED (spec §3: SonarQube quality gate row, "✓ PASSED"). */
-  qualityGate?: "passed" | "failed";
   /** PROPOSED (GAP 5: file-level diff lines for the FIXED panel). */
   diff?: string[];
-  /** PROPOSED: explanatory line on the REVIEW card. */
-  reason?: string;
-  /** PROPOSED: changelog link on the REVIEW card ("Read the changelog"). */
-  changelogUrl?: string;
-  /** PROPOSED (GAP 6: Tirion's notes on BREAKS). */
-  notes?: string;
 }
 
-/** Spec §Data mapping: agents[]. ms is rendered as "4s", "30m 40s". */
+/** Contract: agent */
 export interface Agent {
   name: string;
-  /** Duration in milliseconds. */
+  /** Contract: number of checkpointed steps this agent ran. */
+  steps: number;
+  /** Duration in milliseconds; rendered as "4s", "30m 40s", "1h 2m". */
   ms: number;
   /** PROPOSED (GAP 8: per-agent one-liner, e.g. "found 11 outdated"). */
   summary?: string;
 }
 
-/** Spec §Data mapping + §1 (date range from startedAt/finishedAt). */
+/** Contract: top level. */
 export interface MorningReport {
   /** Route id: /r/:runId. */
   runId: string;
-  /** PROPOSED (spec §0/§1/§7 show the project name; confirm field name). */
+  /** Project name, rendered exactly as sent (no org prefix added/stripped). */
   project: string;
-  /** Full sentence for card 1; spec §1 says it carries the project name. */
-  headline: string;
   /** ISO timestamp; weekday/date/time range derive from it in the viewer's TZ. */
   startedAt: string;
   /** ISO timestamp. */
   finishedAt: string;
   hoursUnattended: number;
   restartsSurvived: number;
+  /** Card-1 sentence as sent; does NOT contain the project name. */
+  headline: string;
   totals: Totals;
   oldest: Oldest;
   upgrades: Upgrade[];
   agents: Agent[];
+
+  /* ---- PROPOSED design-only extras (GAPS.md; hidden when absent) ---- */
   /** PROPOSED (GAP 7: share card "Posted to #dev …"). */
   channel?: string;
   /** PROPOSED (GAP 7: share card "… at 05:12" — ISO timestamp). */
@@ -119,20 +126,38 @@ export interface MorningReport {
   prListUrl?: string;
 }
 
-/** Spec §Data mapping: card 6 timeline reads GET /api/runs/:runId/log?after=:id. */
+/** Contract: timeline log line (card 6). */
 export interface RunLogLine {
   id: number;
   /** ISO timestamp. */
   at: string;
   agent: string;
-  event: string;
-  /** Step key, e.g. "tester/zod@3.24.1". */
-  key?: string;
-  detail?: string;
+  event: "start" | "done" | "skip" | "retry" | "error";
+  /** Step key, e.g. "tester/zod@3.24.1"; "" when the line has no key. */
+  key: string;
+  /** Extra text, e.g. "SAFE", "process stopped"; "" when absent. */
+  detail: string;
 }
 
 /**
- * Log endpoint response. The spec does not say whether lines come wrapped or
- * bare — see docs/design/GAPS.md; the fetch layer accepts both.
+ * Log endpoint response. The contract doesn't say whether lines come wrapped
+ * or bare — see docs/design/GAPS.md; the fetch layer accepts both.
  */
 export type RunLogResponse = RunLogLine[] | { lines: RunLogLine[] };
+
+export const VERDICTS: readonly Verdict[] = [
+  "URGENT",
+  "FIXED",
+  "SAFE",
+  "REVIEW",
+  "BREAKS",
+] as const;
+
+/** Events the log contract allows. */
+export const LOG_EVENTS = [
+  "start",
+  "done",
+  "skip",
+  "retry",
+  "error",
+] as const;

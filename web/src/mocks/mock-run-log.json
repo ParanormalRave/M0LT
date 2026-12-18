@@ -13,14 +13,15 @@
       "id": 2,
       "at": "2026-12-20T03:23:02+00:00",
       "agent": "omega",
-      "event": "stop",
+      "event": "error",
+      "key": "",
       "detail": "process stopped"
     },
     {
       "id": 3,
       "at": "2026-12-20T03:23:09+00:00",
       "agent": "omega",
-      "event": "restart",
+      "event": "retry",
       "key": "run-17",
       "detail": "restarts: 1"
     },
@@ -37,7 +38,8 @@
       "at": "2026-12-20T03:23:10+00:00",
       "agent": "tester",
       "event": "start",
-      "key": "tester/jest@30.0.0"
+      "key": "tester/jest@30.0.0",
+      "detail": ""
     }
   ]
 }
