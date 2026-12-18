@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>M0LT loading</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes peel{from{transform:translate(0,0)}to{transform:translate(14px,10px)}}
+@media (prefers-reduced-motion: reduce){.peel{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #14161A; color: #F2F2F0; font-family: Inter, sans-serif; padding: 40px 28px 32px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden">
+<div style="flex-grow: 1; display: flex; align-items: center; justify-content: center">
+<div style="position: relative; width: 170px; height: 210px">
+<svg aria-hidden="true" width="170" height="210" viewBox="0 0 170 210" style="position: absolute; inset: 0">
+<ellipse class="peel" cx="80" cy="100" rx="58" ry="78" fill="none" stroke="#6B6F76" stroke-width="7" stroke-dasharray="12 10" style="transform: translate(14px,10px); animation: peel 2.4s ease-in-out infinite alternate"></ellipse>
+<ellipse cx="80" cy="100" rx="58" ry="78" fill="none" stroke="#3DDC84" stroke-width="20"></ellipse>
+</svg>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.5px">
+<span style="color: #3DDC84">● FETCHING LAST NIGHT · 91%</span>
+<span style="color: #9EA2A8">sample-app</span>
+</div>
+<h1 style="margin: 0; font-size: 40px; line-height: 1.05; font-weight: 300; letter-spacing: -1px">Shedding last night's skin…</h1>
+<p style="margin: 0; font-size: 16px; color: #9EA2A8">Next up: counting what you can merge before coffee.</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.5px">
+<span style="font-weight: 500">M0LT · MORNING REPORT</span>
+<span style="color: #9EA2A8">BY THE NIGHT SHIFT</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
