@@ -15,6 +15,9 @@
   --muted: #24262b;
   --muted-foreground: #9ea2a8;
   --border: #2a2c31;
+  --light-muted: #d4d6da;
+  --border-strong: #3a3c41;
+  --border-row: #24262b;
 
   /* Verdict colours = meaning */
   --primary: #3ddc84; /* Shed Green (SAFE) */
@@ -22,13 +25,23 @@
   --destructive: #ff5f52; /* Urgent red */
   --review: #f5b54a; /* Amber (REVIEW / restarts) — design value, not #f59e0b */
   --fixed: #15803d; /* Deep Green (FIXED) */
+  --soft-red: #ff8a80; /* BREAKS text/pills */
+  --diff-removed: #ffc9c4;
+  --fixed-panel: #0f5c2c;
+  --tint-1: #d1fadf;
+  --tint-2: #bbf7d0;
+  --share-bg: #ededeb; /* share-card page background */
 
   --ring: #3ddc84;
   --radius-card: 14px;
   --radius-pill: 999px;
 
+  /* Fonts (Google Fonts, loaded in index.html) */
+  --font-sans: Inter, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
   color-scheme: dark;
-  font-family: Inter, sans-serif;
+  font-family: var(--font-sans);
 }
 
 html,
