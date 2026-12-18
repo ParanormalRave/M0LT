@@ -1,0 +1,132 @@
+{
+  "runId": "run-17",
+  "project": "sample-app",
+  "headline": "While you slept, five agents worked the night shift on sample-app.",
+  "startedAt": "2026-12-19T22:00:00+00:00",
+  "finishedAt": "2026-12-20T05:12:00+00:00",
+  "hoursUnattended": 7.2,
+  "restartsSurvived": 1,
+  "channel": "#dev",
+  "postedAt": "2026-12-20T05:12:00+00:00",
+  "prListUrl": "https://github.com/REPLACE_WITH_ORG/sample-app/pulls",
+  "totals": {
+    "outdated": 11,
+    "safe": 7,
+    "fixed": 1,
+    "review": 1,
+    "breaks": 1,
+    "urgent": 1
+  },
+  "oldest": {
+    "name": "moment",
+    "behindBy": "3 yrs"
+  },
+  "upgrades": [
+    {
+      "name": "axios",
+      "from": "1.6.0",
+      "to": "1.7.4",
+      "verdict": "URGENT",
+      "cve": { "id": "GHSA-demo-0001", "severity": "HIGH" },
+      "fixingVersion": "1.7.4",
+      "testerNote": "install, build and all 42 tests pass",
+      "tests": { "passed": 42, "total": 42 },
+      "prUrl": "https://github.com/REPLACE_WITH_ORG/sample-app/pull/231"
+    },
+    {
+      "name": "jest",
+      "from": "29.7.0",
+      "to": "30.0.0",
+      "verdict": "FIXED",
+      "branch": "m0lt/fix-jest-30",
+      "filesChanged": 2,
+      "tests": { "passed": 42, "total": 42 },
+      "qualityGate": "passed",
+      "fixAttempts": { "used": 1, "total": 2 },
+      "brokeAt": "2026-12-20T03:26:00+00:00",
+      "fixedAt": "2026-12-20T03:41:00+00:00",
+      "failedTests": 3,
+      "diff": [
+        "- jest.config.js  testEnvironment",
+        "+ jest.config.ts  testEnvironment: \"node\"",
+        "+ setupTests.ts   await import(…)"
+      ],
+      "prUrl": "https://github.com/REPLACE_WITH_ORG/sample-app/pull/232"
+    },
+    {
+      "name": "dayjs",
+      "from": "1.11.10",
+      "to": "1.11.13",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    },
+    {
+      "name": "zod",
+      "from": "3.23.8",
+      "to": "3.24.1",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    },
+    {
+      "name": "lodash",
+      "from": "4.17.20",
+      "to": "4.17.21",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    },
+    {
+      "name": "date-fns",
+      "from": "4.0.1",
+      "to": "4.1.0",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    },
+    {
+      "name": "eslint",
+      "from": "9.15.0",
+      "to": "9.17.0",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    },
+    {
+      "name": "prettier",
+      "from": "3.3.3",
+      "to": "3.4.2",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    },
+    {
+      "name": "vite",
+      "from": "6.0.1",
+      "to": "6.0.5",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    },
+    {
+      "name": "next",
+      "from": "14.2.3",
+      "to": "15.1.0",
+      "verdict": "REVIEW",
+      "reason": "All tests pass, but the changelog lists breaking changes to caching.",
+      "changelogUrl": "https://github.com/vercel/next.js/releases"
+    },
+    {
+      "name": "webpack",
+      "from": "4.46.0",
+      "to": "5.97.0",
+      "verdict": "BREAKS",
+      "failedTests": 3,
+      "fixAttempts": { "used": 2, "total": 2 },
+      "failingTests": ["webpack > loader chain > resolves config"],
+      "testsUrl": "https://github.com/REPLACE_WITH_ORG/sample-app/actions",
+      "notes": "Tirion's notes point at the old loader config."
+    }
+  ],
+  "agents": [
+    { "name": "Scout", "ms": 4000, "summary": "found 11 outdated" },
+    { "name": "Sentry", "ms": 9000, "summary": "48 checked, 1 CVE" },
+    { "name": "Tester", "ms": 1840000, "summary": "11 sandboxes" },
+    { "name": "Fixer", "ms": 610000, "summary": "2 Tirion patches" },
+    { "name": "Herald", "ms": 3000, "summary": "wrote this report" }
+  ]
+}

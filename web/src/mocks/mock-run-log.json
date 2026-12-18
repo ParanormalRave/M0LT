@@ -1,0 +1,43 @@
+{
+  "runId": "run-17",
+  "lines": [
+    {
+      "id": 1,
+      "at": "2026-12-20T03:22:41+00:00",
+      "agent": "tester",
+      "event": "done",
+      "key": "tester/zod@3.24.1",
+      "detail": "SAFE"
+    },
+    {
+      "id": 2,
+      "at": "2026-12-20T03:23:02+00:00",
+      "agent": "omega",
+      "event": "stop",
+      "detail": "process stopped"
+    },
+    {
+      "id": 3,
+      "at": "2026-12-20T03:23:09+00:00",
+      "agent": "omega",
+      "event": "restart",
+      "key": "run-17",
+      "detail": "restarts: 1"
+    },
+    {
+      "id": 4,
+      "at": "2026-12-20T03:23:09+00:00",
+      "agent": "tester",
+      "event": "skip",
+      "key": "tester/zod@3.24.1",
+      "detail": "done"
+    },
+    {
+      "id": 5,
+      "at": "2026-12-20T03:23:10+00:00",
+      "agent": "tester",
+      "event": "start",
+      "key": "tester/jest@30.0.0"
+    }
+  ]
+}

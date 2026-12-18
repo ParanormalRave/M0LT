@@ -1,0 +1,68 @@
+{
+  "runId": "run-23",
+  "project": "sample-app",
+  "headline": "While you slept, five agents worked the night shift on sample-app.",
+  "startedAt": "2026-12-17T23:10:00+00:00",
+  "finishedAt": "2026-12-18T05:40:00+00:00",
+  "hoursUnattended": 6.5,
+  "restartsSurvived": 0,
+  "channel": "#dev",
+  "postedAt": "2026-12-18T05:40:00+00:00",
+  "prListUrl": "https://github.com/REPLACE_WITH_ORG/sample-app/pulls",
+  "totals": {
+    "outdated": 5,
+    "safe": 5,
+    "fixed": 0,
+    "review": 0,
+    "breaks": 0,
+    "urgent": 0
+  },
+  "oldest": {
+    "name": "moment",
+    "behindBy": "2 yrs"
+  },
+  "upgrades": [
+    {
+      "name": "dayjs",
+      "from": "1.11.10",
+      "to": "1.11.13",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    },
+    {
+      "name": "zod",
+      "from": "3.23.8",
+      "to": "3.24.1",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    },
+    {
+      "name": "lodash",
+      "from": "4.17.20",
+      "to": "4.17.21",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    },
+    {
+      "name": "date-fns",
+      "from": "4.0.1",
+      "to": "4.1.0",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    },
+    {
+      "name": "prettier",
+      "from": "3.3.3",
+      "to": "3.4.2",
+      "verdict": "SAFE",
+      "tests": { "passed": 42, "total": 42 }
+    }
+  ],
+  "agents": [
+    { "name": "Scout", "ms": 4000, "summary": "found 5 outdated" },
+    { "name": "Sentry", "ms": 7000, "summary": "12 checked, no CVEs" },
+    { "name": "Tester", "ms": 764000, "summary": "5 sandboxes" },
+    { "name": "Fixer", "ms": 0, "summary": "nothing to patch" },
+    { "name": "Herald", "ms": 3000, "summary": "wrote this report" }
+  ]
+}
