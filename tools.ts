@@ -1,14 +1,96 @@
 import { jsonObjectSchema, tool, type JsonObject } from "@future-agi/omega-core";
+import { cloneTargetRepo, readManifest, getLatestStable } from "./tools/scout.ts";
 
 const scaffoldToolInput = jsonObjectSchema({}, {
   additionalProperties: true,
   description: "Scaffolded tool input. Replace with a stricter schema before production."
 });
 
+const cloneTargetRepoTool = tool({
+  name: "clone_target_repo",
+  description: "Shallow-clone a repository into work/<runId>/repo using git clone --depth 1. Only https:// URLs allowed.",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      runId: { type: "string" },
+      repoUrl: { type: "string" }
+    },
+    required: ["runId", "repoUrl"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Clone Target Repo",
+    readOnly: false,
+    destructive: false,
+    idempotent: true,
+    risk: "low",
+    approval: { mode: "never", reason: "Only writes inside work/. Unattended by design." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { runId, repoUrl } = input as { runId: string; repoUrl: string };
+    const result = await cloneTargetRepo(repoUrl, runId);
+    return { tool: "clone_target_repo", status: "success", repoDir: result.repoDir, reused: result.reused } as JsonObject;
+  }
+});
+
+const readManifestTool = tool({
+  name: "read_manifest",
+  description: "Read package.json and return dependencies and devDependencies as name -> version range.",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      runId: { type: "string" }
+    },
+    required: ["runId"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Read Manifest",
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    risk: "low",
+    approval: { mode: "never", reason: "Read-only." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { runId } = input as { runId: string };
+    const workDir = new URL(`../../work/${runId}/repo`, import.meta.url).pathname;
+    const manifest = await readManifest(workDir);
+    return { tool: "read_manifest", status: "success", ...manifest } as JsonObject;
+  }
+});
+
+const getLatestStableTool = tool({
+  name: "get_latest_stable",
+  description: "Fetch the latest stable version from npm registry (no pre-releases).",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      name: { type: "string" },
+      current: { type: "string" }
+    },
+    required: ["name", "current"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Get Latest Stable",
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    risk: "low",
+    approval: { mode: "never", reason: "Read-only public API." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { name } = input as { name: string; current: string };
+    const version = await getLatestStable(name);
+    return { tool: "get_latest_stable", status: "success", name, latest: version } as JsonObject;
+  }
+});
+
 const toolNames = [
-  "clone_target_repo",
-  "read_manifest",
-  "get_latest_stable",
   "query_osv",
   "test_upgrade",
   "tirion_fix",
@@ -39,4 +121,9 @@ function makeStub(name: string) {
   });
 }
 
-export const scaffoldTools = toolNames.map(makeStub);
+export const scaffoldTools = [
+  cloneTargetRepoTool,
+  readManifestTool,
+  getLatestStableTool,
+  ...toolNames.map(makeStub)
+];
