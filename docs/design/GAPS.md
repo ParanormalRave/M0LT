@@ -67,9 +67,11 @@ Until answered, the UI **hides the element** — it never fakes a value.
 
 ## B. Decisions taken (from the phase-2 review)
 
-- **Share legend colours** — "1 fixed" uses Deep Green `#15803D`, matching the
-  FIXED segment of the bar. *The reference coloured it Shed Green; logged here
-  as a design slip we corrected (spec: FIXED = Deep Green).*
+- **Share legend colours** — *"1 fixed"* uses **Shed Green `#3DDC84`**, the
+  reference's own colour. **Reference-vs-spec note (phase-3 review decision 1):**
+  the spec said Deep Green `#15803D`, but at the legend's 11px the reference
+  green passes AA (**10.15:1**) while `#15803D` fails (**3.61:1**), so the
+  reference wins. The bar's FIXED segment keeps the spec colour `#15803D`.
 - **Project name** — rendered exactly as the API sends it, no org prefix
   added or stripped. The reference's "team/sample-app" on the share tile is
   reference mock data, not a format requirement.
@@ -90,6 +92,24 @@ Until answered, the UI **hides the element** — it never fakes a value.
 - The mock API on `:4000` described in the README does not exist yet (no `src/`
   in the repo); in dev the UI falls back to bundled mocks, in production it
   shows a proper error state with a retry button.
+- **Contract drift in the shipped API** (bridged by `web/src/api/normalize.ts`;
+  the API should ideally send the brief's shape):
+  - **`cve` arrives as a plain string or `null`** (brief: `{id, severity}`).
+    The UI renders the id and hides the severity chip — *Q: send
+    `cve: {id, severity?}` so severity can show?*
+  - **`agents[]` has no `ms`** (brief: `{name, steps, ms}`) and carries `role`
+    instead. The UI hides the per-agent duration rather than estimating —
+    *Q: add `ms`?*
+  - **`fix.sonarGate` arrives uppercase (`"PASSED"`)** and `null` on BREAKS
+    upgrades; the adapter lowercases and treats `null` as absent (no fix
+    panel when the gate/branch is missing).
+  - **Log events arrive `started|completed|failed`** (brief:
+    `start|done|skip|retry|error`); the adapter maps them
+    (`started→start`, `completed→done`, `failed→error`) and renders unknown
+    values as a neutral line.
+  - **`oldest` arrives as `{name, version, ageDays}`** (brief:
+    `{name, behindBy}`); the adapter derives `behindBy` from `ageDays`
+    (2190 days → "6 yrs").
 
 ## D. Root repo notes (pre-existing failures, not from this branch)
 
@@ -102,6 +122,24 @@ They belong to the team; the `gerald` branch does not touch them:
 - `npm run check:scaffold` (root) → exits 1 by design while the generated
   scaffold markers remain in `tools.ts` / `omega.capabilities.json`
   (`OMEGA_ALLOW_SCAFFOLD_TOOLS=1` passes it, exit 0).
+
+### Windows-only backend notes (merged from `main`, not touched here)
+
+Both pass on CI/Linux; both fail only on Windows. One-line fixes, left for
+Rave per review instruction:
+
+- **Store test DB path** — `src/api/test.ts:11` builds the path with
+  `new URL(import.meta.url).pathname`, which on Windows yields
+  `/C:/…` (leading slash) → `SQLITE_CANTOPEN` → the whole store suite fails.
+  Fix: `fileURLToPath(import.meta.url)`.
+- **Server entry guard** — `src/api/server.ts` compares
+  `import.meta.url === \`file://${process.argv[1]}\``; on Windows
+  `process.argv[1]` is `C:\…` (backslashes, no `/file/` prefix), so the guard
+  is always false and `npm run api` exits silently. Fix:
+  `import.meta.url === pathToFileURL(process.argv[1]).href`.
+  (The API tests still pass — `test.ts` calls `listen` itself.
+  The web dev workflow uses `npm run dev:api` instead — `web/tools/dev-api.ts`
+  imports the same app and listens on `:3001` itself.)
 
 ## E. Approved deviation (already in the spec)
 
