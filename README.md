@@ -24,6 +24,7 @@ Built for the [WeMakeDevs Night Shift Hackathon](https://www.wemakedevs.org/hack
 | **Fixer** | Sends breaking upgrades to **Tirion** for a patch, re-tests it, and pushes a branch for **SonarQube** to check |
 | **Herald** | Writes the Morning Report and posts a summary to Discord |
 
+
 The agents run on **[Omega](https://github.com/future-agi/omega)** with role-based coordination, crash-resumable execution, and a readable timeline log.
 
 ## Verdicts

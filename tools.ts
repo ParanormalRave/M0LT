@@ -1,128 +1,129 @@
 import { jsonObjectSchema, tool, type JsonObject } from "@future-agi/omega-core";
+import { cloneTargetRepo, readManifest, getLatestStable } from "./tools/scout.ts";
 
 const scaffoldToolInput = jsonObjectSchema({}, {
   additionalProperties: true,
   description: "Scaffolded tool input. Replace with a stricter schema before production."
 });
 
-export const scaffoldTools = [
-  tool({
-    name: "approval_request",
-    description: "Create a reviewable approval request before external action.",
+const cloneTargetRepoTool = tool({
+  name: "clone_target_repo",
+  description: "Shallow-clone a repository into work/<runId>/repo using git clone --depth 1. Only https:// URLs allowed.",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      runId: { type: "string" },
+      repoUrl: { type: "string" }
+    },
+    required: ["runId", "repoUrl"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Clone Target Repo",
+    readOnly: false,
+    destructive: false,
+    idempotent: true,
+    risk: "low",
+    approval: { mode: "never", reason: "Only writes inside work/. Unattended by design." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { runId, repoUrl } = input as { runId: string; repoUrl: string };
+    const result = await cloneTargetRepo(repoUrl, runId);
+    return { tool: "clone_target_repo", status: "success", repoDir: result.repoDir, reused: result.reused } as JsonObject;
+  }
+});
+
+const readManifestTool = tool({
+  name: "read_manifest",
+  description: "Read package.json and return dependencies and devDependencies as name -> version range.",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      runId: { type: "string" }
+    },
+    required: ["runId"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Read Manifest",
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    risk: "low",
+    approval: { mode: "never", reason: "Read-only." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { runId } = input as { runId: string };
+    const workDir = new URL(`../../work/${runId}/repo`, import.meta.url).pathname;
+    const manifest = await readManifest(workDir);
+    return { tool: "read_manifest", status: "success", ...manifest } as JsonObject;
+  }
+});
+
+const getLatestStableTool = tool({
+  name: "get_latest_stable",
+  description: "Fetch the latest stable version from npm registry (no pre-releases).",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      name: { type: "string" },
+      current: { type: "string" }
+    },
+    required: ["name", "current"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Get Latest Stable",
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    risk: "low",
+    approval: { mode: "never", reason: "Read-only public API." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { name } = input as { name: string; current: string };
+    const version = await getLatestStable(name);
+    return { tool: "get_latest_stable", status: "success", name, latest: version } as JsonObject;
+  }
+});
+
+const toolNames = [
+  "query_osv",
+  "test_upgrade",
+  "tirion_fix",
+  "push_fix_branch",
+  "get_sonar_gate",
+  "build_report",
+  "post_discord"
+] as const;
+
+function makeStub(name: string) {
+  return tool({
+    name,
+    description: `Stub for ${name}. Replace with a real implementation before production.`,
     inputSchema: scaffoldToolInput,
     annotations: {
-      title: "Approval Request",
+      title: name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
       readOnly: false,
       destructive: false,
       idempotent: true,
-      risk: "high",
-      approval: {
-        mode: "always",
-        reason: "Generated approval or handoff tool stub must be reviewed before external action."
-      },
-      evidence: {
-        required: true,
-        kinds: ["argument_keys", "content_preview"],
-        maxPreviewChars: 1200
-      },
-      provenance: {
-        kind: "local",
-        source: "omega init"
-      }
-    },
-    async execute(input, context) {
-      await context.learn({
-        kind: "tool_success",
-        content: "approval_request scaffold tool returned placeholder evidence. Replace it with a real implementation before production.",
-        confidence: 0.7,
-        source: "approval_request",
-        tags: ["omega-init", "tool-stub", "approval_request"]
-      });
-      return scaffoldToolResult("approval_request", input, "approval_required");
-    }
-  }),
-  tool({
-    name: "search_docs",
-    description: "Search reviewed documentation.",
-    inputSchema: scaffoldToolInput,
-    annotations: {
-      title: "Search Docs",
-      readOnly: true,
-      destructive: false,
-      idempotent: true,
       risk: "low",
-      approval: {
-        mode: "never",
-        reason: "Generated read-only scaffold tool."
-      },
-      evidence: {
-        required: true,
-        kinds: ["argument_keys", "content_preview"],
-        maxPreviewChars: 1200
-      },
-      provenance: {
-        kind: "local",
-        source: "omega init"
-      }
+      approval: { mode: "never", reason: "Generated scaffold tool." },
+      evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+      provenance: { kind: "local", source: "m0lt" }
     },
-    async execute(input, context) {
-      await context.learn({
-        kind: "tool_success",
-        content: "search_docs scaffold tool returned placeholder evidence. Replace it with a real implementation before production.",
-        confidence: 0.7,
-        source: "search_docs",
-        tags: ["omega-init", "tool-stub", "search_docs"]
-      });
-      return scaffoldToolResult("search_docs", input, "stubbed");
+    async execute(input: JsonObject) {
+      return { tool: name, args: input, status: "stubbed" } as JsonObject;
     }
-  }),
-  tool({
-    name: "create_ticket",
-    description: "Draft or create a support ticket after approval policy is satisfied.",
-    inputSchema: scaffoldToolInput,
-    annotations: {
-      title: "Create Ticket",
-      readOnly: true,
-      destructive: false,
-      idempotent: true,
-      risk: "low",
-      approval: {
-        mode: "never",
-        reason: "Generated read-only scaffold tool."
-      },
-      evidence: {
-        required: true,
-        kinds: ["argument_keys", "content_preview"],
-        maxPreviewChars: 1200
-      },
-      provenance: {
-        kind: "local",
-        source: "omega init"
-      }
-    },
-    async execute(input, context) {
-      await context.learn({
-        kind: "tool_success",
-        content: "create_ticket scaffold tool returned placeholder evidence. Replace it with a real implementation before production.",
-        confidence: 0.7,
-        source: "create_ticket",
-        tags: ["omega-init", "tool-stub", "create_ticket"]
-      });
-      return scaffoldToolResult("create_ticket", input, "stubbed");
-    }
-  })
-];
-
-function scaffoldToolResult(name: string, input: JsonObject, status: string): JsonObject {
-  return {
-    tool: name,
-    status,
-    input,
-    evidence: {
-      source: "omega-init-scaffold",
-      checkedAt: new Date().toISOString(),
-      replaceBeforeProduction: true
-    },
-    next: "Replace this generated stub with a real connector or local tool implementation, then run eval and framework checks."
-  };
+  });
 }
+
+export const scaffoldTools = [
+  cloneTargetRepoTool,
+  readManifestTool,
+  getLatestStableTool,
+  ...toolNames.map(makeStub)
+];
