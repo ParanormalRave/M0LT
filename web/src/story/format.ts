@@ -24,3 +24,41 @@ export function formatDuration(ms: number): string {
   const restMinutes = minutes % 60;
   return restMinutes === 0 ? `${hours}h` : `${hours}h ${restMinutes}m`;
 }
+
+/**
+ * Run-range label for card 1, e.g. "SAT 19 DEC · 23:00 → 06:12".
+ *
+ * The date comes from startedAt; both clocks are rendered in the viewer's
+ * timezone (or the IANA `timeZone` given — tests pin Lagos/Los Angeles).
+ * Returns "" for unparseable input; callers hide the element then.
+ */
+export function formatRunRange(
+  startedAt: string,
+  finishedAt: string,
+  timeZone?: string,
+): string {
+  const start = new Date(startedAt);
+  const finish = new Date(finishedAt);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(finish.getTime())) {
+    return "";
+  }
+  const zone = timeZone === undefined ? {} : { timeZone };
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    ...zone,
+  }).formatToParts(start);
+  const part = (type: string): string =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  const clock = (date: Date): string =>
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      ...zone,
+    }).format(date);
+
+  const date = `${part("weekday").toUpperCase()} ${part("day")} ${part("month").toUpperCase()}`;
+  return `${date} · ${clock(start)} → ${clock(finish)}`;
+}

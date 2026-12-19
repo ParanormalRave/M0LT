@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration } from "./format";
+import { formatDuration, formatRunRange } from "./format";
 
 describe("formatDuration — spec examples (agents[].ms)", () => {
   it("formats the three spec examples exactly", () => {
@@ -28,5 +28,34 @@ describe("formatDuration — spec examples (agents[].ms)", () => {
   it("clamps invalid or negative input", () => {
     expect(formatDuration(-1)).toBe("0s");
     expect(formatDuration(Number.NaN)).toBe("0s");
+  });
+});
+
+describe("formatRunRange — card 1 label (viewer timezone)", () => {
+  // A UTC run that crosses midnight: starts Sat 19 Dec 22:00Z.
+  const started = "2026-12-19T22:00:00+00:00";
+  const finished = "2026-12-20T05:12:00+00:00";
+
+  it("UTC: date from startedAt, both clocks as sent", () => {
+    expect(formatRunRange(started, finished, "UTC")).toBe(
+      "SAT 19 DEC · 22:00 → 05:12",
+    );
+  });
+
+  it("Africa/Lagos (UTC+1) shifts both clocks by one hour", () => {
+    expect(formatRunRange(started, finished, "Africa/Lagos")).toBe(
+      "SAT 19 DEC · 23:00 → 06:12",
+    );
+  });
+
+  it("America/Los_Angeles (UTC−8) puts the finish on the previous local day", () => {
+    expect(formatRunRange(started, finished, "America/Los_Angeles")).toBe(
+      "SAT 19 DEC · 14:00 → 21:12",
+    );
+  });
+
+  it("returns empty for unparseable input (element hides, no crash)", () => {
+    expect(formatRunRange("nope", finished, "UTC")).toBe("");
+    expect(formatRunRange(started, "", "UTC")).toBe("");
   });
 });
