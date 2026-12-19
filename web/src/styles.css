@@ -271,10 +271,13 @@ body {
   outline-offset: -2px;
 }
 
-/* Floating chrome cluster: pause/play + skip + list (not in the references). */
+/* Floating chrome cluster: pause/play + skip + list (not in the references).
+ * Phase 4: below the in-card header row — measured header bottoms y69-71,
+ * next content y113 (Shift) / y125+ (other cards); Share's tile is a per-card
+ * exception handled when that card lands. */
 .m0lt-chrome {
   position: absolute;
-  top: 30px;
+  top: 72px;
   right: 10px;
   z-index: 4;
   display: flex;
@@ -283,6 +286,7 @@ body {
 }
 
 .m0lt-chrome__btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -297,6 +301,13 @@ body {
   font-size: 10px;
   letter-spacing: 1px;
   cursor: pointer;
+}
+
+/* 44px hit area around the 30px-tall visible button (no visual change). */
+.m0lt-chrome__btn::after {
+  content: "";
+  position: absolute;
+  inset: -7px -5px;
 }
 
 .m0lt-chrome__btn:focus-visible {
