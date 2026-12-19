@@ -1,6 +1,34 @@
 @import "tailwindcss";
 
 /*
+ * shadcn/Tailwind v4 theme bridge — maps the registry utilities (bg-primary,
+ * text-muted-foreground, …) onto the tokens below. Aliases only: every value
+ * resolves to a token already declared in :root, no new colours.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/*
  * Design tokens — distilled from docs/design/DESIGN_SPEC.md (approved design;
  * reference screens in docs/design/reference-screens/). Variable names follow
  * the shadcn convention so tools/contrast.mjs can check the :root pairs.
@@ -25,6 +53,7 @@
   --destructive: #ff5f52; /* Urgent red */
   --review: #f5b54a; /* Amber (REVIEW / restarts) — design value, not #f59e0b */
   --fixed: #15803d; /* Deep Green (FIXED) */
+  --skin: #6b7280; /* Old-skin grey (mark outline, progress track) */
   --soft-red: #ff8a80; /* BREAKS text/pills */
   --diff-removed: #ffc9c4;
   --fixed-panel: #0f5c2c;
@@ -54,6 +83,63 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
+}
+
+/*
+ * MoltLoader — the registry Progress part restyled to the mark's palette
+ * (DESIGN.md addendum): track = old-skin grey, indicator = Shed Green,
+ * 4px pill, no glow/gradient/shadow. Value changes ease in 250ms;
+ * indeterminate = one 30% segment crossing in 1.2s, looping (state
+ * indicator, not decoration). Reduced motion: instant value, segment parked
+ * at centre.
+ */
+.molt-progress [data-slot="progress-track"] {
+  background: var(--skin);
+}
+
+.molt-progress [data-slot="progress-indicator"] {
+  background: var(--primary);
+  transition: width 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes molt-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(233.333%);
+  }
+}
+
+.molt-progress[data-indeterminate] [data-slot="progress-indicator"] {
+  width: 30%;
+  animation: molt-indeterminate 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .molt-progress [data-slot="progress-indicator"] {
+    transition: none;
+  }
+
+  .molt-progress[data-indeterminate] [data-slot="progress-indicator"] {
+    animation: none;
+    transform: translateX(116.667%);
+  }
+}
+
+/*
+ * Preview controls — ≥44px touch targets (DESIGN.md addendum, review gate 4).
+ * The registry Switch (18.4px) and Slider thumb (12px) hit areas are grown
+ * via their ::after overlays; visuals unchanged.
+ */
+.molt-controls [data-slot="switch"]::after {
+  top: -13px; /* 18.4 + 26 = 44.4px */
+  bottom: -13px;
+}
+
+.molt-controls [data-slot="slider-thumb"]::after {
+  top: -16px; /* 12 + 32 = 44px */
+  bottom: -16px;
 }
 
 /*
@@ -92,4 +178,241 @@ body {
   .mark-peel-sm {
     animation: none !important;
   }
+}
+
+/* ---------------------------------------------------------------------------
+ * Story shell (phase 3) — chrome around the 390×844 card. The reference
+ * screens contain no shell UI: tap zones are invisible, the pause/skip/list
+ * cluster floats top-right (confirmed with Gerald), the progress bar sits at
+ * the card's own padding (18px top, 24px sides) and is rendered by
+ * ProgressBar. Colours come from :root tokens only.
+ * ------------------------------------------------------------------------- */
+
+.m0lt-app {
+  min-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+}
+
+/* Dev-only marker, rendered only when applicable (always OUTSIDE the card). */
+.m0lt-demo-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+}
+
+.m0lt-shell {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  box-sizing: border-box;
+  overflow: hidden;
+  flex: none;
+  outline: none;
+  /* The references render under the browser default line-height, not
+     Tailwind preflight's 1.5 — match it so blocks stack identically. */
+  line-height: normal;
+}
+
+/* Card content layer: taps fall through, real controls stay clickable. */
+.m0lt-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  outline: none;
+}
+
+.m0lt-stage a,
+.m0lt-stage button,
+.m0lt-stage input,
+.m0lt-stage textarea,
+.m0lt-stage select,
+.m0lt-stage [role="button"],
+.m0lt-stage [data-interactive] {
+  pointer-events: auto;
+}
+
+/* Transparent full-height tap zones (real <button>s, behind the content). */
+.m0lt-tap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.m0lt-tap--left {
+  left: 0;
+  width: 30%;
+}
+
+.m0lt-tap--right {
+  right: 0;
+  width: 70%;
+}
+
+.m0lt-tap:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Floating chrome cluster: pause/play + skip + list (not in the references). */
+.m0lt-chrome {
+  position: absolute;
+  top: 30px;
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.m0lt-chrome__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(242, 242, 240, 0.28);
+  border-radius: var(--radius-pill);
+  background: rgba(13, 14, 16, 0.72);
+  color: #f2f2f0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.m0lt-chrome__btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Progress fill: the current segment fills left → right over the duration. */
+@keyframes m0lt-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.m0lt-progress-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  animation-name: m0lt-progress-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m0lt-progress-fill {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+
+/* "View as list" overlay. */
+.m0lt-list {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  padding: 24px;
+  background: var(--background);
+  color: var(--foreground);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.m0lt-list__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 500;
+}
+
+.m0lt-list__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m0lt-list__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--card-foreground);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.m0lt-list__item[aria-current="true"] {
+  border-color: var(--ring);
+}
+
+.m0lt-list__item:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.m0lt-list__num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--muted-foreground);
+}
+
+/* Error / not-found state action. */
+.m0lt-retry {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--foreground);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.m0lt-retry:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
