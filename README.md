@@ -23,6 +23,8 @@ Built for the [WeMakeDevs Night Shift Hackathon](https://www.wemakedevs.org/hack
 | **Tester** | Tries each upgrade on its own in a fresh Podman container: install, build, test |
 | **Fixer** | Sends breaking upgrades to **Tirion** for a patch, re-tests it, and pushes a branch for **SonarQube** to check |
 | **Herald** | Writes the Morning Report and posts a summary to Discord |
+![Uploading image.png…]()
+
 
 The agents run on **[Omega](https://github.com/future-agi/omega)** with role-based coordination, crash-resumable execution, and a readable timeline log.
 
