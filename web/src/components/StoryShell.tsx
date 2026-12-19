@@ -3,7 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
-  type KeyboardEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
 import { ProgressBar, type ProgressTheme } from "./ProgressBar";
@@ -199,6 +199,47 @@ export function StoryShell({ cards, durationMs = 5000 }: StoryShellProps) {
     focusPending.current = true;
   };
 
+  // "View as list" dialog (phase-3 review, decision 2): focus enters the
+  // dialog on open, Tab/Shift+Tab cycle inside it, Escape closes, and focus
+  // returns to the trigger button that opened it.
+  const listRef = useRef<HTMLDivElement>(null);
+  const listTriggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (view !== "list") return;
+    listRef.current?.focus();
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setView("story");
+        listTriggerRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab" || listRef.current === null) return;
+      const focusable = Array.from(
+        listRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === listRef.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      } else if (active instanceof Node && !listRef.current.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [view]);
+
   /* ------------------------------ tap zones ------------------------------ */
 
   const pressAt = useRef(0);
@@ -225,7 +266,7 @@ export function StoryShell({ cards, durationMs = 5000 }: StoryShellProps) {
 
   /* ------------------------------ keyboard ------------------------------- */
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (view !== "story") return;
     if (event.key === "ArrowRight") {
       event.preventDefault();
@@ -331,6 +372,7 @@ export function StoryShell({ cards, durationMs = 5000 }: StoryShellProps) {
         <button
           type="button"
           className="m0lt-chrome__btn"
+          ref={listTriggerRef}
           onClick={() => setView("list")}
         >
           View as list
@@ -344,6 +386,8 @@ export function StoryShell({ cards, durationMs = 5000 }: StoryShellProps) {
 
       {view === "list" ? (
         <div
+          ref={listRef}
+          tabIndex={-1}
           className="m0lt-list"
           role="dialog"
           aria-modal="true"
