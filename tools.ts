@@ -1,6 +1,7 @@
 import { jsonObjectSchema, tool, type JsonObject } from "@future-agi/omega-core";
 import { cloneTargetRepo, readManifest, getLatestStable } from "./tools/scout.ts";
 import { queryOsv } from "./tools/sentry.ts";
+import { testUpgrade } from "./tools/tester.ts";
 
 const scaffoldToolInput = jsonObjectSchema({}, {
   additionalProperties: true,
@@ -119,8 +120,37 @@ const queryOsvTool = tool({
   }
 });
 
+const testUpgradeTool = tool({
+  name: "test_upgrade",
+  description: "Test an upgrade in a clean Podman sandbox.",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      repoDir: { type: "string" },
+      runId: { type: "string" },
+      name: { type: "string" },
+      toVersion: { type: "string" }
+    },
+    required: ["repoDir", "runId", "name", "toVersion"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Test Upgrade",
+    readOnly: false,
+    destructive: false,
+    idempotent: true,
+    risk: "medium",
+    approval: { mode: "never", reason: "Runs only inside a throwaway Podman container." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { repoDir, runId, name, toVersion } = input as { repoDir: string; runId: string; name: string; toVersion: string };
+    const result = await testUpgrade(repoDir, runId, name, toVersion);
+    return { tool: "test_upgrade", status: "success", ...result } as JsonObject;
+  }
+});
+
 const toolNames = [
-  "test_upgrade",
   "tirion_fix",
   "push_fix_branch",
   "get_sonar_gate",
@@ -154,5 +184,6 @@ export const scaffoldTools = [
   readManifestTool,
   getLatestStableTool,
   queryOsvTool,
+  testUpgradeTool,
   ...toolNames.map(makeStub)
 ];
