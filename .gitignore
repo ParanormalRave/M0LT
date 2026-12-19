@@ -15,4 +15,5 @@ dist/
 work/
 
 #coverage output (CI uploads it to SonarQube itself)
-coverage/
+coverage/.tirion/
+.agents/
