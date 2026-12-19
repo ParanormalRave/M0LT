@@ -167,19 +167,6 @@ describe("tester.ts - Podman integration test (M0LT_PODMAN_TEST=1)", () => {
     try {
       const result = await testUpgrade(repoDir, "run-integration", "express", "4.21.2");
       if (!result.passed) {
-        // Check if failure is due to sandbox/namespace restrictions (not a code bug)
-        const isSandboxError = result.outputTail.includes("read-only file system") ||
-          result.outputTail.includes("newuidmap") ||
-          result.outputTail.includes("namespace") ||
-          result.exitCode === 125;
-        
-        if (isSandboxError) {
-          console.log("INTEGRATION TEST SKIPPED: Podman not available in sandbox environment");
-          console.log("  exitCode:", result.exitCode);
-          console.log("  outputTail:", result.outputTail);
-          return; // Skip assertion - this is an environment limitation, not a test failure
-        }
-        
         console.error("INTEGRATION TEST FAILED:");
         console.error("  exitCode:", result.exitCode);
         console.error("  outputTail:", result.outputTail);

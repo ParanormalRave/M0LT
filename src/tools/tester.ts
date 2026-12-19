@@ -94,31 +94,7 @@ export async function testUpgrade(
     const hasLockfile = await fs.access(path.join(tempDir, "package-lock.json")).then(() => true).catch(() => false);
     const installCmd = hasLockfile ? "npm ci" : "npm install";
 
-    // Build podman command with custom config directories to avoid sandbox issues
-    const podmanConfigDir = path.join(tempDir, ".podman");
-    const podmanRunDir = path.join(tempDir, ".podman-run");
-    await fs.mkdir(podmanConfigDir, { recursive: true });
-    await fs.mkdir(podmanRunDir, { recursive: true });
-    
-    // Set environment variables to redirect podman's config/runtime directories
-    const env = {
-      ...process.env,
-      CONTAINERS_STORAGE_CONF: path.join(podmanConfigDir, "storage.conf"),
-      XDG_RUNTIME_DIR: podmanRunDir,
-      HOME: tempDir
-    };
-
-    // Create minimal storage.conf
-    await fs.writeFile(path.join(podmanConfigDir, "storage.conf"), 
-      `[storage]
-driver = "overlay"
-runroot = "${podmanRunDir}"
-graphroot = "${podmanConfigDir}"
-`);
-
     const podmanArgs = [
-      "--root", podmanConfigDir,
-      "--runroot", podmanRunDir,
       "run", "--rm",
       "--userns=keep-id",
       "--memory=2g",
@@ -130,11 +106,10 @@ graphroot = "${podmanConfigDir}"
       `${installCmd} && npm install ${name}@${toVersion} --save-exact && npm test`
     ];
 
-    const { exitCode, stdout, stderr, timedOut } = await runner("podman", podmanArgs, {
+       const { exitCode, stdout, stderr, timedOut } = await runner("podman", podmanArgs, {
       cwd: tempDir,
       timeout: 10 * 60 * 1000, // 10 minutes
-      maxOutput: 1024 * 1024, // 1MB
-      env
+      maxOutput: 1024 * 1024 // 1MB
     });
 
     const durationMs = Date.now() - startTime;
