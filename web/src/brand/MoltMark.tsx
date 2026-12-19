@@ -9,16 +9,24 @@ import {
 export interface MoltMarkProps {
   /** The old-skin outline. Off = the intro's shed end state (green M alone). */
   showOutline?: boolean;
+  /** Applied to the outline group (e.g. the loader's shed-loop class). */
+  outlineClassName?: string;
   /** Accessible name; omit for decorative marks (aria-hidden). */
   title?: string;
   className?: string;
 }
 
 /**
- * The approved M0LT mark as static SVG, traced from "Green Molting M Logo.png".
- * Colours come from the theme (--primary, --skin); geometry never changes.
+ * The approved M0LT mark as static SVG, hand-authored to match
+ * "Green Molting M Logo.png". Colours come from the theme (--primary,
+ * --skin); geometry never changes.
  */
-export function MoltMark({ showOutline = true, title, className }: MoltMarkProps) {
+export function MoltMark({
+  showOutline = true,
+  outlineClassName,
+  title,
+  className,
+}: MoltMarkProps) {
   return (
     <svg
       viewBox={MARK_VIEWBOX}
@@ -30,6 +38,7 @@ export function MoltMark({ showOutline = true, title, className }: MoltMarkProps
       {title ? <title>{title}</title> : null}
       {showOutline ? (
         <g
+          className={outlineClassName}
           fill="none"
           stroke="var(--skin)"
           strokeWidth={MARK_OUTLINE_WIDTH}
