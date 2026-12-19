@@ -73,6 +73,10 @@ export function SleptCard({ report }: { report: MorningReport }) {
               border: "1px solid #3A3C41",
               borderRadius: "999px",
               padding: "8px 12px",
+              // Reference renders content-box (no preflight): min-height 16
+              // + padding 16 + border 2 = 34px pill. Preflight's global
+              // border-box would shrink it to 32px and shift the card 2px.
+              boxSizing: "content-box",
               minHeight: "16px",
             }}
           >
