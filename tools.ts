@@ -1,5 +1,6 @@
 import { jsonObjectSchema, tool, type JsonObject } from "@future-agi/omega-core";
 import { cloneTargetRepo, readManifest, getLatestStable } from "./tools/scout.ts";
+import { queryOsv } from "./tools/sentry.ts";
 
 const scaffoldToolInput = jsonObjectSchema({}, {
   additionalProperties: true,
@@ -90,8 +91,35 @@ const getLatestStableTool = tool({
   }
 });
 
+const queryOsvTool = tool({
+  name: "query_osv",
+  description: "Check a package version against OSV.dev for known vulnerabilities.",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      name: { type: "string" },
+      version: { type: "string" }
+    },
+    required: ["name", "version"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Query OSV",
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    risk: "low",
+    approval: { mode: "never", reason: "Read-only public API." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { name, version } = input as { name: string; version: string };
+    const vulns = await queryOsv(name, version);
+    return { tool: "query_osv", status: "success", vulnerabilities: vulns } as JsonObject;
+  }
+});
+
 const toolNames = [
-  "query_osv",
   "test_upgrade",
   "tirion_fix",
   "push_fix_branch",
@@ -125,5 +153,6 @@ export const scaffoldTools = [
   cloneTargetRepoTool,
   readManifestTool,
   getLatestStableTool,
+  queryOsvTool,
   ...toolNames.map(makeStub)
 ];

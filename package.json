@@ -11,7 +11,7 @@
     "framework": "omega framework check .omega/framework/*/omega.framework.json --json",
     "check:scaffold": "tsx scripts/check-scaffold.ts",
     "prepack": "npm run check:scaffold",
-    "test": "tsx src/api/test.ts && tsx src/store/test.ts && tsx src/tools/scout.test.ts"
+    "test": "tsx src/api/test.ts && tsx src/store/test.ts && tsx src/tools/scout.test.ts && tsx src/tools/sentry.test.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.4.2",
