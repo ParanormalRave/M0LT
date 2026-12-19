@@ -22,7 +22,10 @@
       "from": "1.6.0",
       "to": "1.7.9",
       "verdict": "URGENT",
-      "cve": "CVE-2024-39338",
+      "cve": { "id": "CVE-2024-39338", "severity": "HIGH", "fixedIn": "1.7.9" },
+      "fixAttempts": 0,
+      "testsPassed": 42,
+      "testsTotal": 42,
       "fix": null,
       "changelog": "https://github.com/axios/axios/releases/tag/v1.7.9",
       "reason": "Known vulnerability in the installed version; upgrade passes all tests."
@@ -33,11 +36,16 @@
       "to": "4.21.2",
       "verdict": "FIXED",
       "cve": null,
+      "fixAttempts": 1,
+      "testsPassed": 38,
+      "testsTotal": 38,
       "fix": {
         "by": "tirion",
         "branch": "m0lt/fix-express-4.21.2",
         "sonarGate": "PASSED",
-        "filesChanged": 2
+        "linesAdded": 12,
+        "linesRemoved": 8,
+        "compareUrl": "https://github.com/ParanormalRave/sample-node-app/compare/main...m0lt/fix-express-4.21.2"
       },
       "changelog": "https://github.com/expressjs/express/releases/tag/4.21.2",
       "reason": "2 tests failed after the upgrade; Tirion fixed them on attempt 1 and the quality gate passed."
@@ -48,6 +56,9 @@
       "to": "16.4.7",
       "verdict": "SAFE",
       "cve": null,
+      "fixAttempts": 0,
+      "testsPassed": 15,
+      "testsTotal": 15,
       "fix": null,
       "changelog": "https://github.com/motdotla/dotenv/releases/tag/v16.4.7",
       "reason": "Patch release; all tests pass."
@@ -58,6 +69,9 @@
       "to": "3.24.1",
       "verdict": "REVIEW",
       "cve": null,
+      "fixAttempts": 0,
+      "testsPassed": 27,
+      "testsTotal": 27,
       "fix": null,
       "changelog": "https://github.com/colinhacks/zod/releases/tag/v3.24.1",
       "reason": "Tests pass, but the changelog mentions behaviour changes in error messages. A human should look."
@@ -68,21 +82,26 @@
       "to": "8.9.0",
       "verdict": "BREAKS",
       "cve": null,
+      "fixAttempts": 2,
+      "testsPassed": 6,
+      "testsTotal": 15,
       "fix": {
         "by": "tirion",
         "branch": null,
         "sonarGate": null,
-        "filesChanged": 0
+        "linesAdded": 0,
+        "linesRemoved": 0,
+        "compareUrl": null
       },
       "changelog": "https://github.com/Automattic/mongoose/releases/tag/8.9.0",
       "reason": "Major version: 9 tests fail. Tirion tried twice and could not fix it safely."
     }
   ],
   "agents": [
-    { "name": "Scout",  "role": "reads the manifest and finds newer stable versions", "steps": 24 },
-    { "name": "Sentry", "role": "checks each package against OSV for known vulnerabilities", "steps": 24 },
-    { "name": "Tester", "role": "tests each upgrade in a clean Podman sandbox", "steps": 5 },
-    { "name": "Fixer",  "role": "asks Tirion to fix broken upgrades and checks the SonarQube gate", "steps": 3 },
-    { "name": "Herald", "role": "writes the Morning Report and posts it to Discord", "steps": 2 }
+    { "name": "Scout", "role": "reads the manifest and finds newer stable versions", "steps": 24, "ms": 45000 },
+    { "name": "Sentry", "role": "checks each package against OSV for known vulnerabilities", "steps": 24, "ms": 38000 },
+    { "name": "Tester", "role": "tests each upgrade in a clean Podman sandbox", "steps": 5, "ms": 18200000 },
+    { "name": "Fixer", "role": "asks Tirion to fix broken upgrades and checks the SonarQube gate", "steps": 3, "ms": 240000 },
+    { "name": "Herald", "role": "writes the Morning Report and posts it to Discord", "steps": 2, "ms": 12000 }
   ]
 }

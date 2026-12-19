@@ -2,7 +2,7 @@ import express, { type Request, type Response, type NextFunction } from "express
 import cors from "cors";
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
+import { fileURLToPath, pathToFileURL } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -106,7 +106,7 @@ app.use((_err: Error, _req: Request, res: Response, _next: NextFunction) => {
 export { app, mockReport, runSummary, sampleLogs };
 
 // Only start server when run directly, not when imported
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   app.listen(PORT, () => {
     console.log(`Mock API server running on http://localhost:${PORT}`);
   });
