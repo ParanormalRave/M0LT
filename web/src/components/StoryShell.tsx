@@ -49,6 +49,8 @@ export interface StoryShellProps {
   cards: StoryCardDef[];
   /** Auto-advance duration per card (spec: ~5s). */
   durationMs?: number;
+  /** Card shown on mount (default 0). Used by the measurement bench. */
+  initialIndex?: number;
 }
 
 function usePrefersReducedMotion(): boolean {
@@ -89,8 +91,16 @@ function PauseIcon({ paused }: { paused: boolean }) {
   );
 }
 
-export function StoryShell({ cards, durationMs = 5000 }: StoryShellProps) {
-  const [index, setIndex] = useState(0);
+export function StoryShell({
+  cards,
+  durationMs = 5000,
+  initialIndex = 0,
+}: StoryShellProps) {
+  const clampedInitial = Math.max(
+    0,
+    Math.min(initialIndex, Math.max(0, cards.length - 1)),
+  );
+  const [index, setIndex] = useState(clampedInitial);
   const [view, setView] = useState<"story" | "list">("story");
   const [userPaused, setUserPaused] = useState(false);
   const [running, setRunning] = useState(false);
@@ -98,7 +108,7 @@ export function StoryShell({ cards, durationMs = 5000 }: StoryShellProps) {
 
   const cardsRef = useRef(cards);
   cardsRef.current = cards;
-  const indexRef = useRef(0);
+  const indexRef = useRef(clampedInitial);
 
   const setCardIndex = useCallback((next: number) => {
     const clamped = Math.max(0, Math.min(next, cardsRef.current.length - 1));
