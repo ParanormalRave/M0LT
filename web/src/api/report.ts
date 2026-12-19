@@ -19,9 +19,8 @@
 import type {
   MorningReport,
   RunLogLine,
-  Verdict,
 } from "../types/report";
-import { LOG_EVENTS, VERDICTS } from "../types/report";
+import { normalizeReport, normalizeRunLog } from "./normalize";
 import mockReport from "../mocks/mock-report.json";
 import mockAllSafe from "../mocks/mock-all-safe.json";
 import mockBadNight from "../mocks/mock-bad-night.json";
@@ -61,94 +60,14 @@ export interface FetchOptions {
 
 /* ----------------------------- contract guard ---------------------------- */
 
-const isRecord = (x: unknown): x is Record<string, unknown> =>
-  typeof x === "object" && x !== null && !Array.isArray(x);
-const isString = (x: unknown): x is string => typeof x === "string";
-const isNumber = (x: unknown): x is number =>
-  typeof x === "number" && Number.isFinite(x);
-
-const isVerdict = (x: unknown): x is Verdict =>
-  isString(x) && (VERDICTS as readonly string[]).includes(x);
-
-function isTotals(x: unknown): boolean {
-  return (
-    isRecord(x) &&
-    isNumber(x.dependencies) &&
-    isNumber(x.outdated) &&
-    isNumber(x.safe) &&
-    isNumber(x.fixed) &&
-    isNumber(x.review) &&
-    isNumber(x.breaks) &&
-    isNumber(x.urgent)
-  );
-}
-
-function isUpgrade(x: unknown): boolean {
-  if (!isRecord(x)) return false;
-  if (!isString(x.name) || !isString(x.from) || !isString(x.to)) return false;
-  if (!isVerdict(x.verdict)) return false;
-  if (x.cve !== undefined) {
-    if (!isRecord(x.cve) || !isString(x.cve.id) || !isString(x.cve.severity)) {
-      return false;
-    }
-  }
-  if (x.fix !== undefined) {
-    if (
-      !isRecord(x.fix) ||
-      !isString(x.fix.by) ||
-      !isString(x.fix.branch) ||
-      !isString(x.fix.sonarGate) ||
-      (x.fix.sonarGate !== "passed" && x.fix.sonarGate !== "failed") ||
-      !isNumber(x.fix.filesChanged)
-    ) {
-      return false;
-    }
-  }
-  if (x.changelog !== undefined && !isString(x.changelog)) return false;
-  if (x.reason !== undefined && !isString(x.reason)) return false;
-  return true;
-}
-
-function isAgent(x: unknown): boolean {
-  return (
-    isRecord(x) && isString(x.name) && isNumber(x.steps) && isNumber(x.ms)
-  );
-}
-
-/** Runtime contract guard: required fields, verdict values, arrays are arrays. */
+/**
+ * Accepts BOTH wire shapes (brief and shipped) — normalization lives in
+ * ./normalize.ts. False only for real garbage: missing contract-required
+ * fields, wrong verdicts, non-arrays. Equivalent to normalizeReport(x)
+ * !== undefined; bundled mocks pass because they are already brief-shaped.
+ */
 export function isMorningReport(x: unknown): x is MorningReport {
-  if (!isRecord(x)) return false;
-  return (
-    isString(x.runId) &&
-    isString(x.project) &&
-    isString(x.startedAt) &&
-    isString(x.finishedAt) &&
-    isNumber(x.hoursUnattended) &&
-    isNumber(x.restartsSurvived) &&
-    isString(x.headline) &&
-    isTotals(x.totals) &&
-    isRecord(x.oldest) &&
-    isString(x.oldest.name) &&
-    isString(x.oldest.behindBy) &&
-    Array.isArray(x.upgrades) &&
-    x.upgrades.length > 0 &&
-    x.upgrades.every(isUpgrade) &&
-    Array.isArray(x.agents) &&
-    x.agents.every(isAgent)
-  );
-}
-
-function isRunLogLine(x: unknown): x is RunLogLine {
-  return (
-    isRecord(x) &&
-    isNumber(x.id) &&
-    isString(x.at) &&
-    isString(x.agent) &&
-    isString(x.event) &&
-    (LOG_EVENTS as readonly string[]).includes(x.event) &&
-    isString(x.key) &&
-    isString(x.detail)
-  );
+  return normalizeReport(x) !== undefined;
 }
 
 /* -------------------------------- routing -------------------------------- */
@@ -208,10 +127,11 @@ export async function fetchReport(
       `${API_BASE}/api/reports/${encodeURIComponent(runId)}`,
       timeoutMs,
     );
-    if (!isMorningReport(data)) {
+    const report = normalizeReport(data);
+    if (!report) {
       throw new Error("response failed the contract guard");
     }
-    return { status: "ok", report: data, source: "api" };
+    return { status: "ok", report, source: "api" };
   } catch (error) {
     if (error instanceof NotFoundError) return { status: "not-found" };
     const message = messageOf(error);
@@ -248,12 +168,8 @@ export async function fetchRunLog(
       `${API_BASE}/api/runs/${encodeURIComponent(runId)}/log${query}`,
       timeoutMs,
     );
-    const lines: unknown = Array.isArray(data)
-      ? data
-      : isRecord(data)
-        ? data.lines
-        : undefined;
-    if (!Array.isArray(lines) || !lines.every(isRunLogLine)) {
+    const lines = normalizeRunLog(data);
+    if (!lines) {
       throw new Error("log response failed the contract guard");
     }
     return { status: "ok", lines, source: "api" };

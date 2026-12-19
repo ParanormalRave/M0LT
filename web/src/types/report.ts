@@ -31,7 +31,11 @@ export interface Totals {
 export interface Oldest {
   /** Package name, e.g. "moment". */
   name: string;
-  /** How far behind, e.g. "3 yrs" (share card: "OLDEST SKIN: MOMENT · 3 YRS"). */
+  /**
+   * How far behind, e.g. "3 yrs" (share card: "OLDEST SKIN: MOMENT · 3 YRS").
+   * Wire note: the shipped API sends {version, ageDays} instead — the
+   * adapter (src/api/normalize.ts) converts ageDays to this string.
+   */
   behindBy: string;
 }
 
@@ -40,7 +44,11 @@ export interface Fix {
   /** Who produced the fix, e.g. "Tirion". */
   by: string;
   branch: string;
-  /** SonarQube quality gate result (spec §3 row: "✓ PASSED"). */
+  /**
+   * SonarQube quality gate result (spec §3 row: "✓ PASSED").
+   * Wire note: the shipped API sends uppercase ("PASSED") or null — the
+   * adapter lowercases and drops the whole fix when null.
+   */
   sonarGate: "passed" | "failed";
   filesChanged: number;
 }
@@ -53,8 +61,13 @@ export interface Upgrade {
   /** Tested newer version, e.g. "1.7.4". */
   to: string;
   verdict: Verdict;
-  /** Contract: known vulnerability (URGENT upgrades), id like "GHSA-…" / CVE. */
-  cve?: { id: string; severity: string };
+  /**
+   * Contract: known vulnerability (URGENT upgrades), id like "GHSA-…" / CVE.
+   * Wire note: the shipped API sends a plain string id (or null) with no
+   * severity — the adapter wraps it as {id}; severity stays optional and is
+   * hidden when absent (GAPS.md: needs cve.severity).
+   */
+  cve?: { id: string; severity?: string };
   /** Contract: present when Tirion patched it (FIXED upgrades). */
   fix?: Fix;
   /** Contract: changelog URL for the upgrade ("Read the changelog"). */
@@ -92,8 +105,14 @@ export interface Agent {
   name: string;
   /** Contract: number of checkpointed steps this agent ran. */
   steps: number;
-  /** Duration in milliseconds; rendered as "4s", "30m 40s", "1h 2m". */
-  ms: number;
+  /**
+   * Duration in milliseconds; rendered as "4s", "30m 40s", "1h 2m".
+   * Wire note: the shipped API omits ms — cards hide the duration when
+   * absent, never estimate (GAPS.md: needs agents[].ms).
+   */
+  ms?: number;
+  /** Wire: per-agent role on the shipped shape (brief sends summary). */
+  role?: string;
   /** PROPOSED (GAP 8: per-agent one-liner, e.g. "found 11 outdated"). */
   summary?: string;
 }
@@ -132,7 +151,13 @@ export interface RunLogLine {
   /** ISO timestamp. */
   at: string;
   agent: string;
-  event: "start" | "done" | "skip" | "retry" | "error";
+  /**
+   * Contract events plus one adapter-only value: "other" is the neutral
+   * catch-all for a wire event the contract doesn't know (never crashes;
+   * the timeline renders it without an accent). The shipped API sends
+   * started/completed/failed — the adapter maps those to start/done/error.
+   */
+  event: "start" | "done" | "skip" | "retry" | "error" | "other";
   /** Step key, e.g. "tester/zod@3.24.1"; "" when the line has no key. */
   key: string;
   /** Extra text, e.g. "SAFE", "process stopped"; "" when absent. */
@@ -160,4 +185,14 @@ export const LOG_EVENTS = [
   "skip",
   "retry",
   "error",
+] as const;
+
+/** Events a NORMALIZED log line may carry (contract events + adapter neutral). */
+export const NORMALIZED_LOG_EVENTS = [
+  "start",
+  "done",
+  "skip",
+  "retry",
+  "error",
+  "other",
 ] as const;
