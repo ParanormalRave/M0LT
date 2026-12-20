@@ -122,6 +122,11 @@ They belong to the team; the `gerald` branch does not touch them:
 - `npm run check:scaffold` (root) → exits 1 by design while the generated
   scaffold markers remain in `tools.ts` / `omega.capabilities.json`
   (`OMEGA_ALLOW_SCAFFOLD_TOOLS=1` passes it, exit 0).
+- **Stale brand README API** — `web/src/brand/README.md` documents a
+  `MoltLoader` with `value/label/showPercent` props. That API was never
+  shipped: the component's real props are
+  `visible/showDelayMs/minDisplayMs/onHidden/className` (shed loop, no
+  bar/percent). The other session should correct the README.
 
 ### Windows-only backend notes (merged from `main`, not touched here)
 
@@ -146,3 +151,33 @@ Rave per review instruction:
 - Weekday/date derive from `startedAt` via `Intl.DateTimeFormat` in the
   **viewer's** timezone: the design mock's "THU 19 DEC" is wrong — 19 Dec 2026
   is a Saturday, so the card renders "SAT 19 DEC".
+
+## F. Reference deviations (phase 4)
+
+Deliberate, measured deviations from `docs/design/reference-screens/*.html`.
+Everything not listed here matches the references exactly (390×844 rects
+measured with `web/tools/measure.mjs`; zero diff on cards 1–2).
+
+- **Card 0 centre mark** — the reference centre is the 170×210 peel ring
+  (measured x110 y215). The build renders the brand `MoltLoader` instead
+  (shed-loop M, 120px box + "waking the crew" line; measured block
+  x135 y246–394 — same centre point y320, smaller box). Reason: the brand
+  mark changed from ring to M after the references were drawn. The deviation
+  applies ONLY to the centre mark and loader line; status row, headline,
+  subline and footer match Main.html exactly. The loader is indeterminate —
+  no fake progress (its built-in show-delay 250ms / min-display 400ms guards
+  prevent loading flashes; content swaps in on its `onHidden`).
+- **Shell chrome position + header pills** — reference header pills render
+  in-card as spans (Slept's pill link is not interactive; the shell chrome
+  owns Skip). The floating chrome cluster moved from top:30 to top:72 so it
+  sits below the header row instead of covering it. Measured free band under
+  headers: Slept eyebrow y135, Urgent/Fixed/Wins/Review y125, Shift y113
+  (tight but clear). **Share exception (pending, batch 4c):** Share's tile
+  starts at y83, inside the chrome band — needs per-card treatment
+  (proposal: last-card chrome = "View as list" only, in the tile's empty
+  top-right corner).
+- **Card 1 project wrap** — the reference project span is `nowrap` (mock
+  "sample-app" fits); the build allows wrap after "/" (+
+  `overflowWrap:anywhere`) because the real API project
+  "ParanormalRave/sample-node-app" cropped at the card edge. Mock-data
+  rects unchanged.
