@@ -76,7 +76,7 @@ export async function cloneTargetRepo(repoUrl: string, runId: string): Promise<C
 
   if (!reused) {
     await new Promise<void>((resolve, reject) => {
-      const child = execFile("git", ["clone", "--depth", "1", repoUrl, repoDir], { env: { ...process.env, PATH: SAFE_PATH } }, (error) => {
+      const child = execFile("/usr/bin/git", ["clone", "--depth", "1", repoUrl, repoDir], { env: { ...process.env, PATH: SAFE_PATH } }, (error) => {
         if (error) {
           reject(new Error(`git clone failed: ${error.message}`));
         } else {
