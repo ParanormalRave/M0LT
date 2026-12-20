@@ -3,6 +3,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 
+const SAFE_PATH = process.platform === "win32" ? process.env.PATH : "/usr/local/bin:/usr/bin:/bin";
+
 export interface TestUpgradeResult {
   passed: boolean;
   exitCode: number | null;
@@ -49,7 +51,7 @@ function createDefaultRunner(): CommandRunner {
       let stderr = "";
       let timedOut = false;
 
-      const child = execFile(command, args, { cwd, timeout, maxBuffer: maxOutput, env }, (error, _stdout, _stderr) => {
+      const child = execFile(command, args, { cwd, timeout, maxBuffer: maxOutput, env: { ...process.env, ...env, PATH: SAFE_PATH } }, (error, _stdout, _stderr) => {
         stdout = _stdout;
         stderr = _stderr;
         if (error && error.name === "TimeoutError") {

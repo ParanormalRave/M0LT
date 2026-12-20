@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const SAFE_PATH = process.platform === "win32" ? process.env.PATH : "/usr/local/bin:/usr/bin:/bin";
+
 export interface CloneResult {
   repoDir: string;
   reused: boolean;
@@ -73,7 +75,7 @@ export async function cloneTargetRepo(repoUrl: string, runId: string): Promise<C
 
   if (!reused) {
     await new Promise<void>((resolve, reject) => {
-      const child = execFile("git", ["clone", "--depth", "1", repoUrl, repoDir], (error) => {
+      const child = execFile("git", ["clone", "--depth", "1", repoUrl, repoDir], { env: { ...process.env, PATH: SAFE_PATH } }, (error) => {
         if (error) {
           reject(new Error(`git clone failed: ${error.message}`));
         } else {

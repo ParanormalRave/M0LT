@@ -8,9 +8,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.disable("x-powered-by");
 const PORT = 3001;
 
-app.use(cors());
+const allowedOrigins = (process.env.M0LT_CORS_ORIGINS ?? "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins, methods: ["GET"] }));
 app.use(express.json());
 
 // Load mock report
@@ -75,7 +81,7 @@ app.get("/api/runs/:runId/log", (req: Request, res: Response) => {
   if (req.params.runId !== mockReport.runId) {
     return res.status(404).json({ error: "run not found" });
   }
-  const after = req.query.after ? parseInt(req.query.after as string, 10) : 0;
+  const after = req.query.after ? Number.parseInt(req.query.after as string, 10) : 0;
   const filtered = sampleLogs.filter(log => log.id > after);
   res.json(filtered);
 });

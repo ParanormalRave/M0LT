@@ -373,7 +373,7 @@ export async function postDiscord(
 
     if (response.status === 429) {
       const retryAfter = response.headers.get("retry-after");
-      const waitMs = retryAfter ? parseInt(retryAfter, 10) * 1000 : retryDelayMs;
+      const waitMs = retryAfter ? Number.parseInt(retryAfter, 10) * 1000 : retryDelayMs;
       await new Promise(r => setTimeout(r, waitMs));
       
       // Retry once
