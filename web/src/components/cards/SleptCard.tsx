@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { MorningReport } from "../../types/report";
 import { formatRunRange } from "../../story/format";
 import { Mark } from "../Mark";
@@ -107,8 +108,22 @@ export function SleptCard({ report }: { report: MorningReport }) {
         }}
       >
         {headline}
-        <span style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-          {report.project}
+        {/* Reference uses nowrap (mock "sample-app" fits); dropped so long
+            real project names wrap instead of cropping (ParanormalRave/
+            sample-node-app did). <wbr/> after each "/" gives a clean break
+            point; overflowWrap:anywhere covers slash-less long names. */}
+        <span style={{ fontWeight: 600, overflowWrap: "anywhere" }}>
+          {report.project.split("/").map((part, i, all) => (
+            <Fragment key={i}>
+              {part}
+              {i < all.length - 1 ? (
+                <>
+                  /
+                  <wbr />
+                </>
+              ) : null}
+            </Fragment>
+          ))}
         </span>
         .
       </h1>
