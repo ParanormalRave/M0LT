@@ -5,8 +5,9 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const SAFE_PATH = process.platform === "win32" ? process.env.PATH : "/usr/local/bin:/usr/bin:/bin";
-
+const SAFE_PATH = process.platform === "win32"
+  ? "C:\\Program Files\\Git\\cmd;C:\\Windows\\System32"
+  : "/usr/local/bin:/usr/bin:/bin";
 export interface CloneResult {
   repoDir: string;
   reused: boolean;
