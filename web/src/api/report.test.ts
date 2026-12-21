@@ -90,7 +90,7 @@ describe("fetchReport fallback rules", () => {
     const result = await fetchReport("run-17", { mock: "all-safe", dev: false });
     expect(result).toEqual({
       status: "ok",
-      report: expect.objectContaining({ runId: "run-23" }),
+      report: expect.objectContaining({ runId: "run_2026-12-18_2310" }),
       source: "mock",
     });
   });
@@ -136,7 +136,7 @@ describe("fetchReport fallback rules", () => {
     expect(result.status).toBe("ok");
     if (result.status === "ok") {
       expect(result.source).toBe("mock");
-      expect(result.report.runId).toBe("run-17");
+      expect(result.report.runId).toBe("run_2026-12-19_0100");
     }
   });
 

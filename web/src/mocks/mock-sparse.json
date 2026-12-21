@@ -1,0 +1,52 @@
+{
+  "runId": "run_sparse_001",
+  "project": "sample-app",
+  "startedAt": "2026-12-19T01:00:00+01:00",
+  "finishedAt": "2026-12-19T03:00:00+01:00",
+  "hoursUnattended": 2,
+  "restartsSurvived": 0,
+  "headline": "1 urgent fix while you slept",
+  "totals": {
+    "dependencies": 3,
+    "outdated": 2,
+    "safe": 1,
+    "fixed": 0,
+    "review": 0,
+    "breaks": 0,
+    "urgent": 1
+  },
+  "oldest": {
+    "name": "left-pad",
+    "version": "1.0.0",
+    "ageDays": 900
+  },
+  "upgrades": [
+    {
+      "name": "axios",
+      "from": "1.6.0",
+      "to": "1.7.9",
+      "verdict": "URGENT",
+      "cve": {
+        "id": "CVE-2024-39338"
+      }
+    },
+    {
+      "name": "dotenv",
+      "from": "16.4.5",
+      "to": "16.4.7",
+      "verdict": "SAFE"
+    }
+  ],
+  "agents": [
+    {
+      "name": "Scout",
+      "role": "reads the manifest",
+      "steps": 3
+    },
+    {
+      "name": "Herald",
+      "role": "writes the report",
+      "steps": 1
+    }
+  ]
+}

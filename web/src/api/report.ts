@@ -24,15 +24,17 @@ import { normalizeReport, normalizeRunLog } from "./normalize";
 import mockReport from "../mocks/mock-report.json";
 import mockAllSafe from "../mocks/mock-all-safe.json";
 import mockBadNight from "../mocks/mock-bad-night.json";
+import mockSparse from "../mocks/mock-sparse.json";
 import mockRunLog from "../mocks/mock-run-log.json";
 
-/** Bundled mock variants: ?mock=default | ?mock=all-safe | ?mock=bad-night */
-export type MockName = "default" | "all-safe" | "bad-night";
+/** Bundled mock variants: ?mock=default | ?mock=all-safe | ?mock=bad-night | ?mock=sparse */
+export type MockName = "default" | "all-safe" | "bad-night" | "sparse";
 
 const MOCKS: Record<MockName, MorningReport> = {
   default: mockReport as unknown as MorningReport,
   "all-safe": mockAllSafe as unknown as MorningReport,
   "bad-night": mockBadNight as unknown as MorningReport,
+  sparse: mockSparse as unknown as MorningReport,
 };
 
 /** Empty string = same origin (the API serves the page in production). */
@@ -64,7 +66,7 @@ export interface FetchOptions {
  * Accepts BOTH wire shapes (brief and shipped) — normalization lives in
  * ./normalize.ts. False only for real garbage: missing contract-required
  * fields, wrong verdicts, non-arrays. Equivalent to normalizeReport(x)
- * !== undefined; bundled mocks pass because they are already brief-shaped.
+ * !== undefined; bundled mocks pass because they normalize cleanly.
  */
 export function isMorningReport(x: unknown): x is MorningReport {
   return normalizeReport(x) !== undefined;
@@ -86,7 +88,10 @@ export function parseRoute(pathname: string): { runId: string } {
 /** Reads ?mock=… so demos can pin a variant; null = follow the API. */
 export function parseMockParam(search: string): MockName | null {
   const value = new URLSearchParams(search).get("mock");
-  return value === "default" || value === "all-safe" || value === "bad-night"
+  return value === "default" ||
+    value === "all-safe" ||
+    value === "bad-night" ||
+    value === "sparse"
     ? value
     : null;
 }
@@ -95,6 +100,17 @@ export function parseMockParam(search: string): MockName | null {
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Dev-fallback warning text. Browsers surface both network failure and
+ * CORS blocks as a TypeError, so name both causes plus the allowlist env
+ * (server default is http://localhost:5173 only — see GAPS.md root notes).
+ */
+function unreachableHint(error: unknown): string {
+  return error instanceof TypeError
+    ? "API unreachable or CORS-blocked — check the API is running and this origin is in M0LT_CORS_ORIGINS (server default allows http://localhost:5173 only)"
+    : messageOf(error);
 }
 
 async function getJson(url: string, timeoutMs: number): Promise<unknown> {
@@ -135,7 +151,7 @@ export async function fetchReport(
   } catch (error) {
     if (error instanceof NotFoundError) return { status: "not-found" };
     const message = messageOf(error);
-    console.warn(`[m0lt] report ${runId}: ${message}`);
+    console.warn(`[m0lt] report ${runId}: ${unreachableHint(error)}`);
     if (dev) {
       console.warn("[m0lt] dev mode: falling back to bundled mock data");
       return { status: "ok", report: mockReport as unknown as MorningReport, source: "mock" };
@@ -176,7 +192,7 @@ export async function fetchRunLog(
   } catch (error) {
     if (error instanceof NotFoundError) return { status: "not-found" };
     const message = messageOf(error);
-    console.warn(`[m0lt] run log ${runId}: ${message}`);
+    console.warn(`[m0lt] run log ${runId}: ${unreachableHint(error)}`);
     if (dev) {
       console.warn("[m0lt] dev mode: falling back to bundled mock log");
       return {

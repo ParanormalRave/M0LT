@@ -10,10 +10,45 @@ import { renderToString } from "react-dom/server";
 import { SleptCard } from "./SleptCard";
 import { UrgentCard } from "./UrgentCard";
 import { normalizeReport } from "../../api/normalize";
-import brief from "../../mocks/mock-report.json";
 import type { MorningReport, Upgrade } from "../../types/report";
 
-const base = normalizeReport(brief) as MorningReport;
+/* Brief-shaped base report (v1 card fields fixingVersion/testerNote/prUrl
+ * live here now that the bundled mocks carry the shipped v2 shape). */
+const briefReport = {
+  runId: "run-17",
+  project: "sample-app",
+  startedAt: "2026-12-19T22:00:00+00:00",
+  finishedAt: "2026-12-20T05:12:00+00:00",
+  hoursUnattended: 7.2,
+  restartsSurvived: 1,
+  headline: "While you slept, five agents worked the night shift on",
+  totals: {
+    dependencies: 48,
+    outdated: 11,
+    safe: 7,
+    fixed: 1,
+    review: 1,
+    breaks: 1,
+    urgent: 1,
+  },
+  oldest: { name: "moment", behindBy: "3 yrs" },
+  upgrades: [
+    {
+      name: "axios",
+      from: "1.6.0",
+      to: "1.7.4",
+      verdict: "URGENT",
+      cve: { id: "GHSA-demo-0001", severity: "HIGH" },
+      fixingVersion: "1.7.4",
+      testerNote: "install, build and all 42 tests pass",
+      prUrl: "https://example.com/pull/231",
+      tests: { passed: 42, total: 42 },
+    },
+  ],
+  agents: [{ name: "Scout", steps: 24, ms: 4000, summary: "found 11 outdated" }],
+};
+
+const base = normalizeReport(briefReport) as MorningReport;
 const urgentBase = base.upgrades.find(
   (u) => u.verdict === "URGENT",
 ) as Upgrade;

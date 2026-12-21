@@ -23,6 +23,7 @@ import { MoltLoader } from "./brand/MoltLoader";
 import mockDefaultJson from "./mocks/mock-report.json";
 import mockAllSafeJson from "./mocks/mock-all-safe.json";
 import mockBadNightJson from "./mocks/mock-bad-night.json";
+import mockSparseJson from "./mocks/mock-sparse.json";
 import type { MorningReport } from "./types/report";
 import {
   CARD_LABELS,
@@ -156,6 +157,7 @@ const MOCK_JSON = {
   default: mockDefaultJson,
   "all-safe": mockAllSafeJson,
   "bad-night": mockBadNightJson,
+  sparse: mockSparseJson,
 } as const;
 
 /** Dev benches: real cards built from a bundled mock (through the adapter). */

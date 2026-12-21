@@ -35,13 +35,14 @@ describe("visibleCardIds — card skipping per mock", () => {
     ]);
   });
 
-  it("bad-night mock: one card per urgent/fixed upgrade, no wins card", () => {
+  it("bad-night mock: one card per urgent/fixed upgrade, wins present (one safe)", () => {
     expect(visibleCardIds(badNight)).toEqual([
       "slept",
       "urgent",
       "urgent",
       "urgent",
       "fixed",
+      "wins",
       "review",
       "shift",
       "share",
@@ -75,10 +76,10 @@ describe("groupUpgrades — verdict grouping and ordering", () => {
   it("groups the default mock by verdict", () => {
     const groups = groupUpgrades(report.upgrades);
     expect(groups.urgent.map((u) => u.name)).toEqual(["axios"]);
-    expect(groups.fixed.map((u) => u.name)).toEqual(["jest"]);
-    expect(groups.safe).toHaveLength(7);
-    expect(groups.review.map((u) => u.name)).toEqual(["next"]);
-    expect(groups.breaks.map((u) => u.name)).toEqual(["webpack"]);
+    expect(groups.fixed.map((u) => u.name)).toEqual(["express"]);
+    expect(groups.safe).toHaveLength(1);
+    expect(groups.review.map((u) => u.name)).toEqual(["zod"]);
+    expect(groups.breaks.map((u) => u.name)).toEqual(["mongoose"]);
   });
 
   it("keeps report order inside a group, whatever the input order", () => {

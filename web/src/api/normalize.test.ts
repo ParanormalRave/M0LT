@@ -6,10 +6,76 @@
 import { describe, expect, it } from "vitest";
 import { formatBehindBy, normalizeReport, normalizeRunLog } from "./normalize";
 import { isMorningReport } from "./report";
-import brief from "../mocks/mock-report.json";
 import allSafe from "../mocks/mock-all-safe.json";
 import badNight from "../mocks/mock-bad-night.json";
+import sparse from "../mocks/mock-sparse.json";
 import shipped from "../../../src/api/mock-report.json";
+
+/* Brief wire shape (the original contract example), kept inline now that
+ * the bundled mocks carry the shipped v2 shape: cve {id,severity},
+ * filesChanged sizing, nested tests pair, fixAttempts pair, agents
+ * ms + summary, oldest {name, behindBy}, PROPOSED prUrl/testerNote. */
+const briefReport = {
+  runId: "run-17",
+  project: "sample-app",
+  startedAt: "2026-12-19T22:00:00+00:00",
+  finishedAt: "2026-12-20T05:12:00+00:00",
+  hoursUnattended: 7.2,
+  restartsSurvived: 1,
+  headline: "While you slept, five agents worked the night shift on",
+  channel: "#dev",
+  postedAt: "2026-12-20T05:12:00+00:00",
+  prListUrl: "https://example.com/pulls",
+  totals: {
+    dependencies: 48,
+    outdated: 3,
+    safe: 1,
+    fixed: 1,
+    review: 0,
+    breaks: 0,
+    urgent: 1,
+  },
+  oldest: { name: "moment", behindBy: "3 yrs" },
+  upgrades: [
+    {
+      name: "axios",
+      from: "1.6.0",
+      to: "1.7.4",
+      verdict: "URGENT",
+      cve: { id: "GHSA-demo-0001", severity: "HIGH" },
+      fixingVersion: "1.7.4",
+      testerNote: "install, build and all 42 tests pass",
+      prUrl: "https://example.com/pull/231",
+      tests: { passed: 42, total: 42 },
+    },
+    {
+      name: "jest",
+      from: "29.7.0",
+      to: "30.0.0",
+      verdict: "FIXED",
+      fix: {
+        by: "Tirion",
+        branch: "m0lt/fix-jest-30",
+        sonarGate: "passed",
+        filesChanged: 2,
+      },
+      fixAttempts: { used: 1, total: 2 },
+      tests: { passed: 38, total: 38 },
+      prUrl: "https://example.com/pull/118",
+    },
+    {
+      name: "dotenv",
+      from: "16.4.5",
+      to: "16.4.7",
+      verdict: "SAFE",
+      tests: { passed: 15, total: 15 },
+    },
+  ],
+  agents: [
+    { name: "Scout", steps: 24, ms: 4000, summary: "found 11 outdated" },
+    { name: "Tester", steps: 5, ms: 1840000, summary: "11 sandboxes" },
+  ],
+};
 
 /* The log fixture Rave's server ships inline (src/api/server.ts lines 29-40):
  * started/completed/failed events — the drift the adapter must map. */
@@ -22,17 +88,19 @@ const shippedLog = [
 ];
 
 describe("normalizeReport — brief shape passes through unchanged", () => {
-  it("deep-equals the bundled brief mock (identity)", () => {
-    expect(normalizeReport(brief)).toEqual(brief);
+  it("deep-equals the inline brief fixture (identity)", () => {
+    expect(normalizeReport(briefReport)).toEqual(briefReport);
   });
 
-  it("deep-equals the other bundled mocks", () => {
-    expect(normalizeReport(allSafe)).toEqual(allSafe);
-    expect(normalizeReport(badNight)).toEqual(badNight);
+  it("accepts every bundled v2 mock", () => {
+    for (const mock of [allSafe, badNight, sparse]) {
+      expect(normalizeReport(mock)).toBeDefined();
+      expect(isMorningReport(mock)).toBe(true);
+    }
   });
 
   it("the guard accepts the brief shape", () => {
-    expect(isMorningReport(brief)).toBe(true);
+    expect(isMorningReport(briefReport)).toBe(true);
   });
 });
 
@@ -141,7 +209,7 @@ describe("formatBehindBy — reference wording", () => {
 
 describe("equivalent inputs → identical output", () => {
   it("brief form and shipped form of the same report normalize identically", () => {
-    const base = brief as unknown as Record<string, unknown>;
+    const base = briefReport as unknown as Record<string, unknown>;
     const upgrades = base.upgrades as Record<string, unknown>[];
 
     // Same report expressed in shipped wire form.
@@ -170,7 +238,7 @@ describe("equivalent inputs → identical output", () => {
       })),
     };
 
-    const fromBrief = normalizeReport(brief);
+    const fromBrief = normalizeReport(briefReport);
     const fromShipped = normalizeReport(shippedForm);
     expect(fromShipped).toBeDefined();
 
@@ -193,11 +261,11 @@ describe("equivalent inputs → identical output", () => {
     );
   });
 
-  it("brief with explicit nulls: null === absent, report still loads", () => {
-    const upgrades = (brief as { upgrades: Record<string, unknown>[] })
+  it("explicit nulls: null === absent, report still loads", () => {
+    const upgrades = (shipped as { upgrades: Record<string, unknown>[] })
       .upgrades;
     const withNulls = {
-      ...brief,
+      ...shipped,
       channel: null,
       postedAt: null,
       prListUrl: null,
@@ -208,7 +276,7 @@ describe("equivalent inputs → identical output", () => {
             ? { ...u, fix: null }
             : u,
       ),
-      agents: (brief as { agents: Record<string, unknown>[] }).agents.map(
+      agents: (shipped as { agents: Record<string, unknown>[] }).agents.map(
         (a) => ({ ...a, ms: null }),
       ),
     };
@@ -226,44 +294,47 @@ describe("normalizeReport — rejects real garbage, never throws", () => {
     expect(normalizeReport(null)).toBeUndefined();
     expect(normalizeReport("nope")).toBeUndefined();
     expect(normalizeReport({})).toBeUndefined();
-    const { runId: _r, ...withoutRunId } = brief as Record<string, unknown>;
+    const { runId: _r, ...withoutRunId } = shipped as Record<
+      string,
+      unknown
+    >;
     expect(normalizeReport(withoutRunId)).toBeUndefined();
   });
 
   it("wrong verdicts, non-arrays, missing totals keys", () => {
     expect(
       normalizeReport({
-        ...brief,
+        ...shipped,
         upgrades: [{ name: "x", from: "1", to: "2", verdict: "MAYBE" }],
       }),
     ).toBeUndefined();
-    expect(normalizeReport({ ...brief, upgrades: "none" })).toBeUndefined();
-    expect(normalizeReport({ ...brief, agents: {} })).toBeUndefined();
+    expect(normalizeReport({ ...shipped, upgrades: "none" })).toBeUndefined();
+    expect(normalizeReport({ ...shipped, agents: {} })).toBeUndefined();
     const { dependencies: _d, ...totals } = (
-      brief as { totals: Record<string, unknown> }
+      shipped as { totals: Record<string, unknown> }
     ).totals;
-    expect(normalizeReport({ ...brief, totals })).toBeUndefined();
+    expect(normalizeReport({ ...shipped, totals })).toBeUndefined();
   });
 
   it("agents without steps and empty upgrades are garbage", () => {
-    const agents = (brief as { agents: Record<string, unknown>[] }).agents.map(
+    const agents = (shipped as { agents: Record<string, unknown>[] }).agents.map(
       ({ steps: _s, ...a }) => a,
     );
-    expect(normalizeReport({ ...brief, agents })).toBeUndefined();
-    expect(normalizeReport({ ...brief, upgrades: [] })).toBeUndefined();
+    expect(normalizeReport({ ...shipped, agents })).toBeUndefined();
+    expect(normalizeReport({ ...shipped, upgrades: [] })).toBeUndefined();
   });
 
   it("un-normalizable required element (oldest) rejects; optional drops", () => {
-    expect(normalizeReport({ ...brief, oldest: null })).toBeUndefined();
+    expect(normalizeReport({ ...shipped, oldest: null })).toBeUndefined();
     expect(
-      normalizeReport({ ...brief, oldest: { name: "moment" } }),
+      normalizeReport({ ...shipped, oldest: { name: "moment" } }),
     ).toBeUndefined();
 
     // Optional upgrade fields drop individually, report loads.
-    const upgrades = (brief as { upgrades: Record<string, unknown>[] })
+    const upgrades = (shipped as { upgrades: Record<string, unknown>[] })
       .upgrades;
     const report = normalizeReport({
-      ...brief,
+      ...shipped,
       upgrades: [
         { ...upgrades[0], cve: { nope: true }, tests: "42" },
         ...upgrades.slice(1),
