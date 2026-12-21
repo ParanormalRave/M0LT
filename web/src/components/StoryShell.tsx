@@ -53,6 +53,9 @@ export interface StoryShellProps {
   initialIndex?: number;
   /** Demo-switcher line under the chrome (dev / ?demo only; App supplies). */
   demoLine?: ReactNode;
+  /** Controlled mute state (sound preference owned by App/intro gate). */
+  muted?: boolean;
+  onMutedChange?: (muted: boolean) => void;
 }
 
 function usePrefersReducedMotion(): boolean {
@@ -98,6 +101,8 @@ export function StoryShell({
   durationMs = 5000,
   initialIndex = 0,
   demoLine,
+  muted: mutedProp,
+  onMutedChange,
 }: StoryShellProps) {
   const clampedInitial = Math.max(
     0,
@@ -107,7 +112,13 @@ export function StoryShell({
   const [view, setView] = useState<"story" | "list">("story");
   const [userPaused, setUserPaused] = useState(false);
   const [running, setRunning] = useState(false);
-  const [muted, setMuted] = useState(true); // sound off by default (v2 rule)
+  const [internalMuted, setInternalMuted] = useState(true);
+  const muted = mutedProp ?? internalMuted; // sound off by default (v2 rule)
+  const toggleMuted = useCallback(() => {
+    const next = !muted;
+    setInternalMuted(next);
+    onMutedChange?.(next);
+  }, [muted, onMutedChange]);
   const reduced = usePrefersReducedMotion();
   const [displayIndex, setDisplayIndex] = useState(clampedInitial);
   const [wipePhase, setWipePhase] = useState<"idle" | "in" | "out">("idle");
@@ -404,7 +415,7 @@ export function StoryShell({
           className="m0lt-chrome__btn"
           aria-label={muted ? "Unmute" : "Mute"}
           aria-pressed={!muted}
-          onClick={() => setMuted((value) => !value)}
+          onClick={toggleMuted}
         >
           {muted ? (
             <VolumeX size={20} aria-hidden="true" />

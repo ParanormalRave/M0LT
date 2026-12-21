@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 import { parseMockParam } from "../api/report";
 import { ProgressBar } from "../components/ProgressBar";
 import { VerdictPill } from "../components/VerdictPill";
-import { benchCards, LoadingView, ShellStage } from "../App";
+import { benchCards, benchReport, LoadingView, ShellStage } from "../App";
+import { IntroSequence } from "../components/intro/IntroSequence";
 import { ApiBench } from "./ApiBench";
 import { PieceHeader } from "./PieceHeader";
 
@@ -155,6 +156,28 @@ export function PiecesView({ piece }: { piece: string | null }) {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (piece === "intro") {
+    // Intro sequence pinned at ?step=0..5 (hold: no auto-advance), report
+    // from ?mock=… — for frame-by-frame screenshots at both layouts.
+    const params = new URLSearchParams(window.location.search);
+    const mock = parseMockParam(window.location.search) ?? "default";
+    const report = benchReport(mock);
+    const stepRaw = Number.parseInt(params.get("step") ?? "1", 10);
+    const step = Number.isFinite(stepRaw)
+      ? Math.max(0, Math.min(5, stepRaw))
+      : 1;
+    if (!report) return <LoadingView />;
+    return (
+      <IntroSequence
+        report={report}
+        onSoundChoice={() => undefined}
+        onDone={() => undefined}
+        initialStep={step}
+        hold
+      />
     );
   }
 

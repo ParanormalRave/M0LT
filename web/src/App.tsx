@@ -17,8 +17,8 @@ import { normalizeReport } from "./api/normalize";
 import { StoryShell, type StoryCardDef } from "./components/StoryShell";
 import { SleptCard } from "./components/cards/SleptCard";
 import { UrgentCard } from "./components/cards/UrgentCard";
-import { MoltIntro } from "./brand/MoltIntro";
 import { MoltLoader } from "./brand/MoltLoader";
+import { IntroSequence } from "./components/intro/IntroSequence";
 import mockDefaultJson from "./mocks/mock-report.json";
 import mockAllSafeJson from "./mocks/mock-all-safe.json";
 import mockBadNightJson from "./mocks/mock-bad-night.json";
@@ -158,9 +158,14 @@ const MOCK_JSON = {
   sparse: mockSparseJson,
 } as const;
 
+/** Dev benches: normalized bundled mock report (through the adapter). */
+export function benchReport(mock: MockName): MorningReport | null {
+  return normalizeReport(MOCK_JSON[mock]) ?? null;
+}
+
 /** Dev benches: real cards built from a bundled mock (through the adapter). */
 export function benchCards(mock: MockName): StoryCardDef[] {
-  const report = normalizeReport(MOCK_JSON[mock]);
+  const report = benchReport(mock);
   return report ? buildCards(report) : placeholders(ALL_CARD_IDS);
 }
 
@@ -169,11 +174,15 @@ export function ShellStage({
   demo,
   initialIndex,
   durationMs,
+  muted,
+  onMutedChange,
 }: {
   cards: StoryCardDef[];
   demo?: boolean;
   initialIndex?: number;
   durationMs?: number;
+  muted?: boolean;
+  onMutedChange?: (muted: boolean) => void;
 }) {
   const search =
     typeof window !== "undefined" ? window.location.search : "";
@@ -188,6 +197,8 @@ export function ShellStage({
         cards={cards}
         initialIndex={initialIndex}
         durationMs={durationMs}
+        muted={muted}
+        onMutedChange={onMutedChange}
         demoLine={
           showDemoLine ? (
             <label className="m0lt-demo-line">
@@ -367,7 +378,8 @@ function StateView({
 }
 
 // The brand preview bench lives in brand.html (src/brand-main.tsx) — this
-// file is report-only. It still uses the brand MoltIntro/MoltLoader.
+// file is report-only. It uses the brand MoltLoader; IntroSequence owns
+// the brand MoltIntro reveal.
 export default function App() {
   const isDevShell = window.location.pathname === "/dev/shell";
   const isDevPieces = window.location.pathname === "/dev/pieces";
@@ -375,8 +387,8 @@ export default function App() {
   const mock = parseMockParam(window.location.search);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<ReportResult | null>(null);
-  const [introDone, setIntroDone] = useState(false);
-  const finishIntro = useCallback(() => setIntroDone(true), []);
+  const [storyStarted, setStoryStarted] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   const [handoffDone, setHandoffDone] = useState(false);
 
   useEffect(() => {
@@ -384,6 +396,7 @@ export default function App() {
     let cancelled = false;
     setResult(null);
     setHandoffDone(false);
+    setStoryStarted(false);
     void fetchReport(runId, { mock }).then((next) => {
       if (!cancelled) setResult(next);
     });
@@ -417,17 +430,13 @@ export default function App() {
 
   // Card-0 hand-off: keep the loader mounted until MoltLoader reports it
   // has hidden (its show-delay/min-display guards make fast loads
-  // flash-free), then swap to the loaded view. MoltIntro overlays the
-  // boot either way and lifts on the same charcoal background.
+  // flash-free), then swap to the intro sequence / loaded view.
   if (!ready) {
     return (
-      <>
-        <LoadingView
-          loaderVisible={result === null}
-          onLoaderHidden={() => setHandoffDone(true)}
-        />
-        {!introDone ? <MoltIntro onFinished={finishIntro} /> : null}
-      </>
+      <LoadingView
+        loaderVisible={result === null}
+        onLoaderHidden={() => setHandoffDone(true)}
+      />
     );
   }
 
@@ -443,17 +452,21 @@ export default function App() {
         detail={result.message}
         action={{ label: "Try again", onClick: retry }}
       />
-    ) : (
+    ) : storyStarted ? (
       <ShellStage
         cards={buildCards(result.report)}
         demo={result.source === "mock" && import.meta.env.DEV}
+        muted={!soundOn}
+        onMutedChange={(muted) => setSoundOn(!muted)}
+      />
+    ) : (
+      <IntroSequence
+        key={runId}
+        report={result.report}
+        onSoundChoice={(sound) => setSoundOn(sound)}
+        onDone={() => setStoryStarted(true)}
       />
     );
 
-  return (
-    <>
-      {view}
-      {!introDone ? <MoltIntro onFinished={finishIntro} /> : null}
-    </>
-  );
+  return view;
 }
