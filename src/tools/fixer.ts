@@ -83,6 +83,32 @@ export function assertSafeFixBranch(branch: string): void {
   }
 }
 
+function validatePackageName(name: string): boolean {
+  // npm package name rules: lowercase, can include @scope/, hyphens, underscores, dots
+  // Must not start with . or _
+  if (name.startsWith("@")) {
+    const parts = name.split("/");
+    if (parts.length !== 2) return false;
+    const scope = parts[0].slice(1); // Remove @
+    const pkg = parts[1];
+    if (!scope || !pkg) return false;
+    if (scope.startsWith(".") || scope.startsWith("_")) return false;
+    if (pkg.startsWith(".") || pkg.startsWith("_")) return false;
+    if (!/^[a-z0-9][a-z0-9._-]*$/.test(scope)) return false;
+    if (!/^[a-z0-9][a-z0-9._-]*$/.test(pkg)) return false;
+    return true;
+  }
+  // Unscoped package
+  if (!name || name.startsWith(".") || name.startsWith("_")) return false;
+  if (!/^[a-z0-9][a-z0-9._-]*$/.test(name)) return false;
+  return true;
+}
+
+function validateVersion(version: string): boolean {
+  // Basic semver-like validation: digits, dots, hyphens, plus for pre-release/build
+  return /^[0-9]+(\.[0-9]+)*(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/.test(version);
+}
+
 function defaultRunCommand(file: string, args: string[], options: { cwd: string; env?: Record<string, string> }): Promise<string> {
   return new Promise((resolve, reject) => {
     execFile(file, args, { cwd: options.cwd, env: options.env, encoding: "utf8" }, (error, stdout, stderr) => {
@@ -226,3 +252,127 @@ function defaultSleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+/** Result returned by Tirion's --format result-json output. */
+export interface ResultJsonSummary {
+  ok?: boolean;
+  summary?: string | null;
+  reason?: "timeout" | "connection-lost" | "tirion-failed";
+  outputTail?: string;
+}
+
+/** Options for tirionFix, mirroring the validation rules tester.ts applies. */
+export interface TirionFixOptions {
+  repoDir: string;
+  name: string;
+  fromVersion: string;
+  toVersion: string;
+  failingOutput: string;
+  /** Defaults to process.env.TIRION_BIN. */
+  tirionBin?: string;
+  /** Optional base model override; defaults to process.env.M0LT_FIX_MODEL. */
+  model?: string;
+  timeoutSeconds?: number;
+  /** Injectable runner of the same CommandRunner style as pushFixBranch. */
+  runner?: CommandRunner;
+}
+
+/** Runs Tirion headless to repair app code after a dependency upgrade broke the tests. */
+export async function tirionFix(opts: TirionFixOptions): Promise<ResultJsonSummary> {
+  const {
+    repoDir,
+    name,
+    fromVersion,
+    toVersion,
+    failingOutput,
+    tirionBin = process.env.TIRION_BIN ?? "/usr/bin/node",
+    model = process.env.M0LT_FIX_MODEL,
+    timeoutSeconds = 600,
+    runner: injectedRunner
+  } = opts;
+
+  if (!validatePackageName(name)) {
+    throw new Error(`Invalid package name: ${name}`);
+  }
+  if (!validateVersion(fromVersion)) {
+    throw new Error(`Invalid version: ${fromVersion}`);
+  }
+  if (!validateVersion(toVersion)) {
+    throw new Error(`Invalid version: ${toVersion}`);
+  }
+
+  const promptText =
+    `${name} was upgraded from ${fromVersion} to ${toVersion} and these tests now fail: ${failingOutput}. Fix the application code so the tests pass on ${toVersion}. Do not edit any test file, package.json or package-lock.json.`;
+
+  const args: string[] = [
+    "--prompt", promptText,
+    "--format", "result-json",
+    "--prompt-permission-mode", "fail-on-ask",
+    "--access", "workspace",
+    "--ephemeral",
+    "--max-model-requests", "40",
+    "--timeout", String(timeoutSeconds),
+    ...(model ? ["--build-base-model", model] : [])
+  ];
+
+  const run = injectedRunner ?? defaultTirionRunner;
+  const result: ResultJsonSummary = { ok: false, summary: null };
+
+  try {
+    const stdout = await run(tirionBin, ["-C", repoDir, ...args], { cwd: repoDir });
+    return {
+      ok: true,
+      summary: parseResultJsonSummary(stdout)
+    };
+  } catch (error) {
+    const err = error as Error & { code?: number | string; stdout?: string; stderr?: string };
+    const exitCode = err.code === undefined ? undefined : Number(err.code);
+    const stdout = err.stdout ?? "";
+    const stderr = err.stderr ?? "";
+
+    if (exitCode === 143) {
+      return { ok: false, reason: "timeout", summary: null };
+    }
+    if (exitCode === 75) {
+      return { ok: false, reason: "connection-lost", summary: null };
+    }
+    const combined = stdout ? (stderr ? `${stdout}\n${stderr}` : stdout) : stderr;
+    return {
+      ok: false,
+      reason: "tirion-failed",
+      outputTail: combined.slice(-4000),
+      summary: null
+    };
+  }
+}
+
+function defaultTirionRunner(file: string, args: string[], options: { cwd: string; env?: Record<string, string> }): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile(file, args, { cwd: options.cwd, env: options.env, encoding: "utf8", maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
+      if (error) {
+        (error as Error & { stdout?: string; stderr?: string }).stdout = stdout;
+        (error as Error & { stdout?: string; stderr?: string }).stderr = stderr;
+        reject(error);
+      } else {
+        resolve(String(stdout));
+      }
+    });
+  });
+}
+
+function parseResultJsonSummary(stdout: string): string | null {
+  try {
+    const data = JSON.parse(stdout) as Record<string, unknown>;
+    if (data && typeof data === "object") {
+      const summary = data["summary"];
+      if (typeof summary === "string") return summary;
+      const result = data["result"];
+      if (result && typeof result === "object") {
+        const nestedSummary = (result as Record<string, unknown>)["summary"];
+        if (typeof nestedSummary === "string") return nestedSummary;
+      }
+    }
+  } catch {
+    // result-json failed to parse: ok stays true, summary stays null
+  }
+  return null;
+}
