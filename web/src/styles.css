@@ -220,6 +220,7 @@ body {
  * ------------------------------------------------------------------------- */
 
 .m0lt-app {
+  position: relative;
   min-height: 100%;
   box-sizing: border-box;
   display: flex;
@@ -232,6 +233,10 @@ body {
 
 /* Dev-only marker, rendered only when applicable (always OUTSIDE the card). */
 .m0lt-demo-tag {
+  position: absolute;
+  top: 118px;
+  left: 16px;
+  z-index: 6;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 1px;
@@ -243,8 +248,11 @@ body {
 
 .m0lt-shell {
   position: relative;
-  width: 390px;
-  height: 844px;
+  /* Full-bleed at every viewport (v2 frames are laptop landscape; phone
+   * re-flows inside the same component — no letterbox, no phone column). */
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   box-sizing: border-box;
   overflow: hidden;
   flex: none;
@@ -376,6 +384,31 @@ body {
 
 .m0lt-demo-line select option {
   color: #14161a;
+}
+
+/* Progress segments (height owned here so it can scale at desktop widths). */
+.m0lt-progress-seg {
+  height: 10px;
+}
+
+/* Laptop/desktop (>=900px, landscape frames): chrome spans the top with
+ * frame-like proportions; cards re-flow to one column below this width. */
+@media (min-width: 900px) {
+  .m0lt-chrome {
+    padding: 14px 24px;
+    gap: 14px;
+  }
+  .m0lt-chrome__mark {
+    width: 32px;
+    height: 32px;
+  }
+  .m0lt-demo-line {
+    left: 24px;
+    top: 76px;
+  }
+  .m0lt-progress-seg {
+    height: 13px;
+  }
 }
 
 /* Jagged wipe between cards (v2): incoming colour sweeps in with a sawtooth

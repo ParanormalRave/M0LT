@@ -397,7 +397,7 @@ export function StoryShell({
           ink={targetCard.foreground}
           durationMs={durationMs}
           paused={!running}
-          style={{ flexGrow: 1 }}
+          style={{ flex: "0 1 430px" }}
         />
         <button
           type="button"
@@ -436,6 +436,7 @@ export function StoryShell({
         >
           <List size={20} aria-hidden="true" />
         </button>
+        <span style={{ flexGrow: 1 }} />
       </div>
       {demoLine}
 

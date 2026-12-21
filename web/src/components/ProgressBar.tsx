@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 
 /**
  * Story progress — row of pill dashes (design v2 frames 06-13): pointed-end
- * segments, gap 5px, height 12px. Done segments are solid card ink; the
+ * segments, gap 5px, height 10px (13px at >=900px, via .m0lt-progress-seg).
+ * Done segments are solid card ink; the
  * current segment fills left → right over `durationMs` (frozen when paused);
  * upcoming segments are ink at 22% opacity. Under prefers-reduced-motion
  * the fill is instant (CSS in styles.css).
@@ -53,9 +54,9 @@ export function ProgressBar({
         return (
           <div
             key={i}
+            className="m0lt-progress-seg"
             style={{
               flexGrow: 1,
-              height: "10px",
               position: "relative",
               clipPath: SEGMENT_CLIP,
             }}
