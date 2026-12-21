@@ -6,14 +6,19 @@
  * so EVERY response (API or bundled mock) passes through this module and
  * comes out as one internal MorningReport type:
  *
- *   1. cve:      string | {id,severity?} | null  → {id, severity?}
- *   2. agents:   {name,steps,ms?,summary?} and {name,role,steps}
+ *   1. cve:      string | {id,severity?,fixedIn?} | null
+ *                → {id, severity?, fixedIn?} (2026-12 wire sends the object)
+ *   2. agents:   {name,steps,ms?,summary?} and {name,role,steps,ms?}
  *                → {name, steps, ms?, role?, summary?}
  *   3. log events: started/completed/failed → start/done/error; unknown
  *                wire events → "other" (neutral line, never a crash)
- *   4. fix.sonarGate: "PASSED" → "passed"; null branch/sonarGate → no fix
+ *   4. fix.sonarGate: "PASSED" → "passed"; null branch/sonarGate → no fix.
+ *      Sizing: brief filesChanged OR shipped linesAdded/linesRemoved/
+ *      compareUrl — whichever the wire sent is kept.
  *   5. oldest:   {name,behindBy} and {name,version,ageDays}
  *                → {name, behindBy} (ageDays formatted, see formatBehindBy)
+ *   6. flat wire counts: testsPassed/testsTotal pass through flat;
+ *      fixAttempts accepts the brief {used,total} pair or a plain count
  *
  * Rules (never break these):
  * - explicit null === absent field;
@@ -51,21 +56,24 @@ const isVerdict = (x: unknown): x is Verdict =>
 
 /* ------------------------------ field level ------------------------------ */
 
-/** cve: string | {id, severity?} | null → {id, severity?}; bad shape = drop. */
+/** cve: string | {id, severity?, fixedIn?} | null → object; bad shape = drop. */
 function normalizeCve(raw: unknown): Upgrade["cve"] {
   if (raw === null || raw === undefined) return undefined;
   if (isString(raw)) return raw.length > 0 ? { id: raw } : undefined;
   if (isRecord(raw) && isString(raw.id) && raw.id.length > 0) {
-    return isString(raw.severity)
-      ? { id: raw.id, severity: raw.severity }
-      : { id: raw.id };
+    const cve: NonNullable<Upgrade["cve"]> = { id: raw.id };
+    if (isString(raw.severity)) cve.severity = raw.severity;
+    if (isString(raw.fixedIn)) cve.fixedIn = raw.fixedIn;
+    return cve;
   }
   return undefined;
 }
 
 /**
  * fix: lowercase sonarGate; null/absent branch or sonarGate (the shipped
- * BREAKS shape) → undefined = no fix panel. Never invents gate/by/branch.
+ * BREAKS shape) → undefined = no fix panel. Sizing: brief filesChanged or
+ * shipped linesAdded/linesRemoved (compareUrl passes when a string);
+ * a fix with neither sizing form drops. Never invents gate/by/branch.
  */
 function normalizeFix(raw: unknown): Fix | undefined {
   if (!isRecord(raw)) return undefined;
@@ -73,8 +81,23 @@ function normalizeFix(raw: unknown): Fix | undefined {
   if (!isString(raw.sonarGate)) return undefined;
   const gate = raw.sonarGate.toLowerCase();
   if (gate !== "passed" && gate !== "failed") return undefined;
-  if (!isNumber(raw.filesChanged)) return undefined;
-  return { by: raw.by, branch: raw.branch, sonarGate: gate, filesChanged: raw.filesChanged };
+  const fix: Fix = { by: raw.by, branch: raw.branch, sonarGate: gate };
+  let sized = false;
+  if (isNumber(raw.filesChanged)) {
+    fix.filesChanged = raw.filesChanged;
+    sized = true;
+  }
+  if (isNumber(raw.linesAdded)) {
+    fix.linesAdded = raw.linesAdded;
+    sized = true;
+  }
+  if (isNumber(raw.linesRemoved)) {
+    fix.linesRemoved = raw.linesRemoved;
+    sized = true;
+  }
+  if (!sized) return undefined;
+  if (isString(raw.compareUrl)) fix.compareUrl = raw.compareUrl;
+  return fix;
 }
 
 /**
@@ -180,8 +203,13 @@ function normalizeUpgrade(raw: unknown): Upgrade | undefined {
 
   const tests = asCountPair(raw.tests);
   if (tests) upgrade.tests = tests;
-  const fixAttempts = asAttemptsPair(raw.fixAttempts);
-  if (fixAttempts) upgrade.fixAttempts = fixAttempts;
+  if (isNumber(raw.testsPassed)) upgrade.testsPassed = raw.testsPassed;
+  if (isNumber(raw.testsTotal)) upgrade.testsTotal = raw.testsTotal;
+  if (isNumber(raw.fixAttempts)) upgrade.fixAttempts = raw.fixAttempts;
+  else {
+    const fixAttempts = asAttemptsPair(raw.fixAttempts);
+    if (fixAttempts) upgrade.fixAttempts = fixAttempts;
+  }
   if (isNumber(raw.failedTests)) upgrade.failedTests = raw.failedTests;
   const failingTests = asStringArray(raw.failingTests);
   if (failingTests) upgrade.failingTests = failingTests;

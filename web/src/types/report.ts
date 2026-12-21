@@ -50,7 +50,19 @@ export interface Fix {
    * adapter lowercases and drops the whole fix when null.
    */
   sonarGate: "passed" | "failed";
-  filesChanged: number;
+  /**
+   * Brief shape: number of files changed.
+   * Wire note: the shipped API (2026-12 merge) sends linesAdded/linesRemoved
+   * and compareUrl instead — whichever the wire sent is kept; either may be
+   * absent when the other shape arrives.
+   */
+  filesChanged?: number;
+  /** Wire (shipped): lines added by the fix. */
+  linesAdded?: number;
+  /** Wire (shipped): lines removed by the fix. */
+  linesRemoved?: number;
+  /** Wire (shipped): compare URL for the fix branch, when present. */
+  compareUrl?: string;
 }
 
 /** Contract: one upgrade. */
@@ -63,11 +75,11 @@ export interface Upgrade {
   verdict: Verdict;
   /**
    * Contract: known vulnerability (URGENT upgrades), id like "GHSA-…" / CVE.
-   * Wire note: the shipped API sends a plain string id (or null) with no
-   * severity — the adapter wraps it as {id}; severity stays optional and is
-   * hidden when absent (GAPS.md: needs cve.severity).
+   * Wire note: the brief sends a plain string id (or null); the shipped API
+   * sends {id, severity, fixedIn} (or null). The adapter normalizes both to
+   * this object; severity/fixedIn stay optional and hide when absent.
    */
-  cve?: { id: string; severity?: string };
+  cve?: { id: string; severity?: string; fixedIn?: string };
   /** Contract: present when Tirion patched it (FIXED upgrades). */
   fix?: Fix;
   /** Contract: changelog URL for the upgrade ("Read the changelog"). */
@@ -82,16 +94,23 @@ export interface Upgrade {
   testerNote?: string;
   /** PROPOSED (GAP 1: CTA "Open the fix PR" / "Review the PR"). */
   prUrl?: string;
-  /** PROPOSED (GAP 2: test counts, e.g. "42 / 42 pass"). */
+  /** PROPOSED (GAP 2: test counts, e.g. "42 / 42 pass"). Brief shape. */
   tests?: { passed: number; total: number };
+  /** Wire (shipped, 2026-12): flat test counts. Kept flat, never derived. */
+  testsPassed?: number;
+  /** Wire (shipped, 2026-12): flat test counts. Kept flat, never derived. */
+  testsTotal?: number;
   /** PROPOSED (GAP 2: how many tests still fail). */
   failedTests?: number;
   /** PROPOSED (GAP 2: CTA "See the failing tests"). */
   testsUrl?: string;
   /** PROPOSED (GAP 2: names of failing tests). */
   failingTests?: string[];
-  /** PROPOSED (GAP 3: row "Fix attempts: 1 of 2"). */
-  fixAttempts?: { used: number; total: number };
+  /**
+   * PROPOSED (GAP 3: row "Fix attempts: 1 of 2"). Brief shape is the
+   * {used,total} pair; the shipped wire sends a plain count.
+   */
+  fixAttempts?: { used: number; total: number } | number;
   /** PROPOSED (GAP 3: "broke at 03:26" — ISO, rendered in viewer TZ). */
   brokeAt?: string;
   /** PROPOSED (GAP 3: "fixed by 03:41" — ISO, rendered in viewer TZ). */
@@ -107,8 +126,8 @@ export interface Agent {
   steps: number;
   /**
    * Duration in milliseconds; rendered as "4s", "30m 40s", "1h 2m".
-   * Wire note: the shipped API omits ms — cards hide the duration when
-   * absent, never estimate (GAPS.md: needs agents[].ms).
+   * Wire note: the brief omits ms — cards hide the duration when absent,
+   * never estimate. The shipped API sends ms per agent (2026-12 merge).
    */
   ms?: number;
   /** Wire: per-agent role on the shipped shape (brief sends summary). */

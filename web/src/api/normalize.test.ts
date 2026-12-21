@@ -44,25 +44,44 @@ describe("normalizeReport — shipped wire shape", () => {
     expect(isMorningReport(shipped)).toBe(true);
   });
 
-  it("cve: plain string id → {id} with severity hidden", () => {
-    expect(report?.upgrades[0].cve).toEqual({ id: "CVE-2024-39338" });
-    expect(report?.upgrades[0].cve).not.toHaveProperty("severity");
+  it("cve: shipped object {id,severity,fixedIn} passes through whole", () => {
+    expect(report?.upgrades[0].cve).toEqual({
+      id: "CVE-2024-39338",
+      severity: "HIGH",
+      fixedIn: "1.7.9",
+    });
   });
 
   it("fix: 'PASSED' lowercases; null branch/sonarGate drops the fix panel", () => {
     const fixed = report?.upgrades.find((u) => u.verdict === "FIXED");
     expect(fixed?.fix?.sonarGate).toBe("passed");
+    // shipped sizing (2026-12): linesAdded/linesRemoved/compareUrl, no filesChanged
+    expect(fixed?.fix?.linesAdded).toBe(12);
+    expect(fixed?.fix?.linesRemoved).toBe(8);
+    expect(fixed?.fix?.compareUrl).toContain("/compare/main...m0lt/fix-express-4.21.2");
+    expect(fixed?.fix).not.toHaveProperty("filesChanged");
     const breaks = report?.upgrades.find((u) => u.verdict === "BREAKS");
     expect(breaks?.fix).toBeUndefined();
     expect(breaks).toBeDefined(); // the upgrade itself still loads
   });
 
-  it("agents: role kept as its own field, ms/summary absent (never invented)", () => {
+  it("flat shipped counts pass through: testsPassed/testsTotal/fixAttempts number", () => {
+    const urgent = report?.upgrades[0];
+    expect(urgent?.testsPassed).toBe(42);
+    expect(urgent?.testsTotal).toBe(42);
+    expect(urgent?.fixAttempts).toBe(0);
+    const breaks = report?.upgrades.find((u) => u.verdict === "BREAKS");
+    expect(breaks?.testsPassed).toBe(6);
+    expect(breaks?.testsTotal).toBe(15);
+    expect(breaks?.fixAttempts).toBe(2);
+  });
+
+  it("agents: role kept as its own field, ms passes through, summary absent", () => {
     const agent = report?.agents[0];
-    // shipped wire: {name, role, steps} — role is a one-liner, not ms/summary
+    // shipped wire (2026-12): {name, role, steps, ms} — ms now sent per agent
     expect(typeof agent?.role).toBe("string");
     expect(agent?.role?.length ?? 0).toBeGreaterThan(0);
-    expect(agent).not.toHaveProperty("ms");
+    expect(agent?.ms).toBe(45000);
     expect(agent).not.toHaveProperty("summary");
   });
 
