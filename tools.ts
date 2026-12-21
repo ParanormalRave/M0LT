@@ -211,6 +211,8 @@ const postDiscordTool = tool({
   }
 });
 
+import { pushFixBranch, getSonarGate } from "./tools/fixer.ts";
+
 const toolNames = [
   "tirion_fix",
   "push_fix_branch",
@@ -246,5 +248,59 @@ export const scaffoldTools = [
   testUpgradeTool,
   buildReportTool,
   postDiscordTool,
-  ...toolNames.map(makeStub)
+  makeStub("tirion_fix"),
+  tool({
+    name: "push_fix_branch",
+    description:
+      "Push a m0lt/fix-* branch to the target repo so SonarQube Cloud analyses it. Refuses any branch not starting with m0lt/fix-",
+    inputSchema: {
+      additionalProperties: true,
+      description:
+        "Scaffolded tool input. Replace with a stricter schema before production."
+    },
+    annotations: {
+      title: "Push Fix Branch",
+      readOnly: false,
+      destructive: false,
+      idempotent: true,
+      risk: "medium",
+      approval: { mode: "never", reason: "Policy: only m0lt/fix-* branches, never main. Unattended by design." },
+      evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+      provenance: { kind: "local", source: "m0lt" }
+    },
+    async execute(input: JsonObject) {
+      const result = await pushFixBranch(
+        // @ts-expect-error: types adapted from JsonObject to PushFixBranchOptions
+        input as PushFixBranchOptions
+      );
+      return { tool: "push_fix_branch", args: input, status: "success", result } as JsonObject;
+    }
+  }),
+  tool({
+    name: "get_sonar_gate",
+    description:
+      "Read the SonarQube Cloud quality gate status (passed or failed) for a branch.",
+    inputSchema: {
+      additionalProperties: true,
+      description:
+        "Scaffolded tool input. Replace with a stricter schema before production."
+    },
+    annotations: {
+      title: "Get Sonar Gate",
+      readOnly: true,
+      destructive: false,
+      idempotent: true,
+      risk: "low",
+      approval: { mode: "never", reason: "Read-only API." },
+      evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+      provenance: { kind: "local", source: "m0lt" }
+    },
+    async execute(input: JsonObject) {
+      const result = await getSonarGate(
+        // @ts-expect-error: types adapted from JsonObject to GetSonarGateOptions
+        input as GetSonarGateOptions
+      );
+      return { tool: "get_sonar_gate", args: input, status: "success", result } as JsonObject;
+    }
+  }),
 ];
