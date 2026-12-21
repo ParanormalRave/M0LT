@@ -51,13 +51,24 @@ export interface MoltIntroProps {
   /** Called once the sequence has finished (or, reduced motion, after the hold). */
   onFinished?: () => void;
   /**
+   * Root background (any CSS colour). Default `var(--background)`.
+   * Pass `"#ECE8FE"` for the v2 lavender greeting screen, or `"transparent"`
+   * to let the parent surface show through — the hand-off stays seamless
+   * as long as it matches the surface revealed underneath.
+   */
+  background?: string;
+  /**
    * Root positioning. Default: fixed full-screen overlay.
    * Pass a className with `absolute inset-0` to run it inside a bounded stage.
    */
   className?: string;
 }
 
-export function MoltIntro({ onFinished, className }: MoltIntroProps) {
+export function MoltIntro({
+  onFinished,
+  background = "var(--background)",
+  className,
+}: MoltIntroProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const reduced = useReducedMotion();
   const chains = Object.values(MARK_OUTLINE_CHAINS);
@@ -76,7 +87,7 @@ export function MoltIntro({ onFinished, className }: MoltIntroProps) {
   if (reduced) {
     // No motion: the complete static mark, held, then done.
     return (
-      <div className={rootClass} style={{ background: "var(--background)" }} aria-hidden>
+      <div className={rootClass} style={{ background }} aria-hidden>
         <svg
           viewBox={MARK_VIEWBOX}
           style={{ width: "clamp(160px, 26vmin, 300px)", height: "auto" }}
@@ -100,7 +111,7 @@ export function MoltIntro({ onFinished, className }: MoltIntroProps) {
   }
 
   return (
-    <div className={rootClass} style={{ background: "var(--background)" }} aria-hidden>
+    <div className={rootClass} style={{ background }} aria-hidden>
       <svg
         viewBox={MARK_VIEWBOX}
         style={{ width: "clamp(160px, 26vmin, 300px)", height: "auto" }}

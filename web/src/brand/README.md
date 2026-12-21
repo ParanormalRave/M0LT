@@ -18,6 +18,10 @@ import { MoltIntro } from "@/brand/MoltIntro";
 - Default root is a fixed full-screen charcoal overlay. Inside a bounded
   stage, pass a positioning className instead:
   `<MoltIntro className="absolute inset-0 flex items-center justify-center" />`.
+- `background`: root CSS colour, default `"var(--background)"`. Pass
+  `"#ECE8FE"` for the v2 lavender greeting screen (or `"transparent"` to let
+  the parent surface show through). Match the surface revealed underneath
+  for a seamless hand-off at `onFinished`.
 - **Replay**: remount with a new `key` (the preview page does exactly that).
 - `onFinished` fires once at 1900ms (700ms under reduced motion).
 - `prefers-reduced-motion`: renders the complete static mark (M + outline),
