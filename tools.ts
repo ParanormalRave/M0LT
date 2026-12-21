@@ -1,5 +1,8 @@
 import { jsonObjectSchema, tool, type JsonObject } from "@future-agi/omega-core";
 import { cloneTargetRepo, readManifest, getLatestStable } from "./tools/scout.ts";
+import { queryOsv } from "./tools/sentry.ts";
+import { testUpgrade } from "./tools/tester.ts";
+import { buildReport, postDiscord } from "./tools/herald.ts";
 
 const scaffoldToolInput = jsonObjectSchema({}, {
   additionalProperties: true,
@@ -90,14 +93,128 @@ const getLatestStableTool = tool({
   }
 });
 
+const queryOsvTool = tool({
+  name: "query_osv",
+  description: "Check a package version against OSV.dev for known vulnerabilities.",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      name: { type: "string" },
+      version: { type: "string" }
+    },
+    required: ["name", "version"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Query OSV",
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    risk: "low",
+    approval: { mode: "never", reason: "Read-only public API." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { name, version } = input as { name: string; version: string };
+    const vulns = await queryOsv(name, version);
+    return { tool: "query_osv", status: "success", vulnerabilities: vulns } as JsonObject;
+  }
+});
+
+const testUpgradeTool = tool({
+  name: "test_upgrade",
+  description: "Test an upgrade in a clean Podman sandbox.",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      repoDir: { type: "string" },
+      runId: { type: "string" },
+      name: { type: "string" },
+      toVersion: { type: "string" }
+    },
+    required: ["repoDir", "runId", "name", "toVersion"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Test Upgrade",
+    readOnly: false,
+    destructive: false,
+    idempotent: true,
+    risk: "medium",
+    approval: { mode: "never", reason: "Runs only inside a throwaway Podman container." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { repoDir, runId, name, toVersion } = input as { repoDir: string; runId: string; name: string; toVersion: string };
+    const result = await testUpgrade(repoDir, runId, name, toVersion);
+    return { tool: "test_upgrade", status: "success", ...result } as JsonObject;
+  }
+});
+
+const buildReportTool = tool({
+  name: "build_report",
+  description: "Build the Morning Report from the checkpoint database.",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      runId: { type: "string" }
+    },
+    required: ["runId"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Build Report",
+    readOnly: false,
+    destructive: false,
+    idempotent: true,
+    risk: "low",
+    approval: { mode: "never", reason: "Reads database, writes report." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { runId } = input as { runId: string };
+    const dbPath = new URL(`../../work/${runId}/m0lt.db`, import.meta.url).pathname;
+    const report = await buildReport(dbPath, runId);
+    return { tool: "build_report", status: "success", report } as JsonObject;
+  }
+});
+
+const postDiscordTool = tool({
+  name: "post_discord",
+  description: "Post the Morning Report to Discord.",
+  inputSchema: jsonObjectSchema({
+    properties: {
+      runId: { type: "string" },
+      report: { type: "object" }
+    },
+    required: ["runId", "report"],
+    additionalProperties: false
+  }),
+  annotations: {
+    title: "Post Discord",
+    readOnly: false,
+    destructive: false,
+    idempotent: true,
+    risk: "low",
+    approval: { mode: "never", reason: "Posts to team's Discord channel." },
+    evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+    provenance: { kind: "local", source: "m0lt" }
+  },
+  async execute(input: JsonObject) {
+    const { runId, report } = input as { runId: string; report: any };
+    const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+    if (!webhookUrl) {
+      throw new Error("DISCORD_WEBHOOK_URL environment variable not set");
+    }
+    await postDiscord(report, webhookUrl);
+    return { tool: "post_discord", status: "success" } as JsonObject;
+  }
+});
+
 const toolNames = [
-  "query_osv",
-  "test_upgrade",
   "tirion_fix",
   "push_fix_branch",
-  "get_sonar_gate",
-  "build_report",
-  "post_discord"
+  "get_sonar_gate"
 ] as const;
 
 function makeStub(name: string) {
@@ -125,5 +242,9 @@ export const scaffoldTools = [
   cloneTargetRepoTool,
   readManifestTool,
   getLatestStableTool,
+  queryOsvTool,
+  testUpgradeTool,
+  buildReportTool,
+  postDiscordTool,
   ...toolNames.map(makeStub)
 ];

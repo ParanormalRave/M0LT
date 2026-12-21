@@ -16,6 +16,8 @@ work/
 
 #coverage output (CI uploads it to SonarQube itself)
 coverage/
+coverage/.tirion/
+.agents/
 
 #hstack-ui reference captures (other sites' screenshots, reference only)
 .hstack/ui/references/

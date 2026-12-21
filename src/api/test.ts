@@ -79,6 +79,25 @@ describe("Mock API routes", () => {
     assert.strictEqual(status, 200);
     assert.ok(Array.isArray(body));
     assert.strictEqual(body.length, 5);
+    // Check new fields
+    const axios = body.find((u: any) => u.name === "axios");
+    assert.ok(axios);
+    assert.deepStrictEqual(axios.cve, { id: "CVE-2024-39338", severity: "HIGH", fixedIn: "1.7.9" });
+    assert.strictEqual(axios.fixAttempts, 0);
+    assert.strictEqual(axios.testsPassed, 42);
+    assert.strictEqual(axios.testsTotal, 42);
+    
+    const express = body.find((u: any) => u.name === "express");
+    assert.ok(express);
+    assert.strictEqual(express.fixAttempts, 1);
+    assert.deepStrictEqual(express.fix, {
+      by: "tirion",
+      branch: "m0lt/fix-express-4.21.2",
+      sonarGate: "PASSED",
+      linesAdded: 12,
+      linesRemoved: 8,
+      compareUrl: "https://github.com/ParanormalRave/sample-node-app/compare/main...m0lt/fix-express-4.21.2"
+    });
   });
 
   it("GET /api/runs/:runId/log returns 200", async () => {
@@ -100,6 +119,19 @@ describe("Mock API routes", () => {
     assert.strictEqual(status, 200);
     assert.ok(body.runId);
     assert.ok(body.upgrades);
+    // Check new fields in report
+    assert.ok(body.agents);
+    assert.strictEqual(body.agents.length, 5);
+    body.agents.forEach((agent: any) => {
+      assert.ok(agent.name);
+      assert.ok(agent.role);
+      assert.ok(typeof agent.steps === "number");
+      assert.ok(typeof agent.ms === "number");
+    });
+    assert.ok(body.oldest);
+    assert.strictEqual(body.oldest.name, "moment");
+    assert.strictEqual(body.oldest.version, "2.24.0");
+    assert.strictEqual(body.oldest.ageDays, 2190);
   });
 
   it("GET /api/reports/:runId returns 200 for valid runId", async () => {
@@ -123,5 +155,50 @@ describe("Mock API routes", () => {
     assert.ok(verdicts.includes("REVIEW"));
     assert.ok(verdicts.includes("BREAKS"));
     assert.ok(verdicts.includes("URGENT"));
+  });
+
+  it("upgrade cve is object with id, severity, fixedIn or null", async () => {
+    const { status, body } = await fetchJson("/api/reports/latest");
+    assert.strictEqual(status, 200);
+    const axios = body.upgrades.find((u: any) => u.name === "axios");
+    assert.ok(axios);
+    assert.ok(axios.cve && typeof axios.cve === "object");
+    assert.strictEqual(axios.cve.id, "CVE-2024-39338");
+    assert.strictEqual(axios.cve.severity, "HIGH");
+    assert.strictEqual(axios.cve.fixedIn, "1.7.9");
+    
+    const safe = body.upgrades.find((u: any) => u.name === "dotenv");
+    assert.ok(safe);
+    assert.strictEqual(safe.cve, null);
+  });
+
+  it("upgrade fix has linesAdded, linesRemoved, compareUrl or null", async () => {
+    const { status, body } = await fetchJson("/api/reports/latest");
+    assert.strictEqual(status, 200);
+    const express = body.upgrades.find((u: any) => u.name === "express");
+    assert.ok(express);
+    assert.ok(express.fix);
+    assert.strictEqual(express.fix.linesAdded, 12);
+    assert.strictEqual(express.fix.linesRemoved, 8);
+    assert.ok(express.fix.compareUrl?.startsWith("https://github.com/"));
+    
+    const breaks = body.upgrades.find((u: any) => u.name === "mongoose");
+    assert.ok(breaks);
+    assert.ok(breaks.fix);
+    assert.strictEqual(breaks.fix.branch, null);
+    assert.strictEqual(breaks.fix.sonarGate, null);
+    assert.strictEqual(breaks.fix.linesAdded, 0);
+    assert.strictEqual(breaks.fix.linesRemoved, 0);
+    assert.strictEqual(breaks.fix.compareUrl, null);
+  });
+
+  it("sonarGate is uppercase PASSED, FAILED or null", async () => {
+    const { status, body } = await fetchJson("/api/reports/latest");
+    assert.strictEqual(status, 200);
+    const express = body.upgrades.find((u: any) => u.name === "express");
+    assert.strictEqual(express.fix.sonarGate, "PASSED");
+    
+    const breaks = body.upgrades.find((u: any) => u.name === "mongoose");
+    assert.strictEqual(breaks.fix.sonarGate, null);
   });
 });

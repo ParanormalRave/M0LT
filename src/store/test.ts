@@ -2,13 +2,16 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert";
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import { createStore, addUpgrade } from "./db.ts";
 
 let dbPath: string;
 let store: ReturnType<typeof createStore>;
 
 before(() => {
-  dbPath = path.join(path.dirname(new URL(import.meta.url).pathname), `test-${Date.now()}.db`);
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = path.dirname(__filename);
+  dbPath = path.join(__dirname, `test-${Date.now()}.db`);
   store = createStore(dbPath);
 });
 

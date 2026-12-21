@@ -2,15 +2,21 @@ import express, { type Request, type Response, type NextFunction } from "express
 import cors from "cors";
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
+import { fileURLToPath, pathToFileURL } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.disable("x-powered-by");
 const PORT = 3001;
 
-app.use(cors());
+const allowedOrigins = (process.env.M0LT_CORS_ORIGINS ?? "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins, methods: ["GET"] }));
 app.use(express.json());
 
 // Load mock report
@@ -75,7 +81,7 @@ app.get("/api/runs/:runId/log", (req: Request, res: Response) => {
   if (req.params.runId !== mockReport.runId) {
     return res.status(404).json({ error: "run not found" });
   }
-  const after = req.query.after ? parseInt(req.query.after as string, 10) : 0;
+  const after = req.query.after ? Number.parseInt(req.query.after as string, 10) : 0;
   const filtered = sampleLogs.filter(log => log.id > after);
   res.json(filtered);
 });
@@ -106,7 +112,7 @@ app.use((_err: Error, _req: Request, res: Response, _next: NextFunction) => {
 export { app, mockReport, runSummary, sampleLogs };
 
 // Only start server when run directly, not when imported
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   app.listen(PORT, () => {
     console.log(`Mock API server running on http://localhost:${PORT}`);
   });
