@@ -1,4 +1,6 @@
 import { execFile } from "node:child_process";
+import type { Store } from "../store/db.ts";
+import { testUpgrade, type TestUpgradeResult } from "./tester.ts";
 
 // Absolute path so git never resolves through PATH; execFile takes argv only, never a shell string.
 const GIT_BIN = "/usr/bin/git";
@@ -424,3 +426,102 @@ function parseResultJsonSummary(stdout: string): string | null {
   }
   return null;
 }
+
+/** Options for attemptFix. tirionFix/guardChangedFiles/revertChanges/testUpgrade default to the real implementations. */
+export interface AttemptFixOptions {
+  store: Store;
+  runId: string;
+  name: string;
+  fromVersion: string;
+  toVersion: string;
+  repoDir: string;
+  failingOutput: string;
+  tirionFix?: (opts: TirionFixOptions) => Promise<ResultJsonSummary>;
+  guardChangedFiles?: (repoDir: string, runner?: CommandRunner) => Promise<GuardChangedFilesResult>;
+  revertChanges?: (repoDir: string, runner?: CommandRunner) => Promise<void>;
+  testUpgrade?: (repoDir: string, runId: string, name: string, toVersion: string, runner?: CommandRunner) => Promise<TestUpgradeResult>;
+}
+
+/** Attempts to fix a broken upgrade at most twice.
+ * Steps per attempt:
+ * 1. store.recordFixAttempt (stops if limit reached)
+ * 2. tirionFix -> revert on failure, retry with same failingOutput
+ * 3. guardChangedFiles -> revert on rejection, retry
+ * 4. testUpgrade -> pass returns { fixed: true }; fail reverts and retry uses new outputTail
+ * Logs each step with store.addLog under agent "fixer".
+ */
+export async function attemptFix(opts: AttemptFixOptions): Promise<{ fixed: boolean; attempts: number; summary?: string; lastOutput?: string }> {
+  const {
+    store,
+    runId,
+    name,
+    fromVersion,
+    toVersion,
+    repoDir,
+    failingOutput,
+    tirionFix: tirionFixImpl = tirionFix,
+    guardChangedFiles: guardChangedFilesImpl = guardChangedFiles,
+    revertChanges: revertChangesImpl = revertChanges,
+    testUpgrade: testUpgradeImpl = testUpgrade
+  } = opts;
+
+  let attempts = 0;
+  let currentFailingOutput = failingOutput;
+  const MAX_ATTEMPTS = 2;
+
+  while (attempts < MAX_ATTEMPTS) {
+    // 1. record attempt; stop when the store limit is reached.
+    try {
+      attempts = store.recordFixAttempt(runId, name);
+    } catch {
+      return { fixed: false, attempts, lastOutput: currentFailingOutput };
+    }
+
+    store.addLog(runId, new Date().toISOString(), "fixer", "attempt", "fixer.attempt", `attempt ${attempts}`);
+
+    // 2. tirionFix
+    const tirionResult = await tirionFixImpl({
+      repoDir,
+      name,
+      fromVersion,
+      toVersion,
+      failingOutput: currentFailingOutput
+    });
+
+    store.addLog(runId, new Date().toISOString(), "fixer", "tirionFix", "fixer.tirionFix", JSON.stringify({ ok: tirionResult.ok, reason: tirionResult.reason }));
+
+    if (!tirionResult.ok) {
+      await revertChangesImpl(repoDir);
+      store.addLog(runId, new Date().toISOString(), "fixer", "revertChanges", "fixer.revertChanges", "tirionFix failed");
+      continue;
+    }
+
+    // 3. guardChangedFiles
+    const guardResult = await guardChangedFilesImpl(repoDir);
+
+    store.addLog(runId, new Date().toISOString(), "fixer", "guardChangedFiles", "fixer.guardChangedFiles", JSON.stringify({ ok: guardResult.ok, forbidden: guardResult.forbidden }));
+
+    if (!guardResult.ok) {
+      await revertChangesImpl(repoDir);
+      store.addLog(runId, new Date().toISOString(), "fixer", "revertChanges", "fixer.revertChanges", "guardChangedFiles rejected");
+      continue;
+    }
+
+    // 4. testUpgrade
+    const testResult = await testUpgradeImpl(repoDir, runId, name, toVersion);
+
+    store.addLog(runId, new Date().toISOString(), "fixer", "testUpgrade", "fixer.testUpgrade", JSON.stringify({ passed: testResult.passed, outputTail: testResult.outputTail }));
+
+    if (testResult.passed) {
+      return { fixed: true, attempts, summary: tirionResult.summary ?? null };
+    }
+
+    // test failed: revert and retry with the new output tail
+    await revertChangesImpl(repoDir);
+    store.addLog(runId, new Date().toISOString(), "fixer", "revertChanges", "fixer.revertChanges", "testUpgrade failed");
+    currentFailingOutput = testResult.outputTail;
+  }
+
+  return { fixed: false, attempts, lastOutput: currentFailingOutput };
+}
+

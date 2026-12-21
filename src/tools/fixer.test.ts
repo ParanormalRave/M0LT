@@ -2,7 +2,8 @@ import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { tirionFix, TirionFixOptions, CommandRunner, guardChangedFiles, revertChanges } from "./fixer.ts";
+import { tirionFix, TirionFixOptions, CommandRunner, guardChangedFiles, revertChanges, attemptFix, ResultJsonSummary, GuardChangedFilesResult } from "./fixer.ts";
+import { TestUpgradeResult } from "./tester.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -232,5 +233,175 @@ describe("fixer.ts - guardChangedFiles and revertChanges", () => {
     assert.strictEqual(calls[1].file, "/usr/bin/git");
     assert.strictEqual(calls[0].cwd, "/work/repo");
     assert.strictEqual(calls[1].cwd, "/work/repo");
+  });
+});
+
+
+// New describe block for attemptFix with fakes
+
+describe("fixer.ts - attemptFix with fakes", () => {
+  const runId = "run_1";
+  const name = "express";
+  const fromVersion = "4.19.2";
+  const toVersion = "4.21.2";
+  const repoDir = "/work/repo";
+  const failingOutput = "Expected 42 but got 17";
+
+  let tirionResults: Array<{ ok: boolean; reason?: string; outputTail?: string }> = [];
+  let guardResults: Array<{ ok: boolean; changed: string[]; forbidden: string[] }> = [];
+  let testResults: Array<{ passed: boolean; outputTail: string }> = [];
+  let revertCalls = 0;
+  let attemptCalls = 0;
+  const logCalls: Array<{ agent: string; event: string }> = [];
+
+  beforeEach(() => {
+    tirionResults = [];
+    guardResults = [];
+    testResults = [];
+    revertCalls = 0;
+    attemptCalls = 0;
+    logCalls.length = 0;
+  });
+
+  const tirionFixImpl = async (_opts: TirionFixOptions): Promise<ResultJsonSummary> => {
+    const next = tirionResults.shift();
+    return {
+      ok: next?.ok ?? false,
+      reason: next?.reason ?? "tirion-failed",
+      outputTail: next?.outputTail,
+      summary: null
+    };
+  };
+
+  const guardChangedFilesImpl = async (_repoDir: string): Promise<GuardChangedFilesResult> => {
+    const next = guardResults.shift();
+    return {
+      ok: next?.ok ?? true,
+      changed: next?.changed ?? [],
+      forbidden: next?.forbidden ?? []
+    };
+  };
+
+  const revertChangesImpl = async (_repoDir: string): Promise<void> => {
+    revertCalls += 1;
+  };
+
+  const testUpgradeImpl = async (_repoDir: string, _runId: string, _name: string, _toVersion: string): Promise<TestUpgradeResult> => {
+    const next = testResults.shift();
+    return {
+      passed: next?.passed ?? false,
+      exitCode: 0,
+      durationMs: 1,
+      outputTail: next?.outputTail ?? "output-tail",
+      lockfile: false
+    };
+  };
+
+  function makeStore() {
+    let calls = 0;
+    return {
+      startRun: () => { throw new Error("not used"); },
+      getActiveRun: () => null,
+      resumeRun: () => { throw new Error("not used"); },
+      isDone: () => false,
+      markDone: () => {},
+      recordFixAttempt: (_runId: string, _name: string): number => {
+        calls += 1;
+        attemptCalls += 1;
+        if (calls > 2) throw new Error("Fix attempts exceeded (max 2)");
+        return calls;
+      },
+      setVerdict: () => {},
+      listUpgrades: () => [],
+      addLog: (_runId: string, _at: string, agent: string, event: string, _key: string, _detail: string | null): void => {
+        logCalls.push({ agent, event });
+      },
+      getLog: () => [],
+      finishRun: () => {},
+      close: () => {}
+    };
+  }
+
+  const attemptOptions = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+    store: makeStore(),
+    runId,
+    name,
+    fromVersion,
+    toVersion,
+    repoDir,
+    failingOutput,
+    tirionFix: tirionFixImpl,
+    guardChangedFiles: guardChangedFilesImpl,
+    revertChanges: revertChangesImpl,
+    testUpgrade: testUpgradeImpl,
+    ...overrides
+  });
+
+  it("passes on attempt 1", async () => {
+    tirionResults = [{ ok: true }];
+    guardResults = [{ ok: true, changed: ["src/app.ts"], forbidden: [] }];
+    testResults = [{ passed: true, outputTail: "" }];
+    const result = await attemptFix(attemptOptions());
+    assert.strictEqual(result.fixed, true);
+    assert.strictEqual(result.attempts, 1);
+    assert.strictEqual(revertCalls, 0);
+  });
+
+  it("fails then passes on attempt 2", async () => {
+    tirionResults = [{ ok: false }, { ok: true }];
+    guardResults = [{ ok: true, changed: ["src/app.ts"], forbidden: [] }];
+    testResults = [{ passed: true, outputTail: "" }];
+    const result = await attemptFix(attemptOptions());
+    assert.strictEqual(result.fixed, true);
+    assert.strictEqual(result.attempts, 2);
+    assert.strictEqual(revertCalls, 1);
+  });
+
+  it("fails twice → fixed false", async () => {
+    tirionResults = [{ ok: false }, { ok: false }];
+    guardResults = [];
+    testResults = [];
+    const result = await attemptFix(attemptOptions());
+    assert.strictEqual(result.fixed, false);
+    assert.strictEqual(result.attempts, 2);
+    assert.strictEqual(revertCalls, 2);
+  });
+
+  it("guard rejection → revertChanges called and retried", async () => {
+    tirionResults = [{ ok: true }, { ok: true }];
+    guardResults = [
+      { ok: false, changed: ["src/app.test.ts"], forbidden: ["src/app.test.ts"] },
+      { ok: true, changed: ["src/app.ts"], forbidden: [] }
+    ];
+    testResults = [{ passed: true, outputTail: "" }];
+    const result = await attemptFix(attemptOptions());
+    assert.strictEqual(result.fixed, true);
+    assert.strictEqual(result.attempts, 2);
+    assert.strictEqual(revertCalls, 1);
+  });
+
+  it("never more than 2 recordFixAttempt calls", async () => {
+    tirionResults = [{ ok: false }, { ok: false }];
+    guardResults = [];
+    testResults = [];
+    const result = await attemptFix(attemptOptions());
+    assert.strictEqual(result.fixed, false);
+    assert.strictEqual(attemptCalls, 2, "recordFixAttempt must be called at most twice");
+    assert.ok(attemptCalls <= 2);
+  });
+
+  it("fixer log entries exist", async () => {
+    tirionResults = [{ ok: true }];
+    guardResults = [{ ok: true, changed: ["src/app.ts"], forbidden: [] }];
+    testResults = [{ passed: true, outputTail: "" }];
+    await attemptFix(attemptOptions());
+    const events = new Set(logCalls.map(entry => entry.event));
+    assert.ok(events.has("attempt"), "attempt log entry");
+    assert.ok(events.has("tirionFix"), "tirionFix log entry");
+    assert.ok(events.has("guardChangedFiles"), "guardChangedFiles log entry");
+    assert.ok(events.has("testUpgrade"), "testUpgrade log entry");
+    for (const entry of logCalls) {
+      assert.strictEqual(entry.agent, "fixer", "every fixer log entry is from agent fixer");
+    }
   });
 });
