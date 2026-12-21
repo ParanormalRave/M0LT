@@ -1,0 +1,107 @@
+{
+  "runId": "run_2026-12-19_0100",
+  "project": "ParanormalRave/sample-node-app",
+  "startedAt": "2026-12-19T01:00:00+01:00",
+  "finishedAt": "2026-12-19T07:12:00+01:00",
+  "hoursUnattended": 6.2,
+  "restartsSurvived": 1,
+  "headline": "1 urgent fix, 1 auto-fixed, 2 safe upgrades while you slept",
+  "totals": {
+    "dependencies": 24,
+    "outdated": 5,
+    "safe": 1,
+    "fixed": 1,
+    "review": 1,
+    "breaks": 1,
+    "urgent": 1
+  },
+  "oldest": { "name": "moment", "version": "2.24.0", "ageDays": 2190 },
+  "upgrades": [
+    {
+      "name": "axios",
+      "from": "1.6.0",
+      "to": "1.7.9",
+      "verdict": "URGENT",
+      "cve": { "id": "CVE-2024-39338", "severity": "HIGH", "fixedIn": "1.7.9" },
+      "fixAttempts": 0,
+      "testsPassed": 42,
+      "testsTotal": 42,
+      "fix": null,
+      "changelog": "https://github.com/axios/axios/releases/tag/v1.7.9",
+      "reason": "Known vulnerability in the installed version; upgrade passes all tests."
+    },
+    {
+      "name": "express",
+      "from": "4.19.2",
+      "to": "4.21.2",
+      "verdict": "FIXED",
+      "cve": null,
+      "fixAttempts": 1,
+      "testsPassed": 38,
+      "testsTotal": 38,
+      "fix": {
+        "by": "tirion",
+        "branch": "m0lt/fix-express-4.21.2",
+        "sonarGate": "PASSED",
+        "linesAdded": 12,
+        "linesRemoved": 8,
+        "compareUrl": "https://github.com/ParanormalRave/sample-node-app/compare/main...m0lt/fix-express-4.21.2"
+      },
+      "changelog": "https://github.com/expressjs/express/releases/tag/4.21.2",
+      "reason": "2 tests failed after the upgrade; Tirion fixed them on attempt 1 and the quality gate passed."
+    },
+    {
+      "name": "dotenv",
+      "from": "16.4.5",
+      "to": "16.4.7",
+      "verdict": "SAFE",
+      "cve": null,
+      "fixAttempts": 0,
+      "testsPassed": 15,
+      "testsTotal": 15,
+      "fix": null,
+      "changelog": "https://github.com/motdotla/dotenv/releases/tag/v16.4.7",
+      "reason": "Patch release; all tests pass."
+    },
+    {
+      "name": "zod",
+      "from": "3.22.4",
+      "to": "3.24.1",
+      "verdict": "REVIEW",
+      "cve": null,
+      "fixAttempts": 0,
+      "testsPassed": 27,
+      "testsTotal": 27,
+      "fix": null,
+      "changelog": "https://github.com/colinhacks/zod/releases/tag/v3.24.1",
+      "reason": "Tests pass, but the changelog mentions behaviour changes in error messages. A human should look."
+    },
+    {
+      "name": "mongoose",
+      "from": "7.6.3",
+      "to": "8.9.0",
+      "verdict": "BREAKS",
+      "cve": null,
+      "fixAttempts": 2,
+      "testsPassed": 6,
+      "testsTotal": 15,
+      "fix": {
+        "by": "tirion",
+        "branch": null,
+        "sonarGate": null,
+        "linesAdded": 0,
+        "linesRemoved": 0,
+        "compareUrl": null
+      },
+      "changelog": "https://github.com/Automattic/mongoose/releases/tag/8.9.0",
+      "reason": "Major version: 9 tests fail. Tirion tried twice and could not fix it safely."
+    }
+  ],
+  "agents": [
+    { "name": "Scout", "role": "reads the manifest and finds newer stable versions", "steps": 24, "ms": 45000 },
+    { "name": "Sentry", "role": "checks each package against OSV for known vulnerabilities", "steps": 24, "ms": 38000 },
+    { "name": "Tester", "role": "tests each upgrade in a clean Podman sandbox", "steps": 5, "ms": 18200000 },
+    { "name": "Fixer", "role": "asks Tirion to fix broken upgrades and checks the SonarQube gate", "steps": 3, "ms": 240000 },
+    { "name": "Herald", "role": "writes the Morning Report and posts it to Discord", "steps": 2, "ms": 12000 }
+  ]
+}

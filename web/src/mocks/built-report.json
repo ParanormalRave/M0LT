@@ -1,0 +1,125 @@
+{
+  "runId": "run_today",
+  "project": "ParanormalRave/sample-node-app",
+  "startedAt": "2026-12-19T01:00:00Z",
+  "finishedAt": "2026-12-19T01:24:00Z",
+  "hoursUnattended": 0.4,
+  "restartsSurvived": 1,
+  "headline": "1 urgent, 1 fixed, 1 safe, 1 breaks while you slept",
+  "totals": {
+    "dependencies": 0,
+    "outdated": 5,
+    "safe": 1,
+    "fixed": 1,
+    "review": 0,
+    "breaks": 1,
+    "urgent": 1
+  },
+  "oldest": null,
+  "upgrades": [
+    {
+      "name": "axios",
+      "from": "1.6.0",
+      "to": "1.7.9",
+      "verdict": "URGENT",
+      "cve": null,
+      "fixAttempts": 0,
+      "testsPassed": null,
+      "testsTotal": null,
+      "fix": null,
+      "changelog": null,
+      "reason": "Known vulnerability in the installed version."
+    },
+    {
+      "name": "express",
+      "from": "4.19.2",
+      "to": "4.21.2",
+      "verdict": "FIXED",
+      "cve": null,
+      "fixAttempts": 1,
+      "testsPassed": null,
+      "testsTotal": null,
+      "fix": {
+        "by": "tirion",
+        "branch": "m0lt/fix-express-4.21.2",
+        "sonarGate": "PASSED",
+        "linesAdded": 0,
+        "linesRemoved": 0,
+        "compareUrl": "https://github.com/ParanormalRave/sample-node-app/compare/main...m0lt/fix-express-4.21.2"
+      },
+      "changelog": null,
+      "reason": "2 tests failed. Tirion fixed them."
+    },
+    {
+      "name": "mongoose",
+      "from": "7.6.3",
+      "to": "8.9.0",
+      "verdict": "BREAKS",
+      "cve": null,
+      "fixAttempts": 2,
+      "testsPassed": null,
+      "testsTotal": null,
+      "fix": null,
+      "changelog": null,
+      "reason": "9 tests fail."
+    },
+    {
+      "name": "dotenv",
+      "from": "16.4.5",
+      "to": "16.4.7",
+      "verdict": "SAFE",
+      "cve": null,
+      "fixAttempts": 0,
+      "testsPassed": null,
+      "testsTotal": null,
+      "fix": null,
+      "changelog": null,
+      "reason": null
+    },
+    {
+      "name": "zod",
+      "from": "3.22.4",
+      "to": "3.24.1",
+      "verdict": null,
+      "cve": null,
+      "fixAttempts": 0,
+      "testsPassed": null,
+      "testsTotal": null,
+      "fix": null,
+      "changelog": null,
+      "reason": null
+    }
+  ],
+  "agents": [
+    {
+      "name": "Scout",
+      "role": "reads the manifest and finds newer stable versions",
+      "steps": 1,
+      "ms": 1000
+    },
+    {
+      "name": "Sentry",
+      "role": "checks each package against OSV for known vulnerabilities",
+      "steps": 1,
+      "ms": 1000
+    },
+    {
+      "name": "Tester",
+      "role": "tests each upgrade in a clean Podman sandbox",
+      "steps": 2,
+      "ms": 2000
+    },
+    {
+      "name": "system",
+      "role": "system operations",
+      "steps": 0,
+      "ms": 0
+    },
+    {
+      "name": "Fixer",
+      "role": "asks Tirion to fix broken upgrades and checks the SonarQube gate",
+      "steps": 1,
+      "ms": 1000
+    }
+  ]
+}
