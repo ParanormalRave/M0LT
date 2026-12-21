@@ -201,8 +201,15 @@ measured with `web/tools/measure.mjs`; zero diff on cards 1–2).
 ## G. v2 gaps (molt-design-v2, Dec 21)
 
 v2 (`docs/design/molt-design-v2/`) replaces the v1 reference screens as the
-visual source of truth; §F above is v1 history. Still missing for the v2
-design — elements hide until answered, never invented:
+visual source of truth; §F above is v1 history.
+
+**Layout correction (Dec 21):** the frames/recordings ARE the laptop layout
+(landscape, full-bleed; desktop was never a gap). Desktop >=900px: each
+card's background fills the viewport, chrome spans the top, content laid
+out as in the frames. Phone/portrait (<900px) single-column reflow is our
+adaptation — that is the unseen part.
+
+Still missing for the v2 design — elements hide until answered, never invented:
 
 1. **Viewer name** — gate ("{name}, your night shift is done") and greeting
    ("Good morning, {name}.") have no field. UI hides the name part.

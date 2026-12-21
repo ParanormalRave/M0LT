@@ -64,4 +64,4 @@ Coral for "While you slept," and the lavender-card ink: sample from frames 06 an
 
 ## Not in the video (UNSEEN, ask before building)
 BREAKS-only card, empty-group states (no urgent / no fixed), what the share buttons do, sound design,
-desktop layout, light/dark behaviour, what the pink diamonds do.
+phone/portrait layout (our adaptation — the frames are the laptop layout), light/dark behaviour, what the pink diamonds do.
