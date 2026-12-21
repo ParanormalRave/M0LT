@@ -9,7 +9,7 @@ const BASIC_AUTH_RE = /Authorization:\s*Basic\s+[A-Za-z0-9+/=]+/g;
 
 /** Runs a command and resolves with stdout, or rejects on failure. */
 export interface CommandRunner {
-  (file: string, args: string[], options: { cwd: string }): Promise<string>;
+  (file: string, args: string[], options: { cwd: string; env?: Record<string, string> }): Promise<string>;
 }
 
 export interface PushFixBranchOptions {
@@ -19,6 +19,8 @@ export interface PushFixBranchOptions {
   toVersion: string;
   token: string;
   report: string;
+  /** Optional branch override; defaults to buildFixBranch(name, toVersion). */
+  branch?: string;
   fetchImpl?: typeof fetch;
   runCommand?: CommandRunner;
 }
@@ -42,6 +44,10 @@ export interface GetSonarGateOptions {
   /** Give up after this long; defaults to 10 minutes. */
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** Injectable clock; defaults to Date.now. */
+  now?: () => number;
+  /** Injectable sleep; defaults to setTimeout. */
+  sleep?: (ms: number) => Promise<void>;
   /** Injectable for uniformity with pushFixBranch; getSonarGate itself runs no local commands. */
   runCommand?: CommandRunner;
 }
@@ -77,9 +83,9 @@ export function assertSafeFixBranch(branch: string): void {
   }
 }
 
-function defaultRunCommand(file: string, args: string[], options: { cwd: string }): Promise<string> {
+function defaultRunCommand(file: string, args: string[], options: { cwd: string; env?: Record<string, string> }): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(file, args, { cwd: options.cwd, encoding: "utf8" }, (error, stdout, stderr) => {
+    execFile(file, args, { cwd: options.cwd, env: options.env, encoding: "utf8" }, (error, stdout, stderr) => {
       if (error) {
         // execFile embeds the full command line in error.message; redact auth material.
         reject(new Error(redactSecrets(`${error.message}${stderr ? `\n${stderr}` : ""}`)));
@@ -110,16 +116,17 @@ export async function pushFixBranch(options: PushFixBranchOptions): Promise<FixB
     toVersion,
     token,
     report,
+    branch: branchOverride,
     fetchImpl = globalThis.fetch,
     runCommand = defaultRunCommand
   } = options;
 
-  const branch = buildFixBranch(name, toVersion);
+  const branch = branchOverride ?? buildFixBranch(name, toVersion);
   assertSafeFixBranch(branch);
   const title = `fix: upgrade ${name} to ${toVersion}`;
 
   try {
-    const git = (args: string[]) => runCommand(GIT_BIN, args, { cwd: repoDir });
+    const git = (args: string[], opts?: { env?: Record<string, string> }) => runCommand(GIT_BIN, args, { cwd: repoDir, ...opts });
 
     await git(["checkout", "-b", branch]);
     await git(["add", "-A"]);
@@ -130,16 +137,20 @@ export async function pushFixBranch(options: PushFixBranchOptions): Promise<FixB
       "-m", title
     ]);
 
-    // The token reaches git only here, inside a one-shot -c option that git never writes to
-    // config; it never lands in the remote URL, logs, or errors (see toCleanError below).
+    // The auth header reaches git only through environment variables, never as a command argument,
+    // so it never appears in git's argument logging, remote URLs, or error messages.
     const basicAuth = Buffer.from(`x-access-token:${token}`).toString("base64");
     const remoteUrl = `https://github.com/${ownerRepo}.git`;
-    await git([
-      "-c", `http.extraHeader=Authorization: Basic ${basicAuth}`,
-      "push",
-      remoteUrl,
-      `HEAD:refs/heads/${branch}`
-    ]);
+    await git(
+      ["push", remoteUrl, `HEAD:refs/heads/${branch}`],
+      {
+        env: {
+          GIT_CONFIG_COUNT: "1",
+          GIT_CONFIG_KEY_0: "http.extraHeader",
+          GIT_CONFIG_VALUE_0: `Authorization: Basic ${basicAuth}`
+        }
+      }
+    );
 
     const { filesChanged, linesAdded, linesRemoved } = parseShortstat(
       await git(["diff", "--shortstat", "HEAD~1", "HEAD"])
@@ -180,11 +191,13 @@ export async function getSonarGate(options: GetSonarGateOptions): Promise<SonarG
     sonarToken,
     pollIntervalMs = 15_000,
     timeoutMs = 10 * 60 * 1000,
-    fetchImpl = globalThis.fetch
+    fetchImpl = globalThis.fetch,
+    now = defaultNow,
+    sleep = defaultSleep
   } = options;
 
   const url = `${SONAR_API}/api/qualitygates/project_status?projectKey=${encodeURIComponent(projectKey)}&pullRequest=${encodeURIComponent(String(pullRequest))}`;
-  const deadline = Date.now() + timeoutMs;
+  const deadline = now() + timeoutMs;
 
   for (;;) {
     let status: string | undefined;
@@ -200,8 +213,16 @@ export async function getSonarGate(options: GetSonarGateOptions): Promise<SonarG
 
     if (status === "OK") return "PASSED";
     if (status === "ERROR") return "FAILED";
-    if (Date.now() + pollIntervalMs > deadline) return null; // timeout: null, never PASSED
-    await new Promise(resolve => setTimeout(resolve, pollIntervalMs));
+    if (now() + pollIntervalMs > deadline) return null; // timeout: null, never PASSED
+    await sleep(pollIntervalMs);
   }
+}
+
+function defaultNow(): number {
+  return Date.now();
+}
+
+function defaultSleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
