@@ -2,7 +2,7 @@ import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { tirionFix, TirionFixOptions, CommandRunner } from "./fixer.ts";
+import { tirionFix, TirionFixOptions, CommandRunner, guardChangedFiles, revertChanges } from "./fixer.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -156,5 +156,81 @@ describe("fixer.ts - tirionFix", () => {
     const result = await tirionFix({ ...baseOptions(), runner });
     assert.strictEqual(result.ok, true);
     assert.strictEqual(result.summary, null);
+  });
+});
+
+describe("fixer.ts - guardChangedFiles and revertChanges", () => {
+  let calls: RecordedCall[] = [];
+
+  beforeEach(() => {
+    calls = [];
+  });
+
+  afterEach(() => {
+    calls = [];
+  });
+
+  function makeGitRunner(diffOutput: string, untrackedOutput: string): CommandRunner {
+    return async (file: string, args: string[], options: { cwd: string; env?: Record<string, string> }): Promise<string> => {
+      calls.push({ file, args, cwd: options.cwd, env: options.env });
+      if (args.some(arg => arg === "diff")) return diffOutput;
+      if (args.some(arg => arg === "ls-files")) return untrackedOutput;
+      return "";
+    };
+  }
+
+  it("returns ok for an app-only change", async () => {
+    const runner = makeGitRunner("src/app.ts\n", "");
+    const result = await guardChangedFiles("/work/repo", runner);
+    assert.strictEqual(result.ok, true);
+    assert.deepStrictEqual(result.changed, ["src/app.ts"]);
+    assert.deepStrictEqual(result.forbidden, []);
+    assert.strictEqual(calls.length, 2, "guardChangedFiles runs diff and ls-files");
+    assert.strictEqual(calls[0].file, "/usr/bin/git");
+    assert.deepStrictEqual(calls[0].args, ["-C", "/work/repo", "diff", "--name-only"]);
+    assert.deepStrictEqual(calls[1].args, ["-C", "/work/repo", "ls-files", "--others", "--exclude-standard"]);
+  });
+
+  it("rejects an edited test file", async () => {
+    const runner = makeGitRunner("src/foo.test.ts\n", "");
+    const result = await guardChangedFiles("/work/repo", runner);
+    assert.strictEqual(result.ok, false);
+    assert.deepStrictEqual(result.changed, ["src/foo.test.ts"]);
+    assert.deepStrictEqual(result.forbidden, ["src/foo.test.ts"]);
+  });
+
+  it("rejects an edited package.json", async () => {
+    const runner = makeGitRunner("package.json\n", "");
+    const result = await guardChangedFiles("/work/repo", runner);
+    assert.strictEqual(result.ok, false);
+    assert.deepStrictEqual(result.changed, ["package.json"]);
+    assert.deepStrictEqual(result.forbidden, ["package.json"]);
+  });
+
+  it("rejects a new file in tests/", async () => {
+    const runner = makeGitRunner("", "tests/unit/helper.ts\n");
+    const result = await guardChangedFiles("/work/repo", runner);
+    assert.strictEqual(result.ok, false);
+    assert.deepStrictEqual(result.changed, ["tests/unit/helper.ts"]);
+    assert.deepStrictEqual(result.forbidden, ["tests/unit/helper.ts"]);
+  });
+
+  it("rejects a spec file outside test directories", async () => {
+    const runner = makeGitRunner("src/widget.spec.ts\n", "");
+    const result = await guardChangedFiles("/work/repo", runner);
+    assert.strictEqual(result.ok, false);
+    assert.deepStrictEqual(result.forbidden, ["src/widget.spec.ts"]);
+  });
+
+  it("revertChanges runs git checkout -- . and git clean -fd", async () => {
+    const runner = makeFakeRunner(calls);
+    await revertChanges("/work/repo", runner);
+    assert.strictEqual(calls.length, 2, "revertChanges runs both commands");
+    assert.deepStrictEqual(calls[0].args, ["checkout", "--", "."]);
+    assert.deepStrictEqual(calls[1].args, ["clean", "-fd"]);
+    assert.strictEqual(calls[0].file, "/usr/bin/git");
+    assert.strictEqual(calls[1].file, "/usr/bin/git");
+    assert.strictEqual(calls[0].cwd, "/work/repo");
+    assert.strictEqual(calls[1].cwd, "/work/repo");
   });
 });

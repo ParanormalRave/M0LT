@@ -359,6 +359,54 @@ function defaultTirionRunner(file: string, args: string[], options: { cwd: strin
   });
 }
 
+
+/** Result of guardChangedFiles: every changed path, the forbidden subset, and whether the change is app-only. */
+export interface GuardChangedFilesResult {
+  ok: boolean;
+  changed: string[];
+  forbidden: string[];
+}
+
+const FORBIDDEN_PATH_SEGMENTS = new Set(["test", "tests", "__tests__"]);
+
+function splitPaths(output: string): string[] {
+  return output.split("\n").map(line => line.trim()).filter(Boolean);
+}
+
+/** True when the path is outside app code: test/spec files, test directories, lockfiles, or CI config. */
+function isForbiddenPath(filePath: string): boolean {
+  if (/\.(test|spec)\./.test(filePath)) return true;
+  const segments = filePath.split("/");
+  if (segments.some(segment => FORBIDDEN_PATH_SEGMENTS.has(segment))) return true;
+  if (filePath === "package.json" || filePath === "package-lock.json") return true;
+  if (filePath.startsWith(".github/")) return true;
+  return false;
+}
+
+/** Lists changed tracked files plus new untracked files, then flags anything outside app code. */
+export async function guardChangedFiles(
+  repoDir: string,
+  runner: CommandRunner = defaultRunCommand
+): Promise<GuardChangedFilesResult> {
+  const runGit = (args: string[]) => runner(GIT_BIN, ["-C", repoDir, ...args], { cwd: repoDir });
+
+  const diffOutput = await runGit(["diff", "--name-only"]);
+  const untrackedOutput = await runGit(["ls-files", "--others", "--exclude-standard"]);
+
+  const changed = splitPaths(`${diffOutput}\n${untrackedOutput}`);
+  const forbidden = changed.filter(isForbiddenPath);
+
+  return { ok: forbidden.length === 0, changed, forbidden };
+}
+
+/** Undoes a rejected fix attempt: discard working-tree changes and remove untracked files. */
+export async function revertChanges(repoDir: string, runner: CommandRunner = defaultRunCommand): Promise<void> {
+  const runGit = (args: string[]) => runner(GIT_BIN, args, { cwd: repoDir });
+
+  await runGit(["checkout", "--", "."]);
+  await runGit(["clean", "-fd"]);
+}
+
 function parseResultJsonSummary(stdout: string): string | null {
   try {
     const data = JSON.parse(stdout) as Record<string, unknown>;
