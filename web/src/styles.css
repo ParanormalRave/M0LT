@@ -26,6 +26,7 @@
   --color-ring: var(--ring);
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Anybody Variable", "Inter", sans-serif;
 }
 
 /*
@@ -60,6 +61,28 @@
   --tint-1: #d1fadf;
   --tint-2: #bbf7d0;
   --share-bg: #ededeb; /* share-card page background */
+
+  /* v2 palette (docs/design/molt-design-v2, sampled from frames) */
+  --v2-night: #070519;
+  --v2-lavender-white: #ece8fe;
+  --v2-mint: #56fc97;
+  --v2-mint-soft: #87ffbd;
+  --v2-indigo: #291c73;
+  --v2-coral: #f59085; /* sampled from frame 06 */
+  --v2-gold: #f8d361;
+  --v2-pink: #f680bf;
+  --v2-pink-ink: #28041c;
+  --v2-yellow: #f9de08;
+  --v2-yellow-ink: #191200;
+  --v2-blue: #c1e3fd;
+  --v2-blue-ink: #08263a;
+  --v2-green: #25d968;
+  --v2-green-ink: #04240e;
+  --v2-orange: #f38340;
+  --v2-orange-ink: #260a00;
+  --v2-lavender: #d8cefd;
+  --v2-ink: #1d0f44; /* sampled lavender/cream ink from frame 12 */
+  --v2-cream: #fdf2df;
 
   --ring: #3ddc84;
   --radius-card: 14px;
@@ -238,6 +261,10 @@ body {
   z-index: 2;
   pointer-events: none;
   outline: none;
+  /* Outgoing-card smear during the jagged wipe (StoryShell). */
+  transition:
+    filter 0.34s linear,
+    transform 0.34s linear;
 }
 
 .m0lt-stage a,
@@ -279,48 +306,122 @@ body {
   outline-offset: -2px;
 }
 
-/* Floating chrome cluster: pause/play + skip + list (not in the references).
- * Phase 4: below the in-card header row — measured header bottoms y69-71,
- * next content y113 (Shift) / y125+ (other cards); Share's tile is a per-card
- * exception handled when that card lands. */
+/* v2 chrome bar (frames 06-13): M mark left, pill-dash progress filling the
+ * middle, then speaker / pause / list icon buttons. Buttons are bare glyphs
+ * in the card ink with real 44px targets (no visible box). */
 .m0lt-chrome {
   position: absolute;
-  top: 72px;
-  right: 10px;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+  padding: 10px 14px;
+  pointer-events: none;
+}
+
+.m0lt-chrome__mark {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: none;
 }
 
 .m0lt-chrome__btn {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 30px;
-  padding: 0 10px;
-  border: 1px solid rgba(242, 242, 240, 0.28);
-  border-radius: var(--radius-pill);
-  background: rgba(13, 14, 16, 0.72);
-  color: #f2f2f0;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 1px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
-}
-
-/* 44px hit area around the 30px-tall visible button (no visual change). */
-.m0lt-chrome__btn::after {
-  content: "";
-  position: absolute;
-  inset: -7px -5px;
+  flex: none;
+  pointer-events: auto;
 }
 
 .m0lt-chrome__btn:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* Demo switcher line under the chrome (dev / ?demo only, never production). */
+.m0lt-demo-line {
+  position: absolute;
+  top: 64px;
+  left: 16px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.m0lt-demo-line select {
+  pointer-events: auto;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  color: inherit;
+  font: inherit;
+  min-height: 44px;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.m0lt-demo-line select option {
+  color: #14161a;
+}
+
+/* Jagged wipe between cards (v2): incoming colour sweeps in with a sawtooth
+ * leading edge (clip-path set inline by StoryShell), swaps at full cover,
+ * then sweeps out. Reduced motion: no wipe (and no smear — JS-side). */
+@keyframes m0lt-wipe-in {
+  from {
+    transform: translateX(-104%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes m0lt-wipe-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(104%);
+  }
+}
+
+.m0lt-wipe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 104%;
+  z-index: 3;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.m0lt-wipe--in {
+  animation: m0lt-wipe-in 0.34s linear both;
+}
+
+.m0lt-wipe--out {
+  animation: m0lt-wipe-out 0.34s linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m0lt-wipe {
+    display: none;
+  }
 }
 
 /* Progress fill: the current segment fills left → right over the duration. */
