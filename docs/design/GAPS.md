@@ -82,34 +82,45 @@ Until answered, the UI **hides the element** — it never fakes a value.
   `aria-label="Previous card"` / `"Next card"`); no `onClick` on plain
   elements.
 
-## C. Server notes for Rave
+## C. Server notes for Rave (rewritten against `docs/morning-report.example.json`, Dec 21)
 
-- **The server must serve index.html for /r/:runId** (SPA fallback; the Vite
+The shipped shape is now final (main `8ddcb8d`, "final Morning Report
+contract"); the example and `src/api/mock-report.json` carry it. The brief
+shape differs in the places below — `web/src/api/normalize.ts` accepts BOTH
+and emits one internal type, so cards never see the difference.
+
+- **Current wire shape (example):** top level `runId, project, startedAt,
+  finishedAt, hoursUnattended, restartsSurvived, headline, totals,
+  oldest{name,version,ageDays}, upgrades[], agents[]`.
+  `totals`: `dependencies, outdated, safe, fixed, review, breaks, urgent`.
+  `agents[]`: `{name, role, steps, ms}` (ms present again — durations show).
+  Upgrade: `{name, from, to, verdict, cve|null, fixAttempts:number,
+  testsPassed:number, testsTotal:number, fix|null, changelog, reason}`.
+- **`cve` is an object `{id, severity, fixedIn}` or `null`** (brief: plain
+  string id). Adapter wraps strings as `{id}`; severity/fixedIn hide when
+  absent. *Resolved — no longer needs the old Q.*
+- **`fix` sizing is `linesAdded/linesRemoved/compareUrl`** (brief:
+  `filesChanged:number`). Adapter keeps whichever the wire sent; a fix with
+  neither sizing form drops. `sonarGate` still arrives uppercase
+  (`"PASSED"`) and the BREAKS fix object carries `branch:null,
+  sonarGate:null` — adapter lowercases and drops the fix panel then.
+- **Flat test counts** `testsPassed/testsTotal` (brief: nested `tests`
+  pair) and **`fixAttempts` is a plain number** (brief: `{used,total}`).
+  Adapter passes both forms through; v2 shows only the count we have.
+- **Log events** still arrive `started|completed|failed` from the sample
+  server; adapter maps to `start|done|error`, unknown values render neutral.
+- **`oldest` is `{name, version, ageDays}`** (brief: `{name, behindBy}`);
+  adapter derives `behindBy` (2190 days → "6 yrs"). v2's "{n} years old"
+  derives from the same `ageDays`.
+- The server must serve index.html for /r/:runId (SPA fallback; the Vite
   dev server already does this via `appType: "spa"`).
 - OG/meta tags for the Discord link preview need server-side fill
   (spec §"Build rules"); static `index.html` tags can only be generic until
   then.
-- The mock API on `:4000` described in the README does not exist yet (no `src/`
-  in the repo); in dev the UI falls back to bundled mocks, in production it
-  shows a proper error state with a retry button.
-- **Contract drift in the shipped API** (bridged by `web/src/api/normalize.ts`;
-  the API should ideally send the brief's shape):
-  - **`cve` arrives as a plain string or `null`** (brief: `{id, severity}`).
-    The UI renders the id and hides the severity chip — *Q: send
-    `cve: {id, severity?}` so severity can show?*
-  - **`agents[]` has no `ms`** (brief: `{name, steps, ms}`) and carries `role`
-    instead. The UI hides the per-agent duration rather than estimating —
-    *Q: add `ms`?*
-  - **`fix.sonarGate` arrives uppercase (`"PASSED"`)** and `null` on BREAKS
-    upgrades; the adapter lowercases and treats `null` as absent (no fix
-    panel when the gate/branch is missing).
-  - **Log events arrive `started|completed|failed`** (brief:
-    `start|done|skip|retry|error`); the adapter maps them
-    (`started→start`, `completed→done`, `failed→error`) and renders unknown
-    values as a neutral line.
-  - **`oldest` arrives as `{name, version, ageDays}`** (brief:
-    `{name, behindBy}`); the adapter derives `behindBy` from `ageDays`
-    (2190 days → "6 yrs").
+- The API exists now (`src/api/server.ts` on `:3001`, root `npm run api`);
+  the README's `:4000` mock-API claim is stale. In dev the UI falls back
+  to bundled mocks when the API is unreachable; in production it shows a
+  proper error state with a retry button.
 
 ## D. Root repo notes (pre-existing failures, not from this branch)
 
@@ -119,32 +130,37 @@ They belong to the team; the `gerald` branch does not touch them:
 
 - `npm run typecheck` (root) → `quickstart.ts:6`: `memory: {enabled}` lacks
   `scopes`, required by `omega-core@1.4.2`'s `MemoryPolicy`.
+  *(Last recorded; not re-run in the Dec 21 sync.)*
 - `npm run check:scaffold` (root) → exits 1 by design while the generated
   scaffold markers remain in `tools.ts` / `omega.capabilities.json`
   (`OMEGA_ALLOW_SCAFFOLD_TOOLS=1` passes it, exit 0).
-- **Stale brand README API** — `web/src/brand/README.md` documents a
-  `MoltLoader` with `value/label/showPercent` props. That API was never
-  shipped: the component's real props are
-  `visible/showDelayMs/minDisplayMs/onHidden/className` (shed loop, no
-  bar/percent). The other session should correct the README.
+  *(Last recorded; not re-run in the Dec 21 sync.)*
+- **Brand README API** — previously documented a never-shipped `MoltLoader`
+  `value/label/showPercent` API; corrected by the brand session
+  (grep-verified Dec 21: no stale API remains). The component's real props
+  are `visible/showDelayMs/minDisplayMs/onHidden/className` (shed loop, no
+  bar/percent).
+- **CORS allowlist (main, Dec 21)** — `src/api/server.ts` allows only
+  origins in `M0LT_CORS_ORIGINS` (comma-separated; default
+  `http://localhost:5173`). Any other dev origin (e.g. `:5199`) and the
+  deployed page must be added via that env, or fetches are CORS-blocked.
+  When the API is unreachable or CORS blocks it, the dev build falls back
+  to bundled mocks — the fetch layer logs a console warning (v2: naming
+  unreachable vs CORS and the origin/allowlist cause) so the fallback is
+  never silent.
 
-### Windows-only backend notes (merged from `main`, not touched here)
+### Windows-only backend notes — FIXED on main (`8ddcb8d`)
 
-Both pass on CI/Linux; both fail only on Windows. One-line fixes, left for
-Rave per review instruction:
+Both bugs formerly documented here were fixed in main `8ddcb8d` ("final
+Morning Report contract and Windows path bugs"), verified by diff Dec 21:
 
-- **Store test DB path** — `src/api/test.ts:11` builds the path with
-  `new URL(import.meta.url).pathname`, which on Windows yields
-  `/C:/…` (leading slash) → `SQLITE_CANTOPEN` → the whole store suite fails.
-  Fix: `fileURLToPath(import.meta.url)`.
-- **Server entry guard** — `src/api/server.ts` compares
-  `import.meta.url === \`file://${process.argv[1]}\``; on Windows
-  `process.argv[1]` is `C:\…` (backslashes, no `/file/` prefix), so the guard
-  is always false and `npm run api` exits silently. Fix:
-  `import.meta.url === pathToFileURL(process.argv[1]).href`.
-  (The API tests still pass — `test.ts` calls `listen` itself.
-  The web dev workflow uses `npm run dev:api` instead — `web/tools/dev-api.ts`
-  imports the same app and listens on `:3001` itself.)
+- **Server entry guard** — now
+  `pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url`;
+  `npm run api` works on Windows.
+- **Store test DB path** — now uses `fileURLToPath(import.meta.url)`.
+
+(The web dev workflow's `npm run dev:api` workaround in
+`web/tools/dev-api.ts` is no longer required on Windows but still works.)
 
 ## E. Approved deviation (already in the spec)
 
@@ -181,3 +197,33 @@ measured with `web/tools/measure.mjs`; zero diff on cards 1–2).
   `overflowWrap:anywhere`) because the real API project
   "ParanormalRave/sample-node-app" cropped at the card edge. Mock-data
   rects unchanged.
+
+## G. v2 gaps (molt-design-v2, Dec 21)
+
+v2 (`docs/design/molt-design-v2/`) replaces the v1 reference screens as the
+visual source of truth; §F above is v1 history. Still missing for the v2
+design — elements hide until answered, never invented:
+
+1. **Viewer name** — gate ("{name}, your night shift is done") and greeting
+   ("Good morning, {name}.") have no field. UI hides the name part.
+   *Q for Rave: add a viewer/recipient name to the report?*
+2. **fixAttempts total** — frame shows "Tries 1 of 2"; the wire sends the
+   count only. UI shows "Tries 1" until a total exists.
+3. **Restart timestamp** — Shift footer "By 04:23 they were back" needs the
+   resume time; the report carries only `restartsSurvived`. The run log
+   carries retry/resumed lines with timestamps — UI uses one when present,
+   hides the clause otherwise. *Q: confirm the log event name for resume.*
+4. **Sandbox flag** — Wins caption "Each one passed alone in a clean
+   sandbox" states a fact no field supports. Caption hidden until a field
+   exists.
+5. **Share targets** — decided Dec 21, no data needed: "Make a picture"
+   renders the card to PNG 1080×1920 via canvas (no new dependency);
+   "Share the link" uses the Web Share API with clipboard fallback of
+   the `/r/:runId` URL, with a visible "Copied" confirmation.
+6. **Sound design** — undescribed. Gate ("Wake it up" / "Open without
+   sound") + visible mute toggle only until the sound design is described.
+7. **Pending pink interlude (card 7)** — reserved between slept (6) and
+   urgent (8), NOT built: needs a screen recording of the interaction
+   (what the 1–4 diamonds do). Card id reserved as `interlude`.
+8. **Demo fixtures** — bundled web mocks replaced with v2-shaped fixtures
+   (default from the shipped example; all-safe / bad-night / sparse kept).
