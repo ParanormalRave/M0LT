@@ -1,34 +1,19 @@
 import type { CSSProperties } from "react";
 
 /**
- * Story progress bar — segments per visible card, reference-exact:
- * gap 4px, segment height 3px, radius 2px (docs/design/reference-screens/*).
- * Sizes: references use 3px segments + a 4px gap everywhere.
- *
- * Palette depends on the card background (the reference's own values):
- * - "dark"  charcoal cards (#14161A): done #F2F2F0, todo #3A3C41
- * - "color" red/green/amber/light cards: done #14161A, todo rgba(20,22,26,.25)
- * - "deep"  deep-green card (#15803D): done #F7F7F5, todo rgba(247,247,245,.3)
- *
- * Segments before the current one are full; the current segment fills from
- * left over `durationMs` (paused when the story is paused); later segments
- * are empty. Under prefers-reduced-motion the fill is instant (CSS).
+ * Story progress — row of pill dashes (design v2 frames 06-13): pointed-end
+ * segments, gap 5px, height 12px. Done segments are solid card ink; the
+ * current segment fills left → right over `durationMs` (frozen when paused);
+ * upcoming segments are ink at 22% opacity. Under prefers-reduced-motion
+ * the fill is instant (CSS in styles.css).
  */
-export type ProgressTheme = "dark" | "color" | "deep";
-
-const COLOURS: Record<ProgressTheme, { done: string; todo: string }> = {
-  dark: { done: "#F2F2F0", todo: "#3A3C41" },
-  color: { done: "#14161A", todo: "rgba(20,22,26,0.25)" },
-  deep: { done: "#F7F7F5", todo: "rgba(247,247,245,0.3)" },
-};
-
 export interface ProgressBarProps {
   /** Number of visible segments (one per card). */
   count: number;
   /** Index of the current card. */
   index: number;
-  /** Card-background palette. */
-  theme?: ProgressTheme;
+  /** Card ink colour (hex) for done/current segments. */
+  ink?: string;
   /** Fill duration for the current segment (matches auto-advance). */
   durationMs?: number;
   /** Freeze the fill (hold/pause/tab hidden/reduced motion). */
@@ -37,23 +22,25 @@ export interface ProgressBarProps {
   style?: CSSProperties;
 }
 
+const SEGMENT_CLIP =
+  "polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%)";
+
 export function ProgressBar({
   count,
   index,
-  theme = "dark",
+  ink = "#F2F2F0",
   durationMs = 5000,
   paused = false,
   className,
   style,
 }: ProgressBarProps) {
-  const palette = COLOURS[theme];
   const total = Math.max(0, count);
   const current = total === 0 ? 0 : Math.min(Math.max(0, index), total - 1);
 
   return (
     <div
       className={className}
-      style={{ display: "flex", gap: "4px", ...style }}
+      style={{ display: "flex", gap: "5px", ...style }}
       role="progressbar"
       aria-label={`Card ${current + 1} of ${total}`}
       aria-valuemin={1}
@@ -61,24 +48,31 @@ export function ProgressBar({
       aria-valuenow={current + 1}
     >
       {Array.from({ length: total }, (_, i) => {
-        const state = i < current ? "done" : i === current ? "current" : "todo";
+        const state =
+          i < current ? "done" : i === current ? "current" : "todo";
         return (
           <div
             key={i}
             style={{
               flexGrow: 1,
-              height: "3px",
-              borderRadius: "2px",
-              background: state === "done" ? palette.done : palette.todo,
+              height: "12px",
               position: "relative",
-              overflow: "hidden",
+              clipPath: SEGMENT_CLIP,
             }}
           >
+            <span
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: ink,
+                opacity: state === "done" ? 1 : 0.22,
+              }}
+            />
             {state === "current" ? (
               <span
                 className="m0lt-progress-fill"
                 style={{
-                  background: palette.done,
+                  background: ink,
                   animationDuration: `${durationMs}ms`,
                   animationPlayState: paused ? "paused" : "running",
                 }}

@@ -26,7 +26,7 @@ export function PiecesView({ piece }: { piece: string | null }) {
             flexDirection: "column",
           }}
         >
-          <ProgressBar count={7} index={0} theme="dark" durationMs={1000} />
+          <ProgressBar count={7} index={0} ink="#F2F2F0" durationMs={1000} />
           <PieceHeader
             right="SKIP TO SUMMARY"
             border="#3A3C41"
@@ -78,7 +78,7 @@ export function PiecesView({ piece }: { piece: string | null }) {
             flexDirection: "column",
           }}
         >
-          <ProgressBar count={7} index={4} theme="color" durationMs={1000} />
+          <ProgressBar count={7} index={4} ink="#14161A" durationMs={1000} />
           <PieceHeader right="NEEDS A LOOK" />
           <p
             style={{

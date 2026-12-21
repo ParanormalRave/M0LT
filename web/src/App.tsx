@@ -15,7 +15,6 @@ import {
 } from "./api/report";
 import { normalizeReport } from "./api/normalize";
 import { StoryShell, type StoryCardDef } from "./components/StoryShell";
-import type { ProgressTheme } from "./components/ProgressBar";
 import { SleptCard } from "./components/cards/SleptCard";
 import { UrgentCard } from "./components/cards/UrgentCard";
 import { MoltIntro } from "./brand/MoltIntro";
@@ -51,18 +50,18 @@ const DevPiecesView = lazy(() =>
  * Mock data shows a "DEMO DATA" tag OUTSIDE the card (dev only).
  */
 
-/** Reference card skins (bg/fg from docs/design/reference-screens/*.html). */
+/** Card skins (bg/fg). v1 reference values until each v2 card lands. */
 const CARD_SKIN: Record<
   CardId,
-  { theme: ProgressTheme; background: string; foreground: string }
+  { background: string; foreground: string }
 > = {
-  slept: { theme: "dark", background: "#14161A", foreground: "#F2F2F0" },
-  urgent: { theme: "color", background: "#FF5F52", foreground: "#14161A" },
-  fixed: { theme: "deep", background: "#15803D", foreground: "#F7F7F5" },
-  wins: { theme: "color", background: "#3DDC84", foreground: "#14161A" },
-  review: { theme: "color", background: "#F5B54A", foreground: "#14161A" },
-  shift: { theme: "dark", background: "#14161A", foreground: "#F2F2F0" },
-  share: { theme: "color", background: "#EDEDEB", foreground: "#14161A" },
+  slept: { background: "#14161A", foreground: "#F2F2F0" },
+  urgent: { background: "#FF5F52", foreground: "#14161A" },
+  fixed: { background: "#15803D", foreground: "#F7F7F5" },
+  wins: { background: "#3DDC84", foreground: "#14161A" },
+  review: { background: "#F5B54A", foreground: "#14161A" },
+  shift: { background: "#14161A", foreground: "#F2F2F0" },
+  share: { background: "#EDEDEB", foreground: "#14161A" },
 };
 
 const ALL_CARD_IDS: CardId[] = [
@@ -145,7 +144,6 @@ export function buildCards(report: MorningReport): StoryCardDef[] {
     return {
       id,
       label: CARD_LABELS[id],
-      theme: skin.theme,
       background: skin.background,
       foreground: skin.foreground,
       content,
@@ -177,6 +175,11 @@ export function ShellStage({
   initialIndex?: number;
   durationMs?: number;
 }) {
+  const search =
+    typeof window !== "undefined" ? window.location.search : "";
+  const showDemoLine =
+    import.meta.env.DEV || new URLSearchParams(search).has("demo");
+  const demoValue = parseMockParam(search) ?? "api";
   return (
     <div className="m0lt-app">
       {/* Outside the card, dev only — shown exactly when mock data is on screen */}
@@ -185,6 +188,31 @@ export function ShellStage({
         cards={cards}
         initialIndex={initialIndex}
         durationMs={durationMs}
+        demoLine={
+          showDemoLine ? (
+            <label className="m0lt-demo-line">
+              Made-up night:
+              <select
+                aria-label="Made-up night demo report"
+                value={demoValue}
+                onChange={(event) => {
+                  const params = new URLSearchParams(
+                    window.location.search,
+                  );
+                  if (event.target.value === "api") params.delete("mock");
+                  else params.set("mock", event.target.value);
+                  window.location.search = params.toString();
+                }}
+              >
+                <option value="api">The team's example report</option>
+                <option value="default">Default night</option>
+                <option value="all-safe">All safe</option>
+                <option value="bad-night">Bad night</option>
+                <option value="sparse">Sparse</option>
+              </select>
+            </label>
+          ) : undefined
+        }
       />
     </div>
   );

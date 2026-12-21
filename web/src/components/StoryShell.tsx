@@ -6,26 +6,28 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
-import { ProgressBar, type ProgressTheme } from "./ProgressBar";
+import { ProgressBar } from "./ProgressBar";
+import { MoltMark } from "../brand/MoltMark";
+import { List, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { StoryTimer, initialPauseReasons } from "../story/autoAdvance";
 
 /**
  * StoryShell — Instagram-Stories-style navigation around the report cards
- * (docs/design/DESIGN_SPEC.md §"Reusable: <StoryShell>").
+ * (design v2 frames: chrome = M mark + pill-dash progress + speaker/pause).
  *
  * - tap right = next card, tap left = back (real <button> tap zones,
  *   transparent, full height — no onClick on plain elements);
  * - ~5s auto-advance per card, freezing on hold-to-pause, the visible
  *   pause/play button, a hidden tab, and (permanently) reduced motion;
  * - ArrowLeft/ArrowRight navigate, Space toggles pause;
- * - "Skip to summary" jumps to the last card, "View as list" switches to a
- *   list of all cards;
+ * - card changes play a jagged wipe (incoming colour sweeps in, outgoing
+ *   text smears) — skipped entirely under reduced motion;
+ * - "View as list" switches to a list of all cards;
  * - focus moves to the card on manual navigation and an aria-live region
  *   announces every card change (including auto-advance).
  *
- * The reference screens contain no shell chrome, so the controls float as a
- * top-right cluster (confirmed with Gerald): cards keep their exact
- * 390×844 layout underneath.
+ * Sound is off by default: the speaker button only flips the muted state
+ * until the sound design lands (gate/intro owns the real preference).
  */
 
 const HOLD_MS = 250;
@@ -35,11 +37,9 @@ export interface StoryCardDef {
   id: string;
   /** Announced name (aria-live, list view). */
   label: string;
-  /** Progress-bar palette for this card's background. */
-  theme: ProgressTheme;
-  /** Reference card background colour (hex). */
+  /** Card background colour (hex). */
   background: string;
-  /** Reference card text colour (hex). */
+  /** Card ink colour (hex) — drives text and the progress dashes. */
   foreground: string;
   /** The card itself (painted full-bleed inside the frame). */
   content: ReactNode;
@@ -51,6 +51,8 @@ export interface StoryShellProps {
   durationMs?: number;
   /** Card shown on mount (default 0). Used by the measurement bench. */
   initialIndex?: number;
+  /** Demo-switcher line under the chrome (dev / ?demo only; App supplies). */
+  demoLine?: ReactNode;
 }
 
 function usePrefersReducedMotion(): boolean {
@@ -77,24 +79,25 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-function PauseIcon({ paused }: { paused: boolean }) {
-  // Visible control required by the spec; the reference has no icon to copy.
-  return paused ? (
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-      <path d="M3 1.5v9l7-4.5z" fill="currentColor" />
-    </svg>
-  ) : (
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-      <rect x="2.5" y="1.5" width="2.6" height="9" fill="currentColor" />
-      <rect x="6.9" y="1.5" width="2.6" height="9" fill="currentColor" />
-    </svg>
-  );
-}
+/** Sawtooth leading edge for the wipe overlay (clip-path polygon). */
+const JAGGED_EDGE = (() => {
+  const teeth = 24;
+  const pts: string[] = ["0% 0%"];
+  for (let i = 0; i <= teeth; i += 1) {
+    const y = (i / teeth) * 100;
+    pts.push(`${i % 2 === 0 ? 100 : 97.5}% ${y}%`);
+  }
+  pts.push("0% 100%");
+  return `polygon(${pts.join(", ")})`;
+})();
+
+const WIPE_MS = 340;
 
 export function StoryShell({
   cards,
   durationMs = 5000,
   initialIndex = 0,
+  demoLine,
 }: StoryShellProps) {
   const clampedInitial = Math.max(
     0,
@@ -104,7 +107,10 @@ export function StoryShell({
   const [view, setView] = useState<"story" | "list">("story");
   const [userPaused, setUserPaused] = useState(false);
   const [running, setRunning] = useState(false);
+  const [muted, setMuted] = useState(true); // sound off by default (v2 rule)
   const reduced = usePrefersReducedMotion();
+  const [displayIndex, setDisplayIndex] = useState(clampedInitial);
+  const [wipePhase, setWipePhase] = useState<"idle" | "in" | "out">("idle");
 
   const cardsRef = useRef(cards);
   cardsRef.current = cards;
@@ -193,6 +199,30 @@ export function StoryShell({
     timer.restart();
     syncRunning();
   }, [index, timer, syncRunning]);
+
+  /* --------------------------- jagged wipe ------------------------------- */
+
+  const firstIndexRef = useRef(true);
+  useEffect(() => {
+    if (firstIndexRef.current) {
+      firstIndexRef.current = false;
+      return;
+    }
+    if (reduced) {
+      setDisplayIndex(index);
+      return;
+    }
+    setWipePhase("in");
+    const mid = window.setTimeout(() => {
+      setDisplayIndex(index);
+      setWipePhase("out");
+    }, WIPE_MS);
+    const end = window.setTimeout(() => setWipePhase("idle"), WIPE_MS * 2);
+    return () => {
+      window.clearTimeout(mid);
+      window.clearTimeout(end);
+    };
+  }, [index, reduced]);
 
   /* ---------------------------- focus & a11y ----------------------------- */
 
@@ -295,7 +325,8 @@ export function StoryShell({
   /* -------------------------------- render ------------------------------- */
 
   if (cards.length === 0) return null;
-  const card = cards[Math.min(index, cards.length - 1)];
+  const targetCard = cards[Math.min(index, cards.length - 1)];
+  const card = cards[Math.min(displayIndex, cards.length - 1)];
 
   return (
     <div
@@ -304,21 +335,7 @@ export function StoryShell({
       onKeyDown={onKeyDown}
       data-view={view}
     >
-      {/* Progress bar — reference position: card padding 18px top / 24px sides */}
-      <ProgressBar
-        count={cards.length}
-        index={index}
-        theme={card.theme}
-        durationMs={durationMs}
-        paused={!running}
-        style={{
-          position: "absolute",
-          top: "18px",
-          left: "24px",
-          right: "24px",
-          zIndex: 3,
-        }}
-      />
+      {/* v2 progress lives in the chrome bar below */}
 
       {/* Tap zones: transparent full-height buttons behind the card content */}
       <button
@@ -348,6 +365,11 @@ export function StoryShell({
       <div
         ref={stageRef}
         className="m0lt-stage"
+        style={
+          wipePhase === "in"
+            ? { filter: "blur(5px)", transform: "translateX(10px)" }
+            : undefined
+        }
         tabIndex={-1}
         role="group"
         aria-roledescription="card"
@@ -356,8 +378,40 @@ export function StoryShell({
         {card.content}
       </div>
 
-      {/* Shell chrome — floating top-right cluster (not in the references) */}
+      {/* Jagged wipe overlay: incoming colour sweeps in over the smearing
+          outgoing card, swaps at full cover, then sweeps out. */}
+      {wipePhase !== "idle" ? (
+        <div
+          aria-hidden="true"
+          className={`m0lt-wipe m0lt-wipe--${wipePhase}`}
+          style={{ background: targetCard.background, clipPath: JAGGED_EDGE }}
+        />
+      ) : null}
+
+      {/* v2 chrome bar: M mark + pill-dash progress + speaker/pause/list */}
       <div className="m0lt-chrome">
+        <MoltMark className="m0lt-chrome__mark" />
+        <ProgressBar
+          count={cards.length}
+          index={index}
+          ink={targetCard.foreground}
+          durationMs={durationMs}
+          paused={!running}
+          style={{ flexGrow: 1 }}
+        />
+        <button
+          type="button"
+          className="m0lt-chrome__btn"
+          aria-label={muted ? "Unmute" : "Mute"}
+          aria-pressed={!muted}
+          onClick={() => setMuted((value) => !value)}
+        >
+          {muted ? (
+            <VolumeX size={20} aria-hidden="true" />
+          ) : (
+            <Volume2 size={20} aria-hidden="true" />
+          )}
+        </button>
         {reduced ? null : (
           <button
             type="button"
@@ -366,28 +420,24 @@ export function StoryShell({
             aria-pressed={userPaused}
             onClick={toggleUserPause}
           >
-            <PauseIcon paused={userPaused} />
+            {userPaused ? (
+              <Play size={20} aria-hidden="true" />
+            ) : (
+              <Pause size={20} aria-hidden="true" />
+            )}
           </button>
         )}
         <button
           type="button"
           className="m0lt-chrome__btn"
-          onClick={() => {
-            requestFocus();
-            jumpTo(cards.length - 1);
-          }}
-        >
-          Skip to summary
-        </button>
-        <button
-          type="button"
-          className="m0lt-chrome__btn"
+          aria-label="View as list"
           ref={listTriggerRef}
           onClick={() => setView("list")}
         >
-          View as list
+          <List size={20} aria-hidden="true" />
         </button>
       </div>
+      {demoLine}
 
       {/* Screen-reader announcement of every card change */}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
