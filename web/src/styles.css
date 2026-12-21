@@ -83,6 +83,7 @@
   --v2-lavender: #d8cefd;
   --v2-ink: #1d0f44; /* sampled lavender/cream ink from frame 12 */
   --v2-cream: #fdf2df;
+  --v2-clock-dim: #22225b; /* giant dim clock numerals (frame 03) */
 
   --ring: #3ddc84;
   --radius-card: 14px;
@@ -453,6 +454,247 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .m0lt-wipe {
+    display: none;
+  }
+}
+
+/* v2 intro sequence: gate → greeting. Letter builds, glitch tail, word
+   rises, slide/blur lines, scale-pattern drift, confetti. Every animation
+   here is killed under reduced motion (final states are the base styles). */
+.m0lt-intro-scales {
+  position: absolute;
+  inset: -48px;
+  width: calc(100% + 96px);
+  height: calc(100% + 96px);
+  animation: m0lt-scale-drift 46s linear infinite alternate;
+}
+
+@keyframes m0lt-scale-drift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(26px, 16px);
+  }
+}
+
+.m0lt-intro-eye {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 35%,
+    var(--v2-mint-soft),
+    var(--v2-mint) 72%
+  );
+  animation: m0lt-intro-blink 4.4s ease-in-out infinite;
+}
+
+@keyframes m0lt-intro-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+.m0lt-intro-word {
+  display: inline-block;
+  animation: m0lt-intro-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes m0lt-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+.m0lt-intro-letters span > span {
+  display: inline-block;
+  animation: m0lt-intro-letter 0.55s cubic-bezier(0.22, 1.36, 0.36, 1) both;
+}
+
+@keyframes m0lt-intro-letter {
+  from {
+    opacity: 0;
+    transform: translateY(34px) scale(1.14);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.m0lt-intro-letters span > span.m0lt-intro-glitch {
+  animation:
+    m0lt-intro-letter 0.55s cubic-bezier(0.22, 1.36, 0.36, 1) both,
+    m0lt-intro-glitch 0.5s linear both;
+}
+
+@keyframes m0lt-intro-glitch {
+  0%,
+  100% {
+    text-shadow: none;
+    transform: none;
+  }
+  20% {
+    text-shadow:
+      3px 0 var(--v2-mint),
+      -3px 0 var(--v2-pink);
+    transform: translateX(2px);
+  }
+  45% {
+    text-shadow:
+      -3px 0 var(--v2-mint),
+      3px 0 var(--v2-pink);
+    transform: translateX(-2px) skewX(-4deg);
+  }
+  70% {
+    text-shadow:
+      2px 0 var(--v2-mint),
+      -2px 0 var(--v2-pink);
+  }
+}
+
+.m0lt-intro-slide {
+  display: block;
+  animation: m0lt-intro-slide 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes m0lt-intro-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-72px);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+.m0lt-intro-punch {
+  display: block;
+  animation: m0lt-intro-punch 0.48s cubic-bezier(0.22, 1.5, 0.36, 1) both;
+}
+
+@keyframes m0lt-intro-punch {
+  from {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.m0lt-intro-pill {
+  animation: m0lt-intro-pulse 2.3s ease-in-out infinite;
+}
+
+@keyframes m0lt-intro-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+.m0lt-intro-drift {
+  animation: m0lt-intro-drift 7s ease-in-out infinite alternate;
+}
+
+@keyframes m0lt-intro-drift {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(16px, 10px) rotate(2deg);
+  }
+}
+
+.m0lt-intro-confetti {
+  position: absolute;
+  animation-name: m0lt-confetti-fall;
+  animation-timing-function: cubic-bezier(0.17, 0.67, 0.35, 1);
+  animation-fill-mode: both;
+}
+
+@keyframes m0lt-confetti-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--m0lt-confetti-dx, 0px), 54vh) rotate(560deg);
+    opacity: 0;
+  }
+}
+
+.m0lt-intro-fade {
+  animation: m0lt-intro-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.m0lt-intro-skip {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 6;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.m0lt-intro-skip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.m0lt-stage button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.m0lt-intro-greet-mark {
+  display: block;
+  width: 84px;
+  height: 84px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m0lt-intro-scales,
+  .m0lt-intro-eye,
+  .m0lt-intro-word,
+  .m0lt-intro-letters span > span,
+  .m0lt-intro-slide,
+  .m0lt-intro-punch,
+  .m0lt-intro-pill,
+  .m0lt-intro-drift,
+  .m0lt-intro-confetti,
+  .m0lt-intro-fade {
+    animation: none !important;
+  }
+  .m0lt-intro-confetti {
     display: none;
   }
 }

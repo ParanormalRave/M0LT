@@ -62,3 +62,25 @@ export function formatRunRange(
   const date = `${part("weekday").toUpperCase()} ${part("day")} ${part("month").toUpperCase()}`;
   return `${date} · ${clock(start)} → ${clock(finish)}`;
 }
+
+/**
+ * Weekday + date for the v2 greeting subline, e.g. "Sat 19 Dec".
+ * Viewer timezone by default; "" for unparseable input (caller hides it).
+ */
+export function formatWeekdayDate(
+  iso: string,
+  timeZone?: string,
+): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const zone = timeZone === undefined ? {} : { timeZone };
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    ...zone,
+  }).formatToParts(date);
+  const part = (type: string): string =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("weekday")} ${part("day")} ${part("month")}`;
+}

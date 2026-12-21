@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration, formatRunRange } from "./format";
+import { formatDuration, formatRunRange, formatWeekdayDate } from "./format";
 
 describe("formatDuration — spec examples (agents[].ms)", () => {
   it("formats the three spec examples exactly", () => {
@@ -57,5 +57,24 @@ describe("formatRunRange — card 1 label (viewer timezone)", () => {
   it("returns empty for unparseable input (element hides, no crash)", () => {
     expect(formatRunRange("nope", finished, "UTC")).toBe("");
     expect(formatRunRange(started, "", "UTC")).toBe("");
+  });
+});
+
+describe("formatWeekdayDate — greeting subline", () => {
+  const finished = "2026-12-19T07:12:00+01:00";
+
+  it("renders weekday + date in the given zone", () => {
+    expect(formatWeekdayDate(finished, "UTC")).toBe("Sat 19 Dec");
+    expect(formatWeekdayDate(finished, "Africa/Lagos")).toBe("Sat 19 Dec");
+  });
+
+  it("rolls back a day in Los Angeles", () => {
+    expect(formatWeekdayDate(finished, "America/Los_Angeles")).toBe(
+      "Fri 18 Dec",
+    );
+  });
+
+  it("returns empty for unparseable input", () => {
+    expect(formatWeekdayDate("nope", "UTC")).toBe("");
   });
 });
