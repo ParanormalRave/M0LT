@@ -13,7 +13,6 @@ import type { MorningReport } from "../../types/report";
 import { formatWeekdayDate } from "../../story/format";
 import { MoltIntro } from "../../brand/MoltIntro";
 import { MoltMark } from "../../brand/MoltMark";
-import { Mark } from "../Mark";
 
 /**
  * v2 intro sequence (frames 00-05): sound gate → "You went to sleep" →
@@ -231,9 +230,9 @@ export function IntroSequence({
     () =>
       Array.from({ length: 40 }, (_, i) => ({
         id: i,
-        left: 36 + Math.random() * 28,
-        top: 30 + Math.random() * 14,
-        size: 7 + Math.random() * 8,
+        left: 24 + Math.random() * 52,
+        top: 24 + Math.random() * 12,
+        size: 10 + Math.random() * 9,
         colour: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
         dx: Math.round((Math.random() * 2 - 1) * 170),
         delay: Math.round(Math.random() * 250),
@@ -426,7 +425,7 @@ export function IntroSequence({
                 margin: 0,
                 ...DISPLAY,
                 fontVariationSettings: '"wdth" 112',
-                fontSize: "clamp(56px, 15vw, 110px)",
+                fontSize: "clamp(44px, 12vw, 110px)",
                 lineHeight: 0.98,
                 letterSpacing: "-1px",
                 position: "relative",
@@ -459,7 +458,7 @@ export function IntroSequence({
                 margin: 0,
                 ...DISPLAY,
                 fontVariationSettings: '"wdth" 112',
-                fontSize: "clamp(56px, 15vw, 110px)",
+                fontSize: "clamp(44px, 12vw, 110px)",
                 lineHeight: 0.98,
                 letterSpacing: "-1px",
                 position: "relative",
@@ -494,13 +493,41 @@ export function IntroSequence({
               aria-hidden="true"
               style={{
                 position: "absolute",
-                left: "6%",
+                left: "4%",
                 top: "50%",
                 transform: "translateY(-50%)",
+                opacity: 0.85,
               }}
             >
               <div className="m0lt-intro-drift">
-                <Mark size={230} animated />
+                <svg
+                  width="170"
+                  height="240"
+                  viewBox="0 0 170 240"
+                  focusable="false"
+                >
+                  <ellipse
+                    cx="85"
+                    cy="120"
+                    rx="62"
+                    ry="92"
+                    fill="none"
+                    stroke="#6B6F76"
+                    strokeWidth="3"
+                    strokeDasharray="10 8"
+                  />
+                  <ellipse
+                    cx="93"
+                    cy="128"
+                    rx="62"
+                    ry="92"
+                    fill="none"
+                    stroke="#6B6F76"
+                    strokeWidth="3"
+                    strokeDasharray="10 8"
+                    opacity="0.45"
+                  />
+                </svg>
               </div>
             </div>
             <div
@@ -579,7 +606,7 @@ export function IntroSequence({
                 color: "var(--v2-ink)",
                 ...DISPLAY,
                 fontVariationSettings: '"wdth" 108',
-                fontSize: "clamp(44px, 12vw, 84px)",
+                fontSize: "clamp(34px, 9.5vw, 84px)",
                 lineHeight: 1.02,
                 letterSpacing: "-0.5px",
               }}
@@ -592,7 +619,8 @@ export function IntroSequence({
                 margin: 0,
                 color: "var(--v2-ink)",
                 opacity: 0.75,
-                fontSize: "16px",
+                fontSize: "clamp(13px, 3.6vw, 16px)",
+                whiteSpace: "nowrap",
                 animationDelay: "550ms",
               }}
             >

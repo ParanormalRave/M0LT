@@ -640,7 +640,7 @@ body {
     opacity: 1;
   }
   100% {
-    transform: translate(var(--m0lt-confetti-dx, 0px), 54vh) rotate(560deg);
+    transform: translate(var(--m0lt-confetti-dx, 0px), 44vh) rotate(560deg);
     opacity: 0;
   }
 }
