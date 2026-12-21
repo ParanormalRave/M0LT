@@ -23,7 +23,7 @@ export interface ProgressBarProps {
 }
 
 const SEGMENT_CLIP =
-  "polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%)";
+  "polygon(4px 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 4px 100%, 0 50%)";
 
 export function ProgressBar({
   count,
@@ -55,7 +55,7 @@ export function ProgressBar({
             key={i}
             style={{
               flexGrow: 1,
-              height: "12px",
+              height: "10px",
               position: "relative",
               clipPath: SEGMENT_CLIP,
             }}
