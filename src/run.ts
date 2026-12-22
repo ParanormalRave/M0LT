@@ -212,6 +212,14 @@ function verdictCountsEqual(a: VerdictCounts | null, b: VerdictCounts): boolean 
  * and finally finishRun.
  * Every dependency is injectable via deps.
  */
+
+const NETWORK_ERRORS = ["ETIMEDOUT", "ECONNRESET", "EAI_AGAIN", "ENOTFOUND", "ECONNREFUSED"];
+
+/** True when the sandbox couldn't download packages, so the tests never really ran. */
+function isNetworkFailure(output: string): boolean {
+  return NETWORK_ERRORS.some((code) => output.includes(code));
+}
+
 export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
   const config: RunConfig = {
     ...configFromEnv(deps.env ?? process.env),
@@ -221,6 +229,7 @@ export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
   const fetchImpl = deps.fetchImpl ?? globalThis.fetch;
   const webhookUrl = deps.discordWebhookUrl ?? process.env.M0LT_DISCORD_WEBHOOK ?? "";
 
+  const reportUrl = deps.discordReportUrl ?? process.env.M0LT_REPORT_URL ?? "";
   // The store returned by createStore carries _db and _insertUpgrade; these casts
   // only widen the injected (real) store for addUpgrade and readStepDetail.
   const storeAug = store as Store & { _db: any; _insertUpgrade: any };
@@ -342,6 +351,12 @@ export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
         current.to_version,
         deps.testRunner
       );
+            if (!result.passed && isNetworkFailure(result.outputTail)) {
+        store.setVerdict(runId, current.name, "REVIEW", {
+          detail: "Couldn't download packages (network error), so it wasn't tested yet. M0LT will retry.",
+        });
+        throw new Error(`network error while installing ${current.name}; will retry`);
+      }
       if (result.passed && current.verdict !== "URGENT") {
         store.setVerdict(runId, current.name, "SAFE", { detail: "all tests pass" });
       }
@@ -383,7 +398,7 @@ export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
     });
     track(`fix:${upgrade.name}`, outcome);
   }
-
+if (failed.length === 0) {
   // --- herald: buildReport, then postDiscord only when verdict counts differ from previous finished run. ---
   const heraldOutcome = await runStep(ctx, "herald", "herald", async () => {
     const report = await (deps.buildReportImpl ?? buildReport)(config.dbPath, runId);
@@ -397,7 +412,7 @@ export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
     } else if (webhookUrl) {
       await (deps.postDiscordImpl ?? postDiscord)(report, webhookUrl, {
         fetchImpl,
-        ...(deps.discordReportUrl ? { reportUrl: deps.discordReportUrl } : {}),
+                ...(reportUrl ? { reportUrl } : {}),
       } as PostDiscordOptions);
     } else {
       await logEvent(ctx, "herald", "skipped", "herald.post", "discord webhook not configured");
@@ -406,7 +421,7 @@ export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
     return JSON.stringify({ headline: report.headline, posted: Boolean(shouldPost && webhookUrl) });
   });
   track("herald", heraldOutcome);
-
+}
   // --- finishRun (only when every step is done, so failed steps are retried next cycle). ---
   let finished = false;
   if (allStepsDone(store, runId, readStepDetail)) {
