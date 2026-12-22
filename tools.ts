@@ -1,8 +1,8 @@
 import { jsonObjectSchema, tool, type JsonObject } from "@future-agi/omega-core";
-import { cloneTargetRepo, readManifest, getLatestStable } from "./tools/scout.ts";
-import { queryOsv } from "./tools/sentry.ts";
-import { testUpgrade } from "./tools/tester.ts";
-import { buildReport, postDiscord } from "./tools/herald.ts";
+import { cloneTargetRepo, readManifest, getLatestStable } from "./src/tools/scout.ts";
+import { queryOsv } from "./src/tools/sentry.ts";
+import { testUpgrade } from "./src/tools/tester.ts";
+import { buildReport, postDiscord } from "./src/tools/herald.ts";
 
 const scaffoldToolInput = jsonObjectSchema({}, {
   additionalProperties: true,
@@ -13,13 +13,9 @@ const cloneTargetRepoTool = tool({
   name: "clone_target_repo",
   description: "Shallow-clone a repository into work/<runId>/repo using git clone --depth 1. Only https:// URLs allowed.",
   inputSchema: jsonObjectSchema({
-    properties: {
       runId: { type: "string" },
       repoUrl: { type: "string" }
-    },
-    required: ["runId", "repoUrl"],
-    additionalProperties: false
-  }),
+    }, { required: ["runId", "repoUrl"], additionalProperties: false }),
   annotations: {
     title: "Clone Target Repo",
     readOnly: false,
@@ -41,12 +37,8 @@ const readManifestTool = tool({
   name: "read_manifest",
   description: "Read package.json and return dependencies and devDependencies as name -> version range.",
   inputSchema: jsonObjectSchema({
-    properties: {
       runId: { type: "string" }
-    },
-    required: ["runId"],
-    additionalProperties: false
-  }),
+    }, { required: ["runId"], additionalProperties: false }),
   annotations: {
     title: "Read Manifest",
     readOnly: true,
@@ -69,13 +61,9 @@ const getLatestStableTool = tool({
   name: "get_latest_stable",
   description: "Fetch the latest stable version from npm registry (no pre-releases).",
   inputSchema: jsonObjectSchema({
-    properties: {
       name: { type: "string" },
       current: { type: "string" }
-    },
-    required: ["name", "current"],
-    additionalProperties: false
-  }),
+    }, { required: ["name", "current"], additionalProperties: false }),
   annotations: {
     title: "Get Latest Stable",
     readOnly: true,
@@ -97,13 +85,9 @@ const queryOsvTool = tool({
   name: "query_osv",
   description: "Check a package version against OSV.dev for known vulnerabilities.",
   inputSchema: jsonObjectSchema({
-    properties: {
       name: { type: "string" },
       version: { type: "string" }
-    },
-    required: ["name", "version"],
-    additionalProperties: false
-  }),
+    }, { required: ["name", "version"], additionalProperties: false }),
   annotations: {
     title: "Query OSV",
     readOnly: true,
@@ -125,15 +109,11 @@ const testUpgradeTool = tool({
   name: "test_upgrade",
   description: "Test an upgrade in a clean Podman sandbox.",
   inputSchema: jsonObjectSchema({
-    properties: {
       repoDir: { type: "string" },
       runId: { type: "string" },
       name: { type: "string" },
       toVersion: { type: "string" }
-    },
-    required: ["repoDir", "runId", "name", "toVersion"],
-    additionalProperties: false
-  }),
+    }, { required: ["repoDir", "runId", "name", "toVersion"], additionalProperties: false }),
   annotations: {
     title: "Test Upgrade",
     readOnly: false,
@@ -155,12 +135,8 @@ const buildReportTool = tool({
   name: "build_report",
   description: "Build the Morning Report from the checkpoint database.",
   inputSchema: jsonObjectSchema({
-    properties: {
       runId: { type: "string" }
-    },
-    required: ["runId"],
-    additionalProperties: false
-  }),
+    }, { required: ["runId"], additionalProperties: false }),
   annotations: {
     title: "Build Report",
     readOnly: false,
@@ -183,13 +159,9 @@ const postDiscordTool = tool({
   name: "post_discord",
   description: "Post the Morning Report to Discord.",
   inputSchema: jsonObjectSchema({
-    properties: {
       runId: { type: "string" },
       report: { type: "object" }
-    },
-    required: ["runId", "report"],
-    additionalProperties: false
-  }),
+    }, { required: ["runId", "report"], additionalProperties: false }),
   annotations: {
     title: "Post Discord",
     readOnly: false,
@@ -211,7 +183,8 @@ const postDiscordTool = tool({
   }
 });
 
-import { pushFixBranch, getSonarGate } from "./tools/fixer.ts";
+import { pushFixBranch, getSonarGate, runFixer } from "./src/tools/fixer.ts";
+import { createStore } from "./src/store/db.ts";
 
 const toolNames = [
   "tirion_fix",
@@ -248,16 +221,55 @@ export const scaffoldTools = [
   testUpgradeTool,
   buildReportTool,
   postDiscordTool,
-  makeStub("tirion_fix"),
+  tool({
+    name: "tirion_fix",
+    description:
+      "Ask Tirion to patch the code so the upgrade passes, given the failing test output. Commits on a local branch m0lt/fix-<package>-<version>.",
+    inputSchema: jsonObjectSchema({
+        runId: { type: "string" },
+        name: { type: "string" },
+        version: { type: "string" },
+        failingOutput: { type: "string" }
+      }, { required: ["runId", "name", "version", "failingOutput"], additionalProperties: false }),
+    annotations: {
+      title: "Tirion Fix",
+      readOnly: false,
+      destructive: false,
+      idempotent: false,
+      risk: "medium",
+      approval: { mode: "never", reason: "Only edits a local fix branch in work/. Max 2 attempts per package." },
+      evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+      provenance: { kind: "local", source: "m0lt" }
+    },
+    async execute(input: JsonObject) {
+      const { runId, name, version, failingOutput } = input as {
+        runId: string;
+        name: string;
+        version: string;
+        failingOutput: string;
+      };
+      const repoDir = new URL(`../../work/${runId}/repo`, import.meta.url).pathname;
+      const dbPath = new URL(`../../work/${runId}/m0lt.db`, import.meta.url).pathname;
+      const store = createStore(dbPath);
+      const manifest = await readManifest(repoDir);
+      const fromVersion = manifest.dependencies?.[name] ?? manifest.devDependencies?.[name] ?? "0.0.0";
+      const result = await runFixer({
+        store,
+        runId,
+        name,
+        fromVersion,
+        toVersion: version,
+        repoDir,
+        failingOutput
+      });
+      return { tool: "tirion_fix", status: "success", result } as JsonObject;
+    }
+  }),
   tool({
     name: "push_fix_branch",
     description:
       "Push a m0lt/fix-* branch to the target repo so SonarQube Cloud analyses it. Refuses any branch not starting with m0lt/fix-",
-    inputSchema: {
-      additionalProperties: true,
-      description:
-        "Scaffolded tool input. Replace with a stricter schema before production."
-    },
+    inputSchema: jsonObjectSchema({}, { required: [], additionalProperties: true, description: "Scaffolded tool input. Replace with a stricter schema before production." }),
     annotations: {
       title: "Push Fix Branch",
       readOnly: false,
@@ -280,11 +292,7 @@ export const scaffoldTools = [
     name: "get_sonar_gate",
     description:
       "Read the SonarQube Cloud quality gate status (passed or failed) for a branch.",
-    inputSchema: {
-      additionalProperties: true,
-      description:
-        "Scaffolded tool input. Replace with a stricter schema before production."
-    },
+    inputSchema: jsonObjectSchema({}, { required: [], additionalProperties: true, description: "Scaffolded tool input. Replace with a stricter schema before production." }),
     annotations: {
       title: "Get Sonar Gate",
       readOnly: true,

@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "tsx quickstart.ts",
+    "start": "tsx src/run.ts --loop",
+    "run:once": "tsx src/run.ts",
+    "quickstart": "tsx quickstart.ts",
     "api": "tsx src/api/server.ts",
     "typecheck": "tsc --noEmit",
     "validate": "omega validate --spec omega.agent.json --json",
@@ -11,7 +13,7 @@
     "framework": "omega framework check .omega/framework/*/omega.framework.json --json",
     "check:scaffold": "tsx scripts/check-scaffold.ts",
     "prepack": "npm run check:scaffold",
-    "test": "tsx src/api/test.ts && tsx src/store/test.ts && tsx src/tools/scout.test.ts && tsx src/tools/sentry.test.ts && tsx src/tools/tester.test.ts && tsx src/tools/herald.test.ts && tsx src/tools/fixer.test.ts",
+    "test": "tsx src/api/test.ts && tsx src/store/test.ts && tsx src/tools/scout.test.ts && tsx src/tools/sentry.test.ts && tsx src/tools/tester.test.ts && tsx src/tools/herald.test.ts && tsx src/tools/fixer.test.ts && tsx src/run.test.ts",
     "report:sample": "tsx --env-file=.env scripts/post-sample-report.ts"
   },
   "dependencies": {
