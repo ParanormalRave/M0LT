@@ -3,7 +3,7 @@ import assert from "node:assert";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { runCycle, configFromEnv, type RunCycleResult, type RunDeps } from "./run.ts";
+import { runCycle, runLoop, configFromEnv, type RunCycleResult, type RunDeps } from "./run.ts";
 import { createStore, addUpgrade, type Store } from "./store/db.ts";
 
 interface Harness {
@@ -315,6 +315,148 @@ describe("runCycle", () => {
     assert.strictEqual(result.finished, false);
     assert.ok(h.store.getActiveRun());
     assert.strictEqual(h.store.isDone(result.runId, "sentry:express"), false);
+    cleanup(h);
+  });
+});
+
+describe("loop mode", () => {
+  it("writes heartbeat lines to the log while idle", async () => {
+    const h = makeHarness();
+
+    // Fake timers: use a mock sleep that resolves immediately so the wait loop
+    // runs fast, and short intervals so heartbeats fire several times.
+    let stopRequested = false;
+    const sleepImpl = async (_ms: number) => {
+      await new Promise((r) => setTimeout(r, 1));
+    };
+
+    const intervalMs = 30;
+    const heartbeatMs = 10;
+
+    // Run one cycle to populate the log file, then stop.
+    await runCycle(h.deps);
+    const before = fs.readFileSync(h.logFile, "utf-8").split("\n").length;
+
+    // Simulate the idle wait with heartbeats (exported behavior tested via runLoop is
+    // exercised here by driving waitWithHeartbeat through a single loop iteration).
+    const { waitWithHeartbeat } = await import("./run.ts") as any;
+    const nextCycleAt = new Date(Date.now() + intervalMs);
+    await waitWithHeartbeat(h.logFile, intervalMs, heartbeatMs, nextCycleAt, () => stopRequested, sleepImpl);
+
+    const after = fs.readFileSync(h.logFile, "utf-8");
+    const heartbeatLines = after.split("\n").filter((l) => l.includes("heartbeat"));
+
+    assert.ok(heartbeatLines.length >= 1, "expected at least one heartbeat line");
+    for (const line of heartbeatLines) {
+      assert.match(line, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z /);
+      assert.ok(line.includes("idle"));
+      assert.ok(line.includes("next cycle at"));
+    }
+
+    cleanup(h);
+  });
+
+  it("herald posts when no previous finished run exists", async () => {
+    const h = makeHarness();
+    const result = await runCycle(h.deps);
+    assert.strictEqual(result.finished, true);
+    assert.strictEqual(h.calls.postDiscord.length, 1, "first run should post");
+    cleanup(h);
+  });
+
+  it("herald is skipped when verdict counts are unchanged from the previous finished run", async () => {
+    const h = makeHarness();
+
+    // First cycle: runs and finishes, posts the report.
+    const first = await runCycle(h.deps);
+    assert.strictEqual(first.finished, true);
+    assert.strictEqual(h.calls.postDiscord.length, 1);
+
+    // Second cycle against the same DB: same dependencies, same verdicts -> skip.
+    const second = await runCycle(h.deps);
+    assert.strictEqual(second.finished, true);
+    assert.strictEqual(second.runId !== first.runId, true, "a new run should have started");
+    assert.strictEqual(h.calls.postDiscord.length, 1, "postDiscord must not run again when counts match");
+
+    // The herald step itself still completed (marked done) even though posting was skipped.
+    assert.ok(second.completed.includes("herald"));
+    assert.strictEqual(h.store.isDone(second.runId, "herald"), true);
+
+    const logs = h.store.getLog(second.runId, 0);
+    assert.ok(logs.some((l) => l.agent === "herald" && l.event === "skipped" && (l.detail ?? "").includes("unchanged")));
+
+    cleanup(h);
+  });
+
+  it("herald posts when verdict counts differ from the previous finished run", async () => {
+    const h = makeHarness();
+
+    // First cycle with a CVE-free run.
+    await runCycle(h.deps);
+    assert.strictEqual(h.calls.postDiscord.length, 1);
+
+    // Second cycle where express now has a CVE: counts differ -> post again.
+    (h.deps as any).queryOsvImpl = async (name: string, version: string) => {
+      h.calls.osv.push(`${name}@${version}`);
+      if (name === "express") {
+        return [{ id: "CVE-2024-1234", summary: "test vuln", severity: "HIGH", fixedIn: null }];
+      }
+      return [];
+    };
+
+    const second = await runCycle(h.deps);
+    assert.strictEqual(second.finished, true);
+    assert.strictEqual(h.calls.postDiscord.length, 2, "counts changed, must post");
+
+    cleanup(h);
+  });
+
+  it("stops cleanly on signal: current cycle finishes, stopping is logged", async () => {
+    const h = makeHarness();
+
+    // Fake timers: sleepImpl resolves immediately; the stop flag flips after
+    // the first cycle so the loop exits like a SIGTERM/SIGINT would cause.
+    let stopRequested = false;
+    const sleepImpl = async (_ms: number) => {
+      await new Promise((r) => setTimeout(r, 1));
+    };
+
+    // Spy on the signal handlers registered by runLoop.
+    const handlers: Record<string, () => void> = {};
+    const originalOn = process.on.bind(process);
+    (process as any).on = ((event: string, handler: (...args: any[]) => void) => {
+      handlers[event] = handler;
+      return originalOn(event, handler);
+    });
+
+    try {
+      const loopPromise = runLoop({
+        ...h.deps,
+        sleepImpl,
+        loopIntervalMs: 20,
+        heartbeatMs: 10,
+      });
+
+      // Give the loop a moment to register handlers and run one cycle.
+      await new Promise((r) => setTimeout(r, 50));
+
+      // Simulate SIGTERM.
+      assert.ok(typeof handlers["SIGTERM"] === "function", "SIGTERM handler registered");
+      assert.ok(typeof handlers["SIGINT"] === "function", "SIGINT handler registered");
+      handlers["SIGTERM"]();
+      stopRequested = true;
+
+      await loopPromise;
+    } finally {
+      (process as any).on = originalOn;
+    }
+
+    const logText = fs.readFileSync(h.logFile, "utf-8");
+    assert.ok(logText.includes("stopping"), "expected a stopping line in the log file");
+
+    // The run that was in flight must have been finished (not left active).
+    assert.strictEqual(h.store.getActiveRun(), null);
+
     cleanup(h);
   });
 });

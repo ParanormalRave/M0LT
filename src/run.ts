@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Store, Upgrade } from "./store/db.ts";
+import { createStore, type Store, type Upgrade } from "./store/db.ts";
 import { addUpgrade } from "./store/db.ts";
 import { cloneTargetRepo, readManifest, getLatestStable, type Manifest } from "./tools/scout.ts";
 import { queryOsv } from "./tools/sentry.ts";
@@ -34,6 +34,9 @@ export interface RunDeps {
   discordWebhookUrl?: string;
   discordReportUrl?: string;
   testRunner?: CommandRunner;
+  sleepImpl?: (ms: number) => Promise<void>;
+  loopIntervalMs?: number;
+  heartbeatMs?: number;
   cloneTargetRepoImpl?: typeof cloneTargetRepo;
   readManifestImpl?: typeof readManifest;
   getLatestStableImpl?: typeof getLatestStable;
@@ -59,6 +62,24 @@ interface StepContext {
   store: Store;
   runId: string;
   logFile: string;
+}
+
+interface ScoutStepDetail {
+  repoDir: string;
+}
+
+interface TestStepDetail {
+  passed: boolean;
+  exitCode: number | null;
+  outputTail: string;
+}
+
+interface VerdictCounts {
+  urgent: number;
+  fixed: number;
+  safe: number;
+  review: number;
+  breaks: number;
 }
 
 /** Appends one line to the log file. Best-effort: the durable record is store.addLog. */
@@ -134,16 +155,6 @@ export function projectFromRepoUrl(repoUrl: string): string {
   }
 }
 
-interface ScoutStepDetail {
-  repoDir: string;
-}
-
-interface TestStepDetail {
-  passed: boolean;
-  exitCode: number | null;
-  outputTail: string;
-}
-
 /** True when every step the run needs is done, so the run can be finished. */
 function allStepsDone(store: Store, runId: string, readStepDetail: (runId: string, key: string) => string | null): boolean {
   if (!store.isDone(runId, "scout")) return false;
@@ -163,13 +174,42 @@ function allStepsDone(store: Store, runId: string, readStepDetail: (runId: strin
   return true;
 }
 
+function getVerdictCountsFromUpgrades(upgrades: Upgrade[]): VerdictCounts {
+  const counts: VerdictCounts = { urgent: 0, fixed: 0, safe: 0, review: 0, breaks: 0 };
+  for (const u of upgrades) {
+    if (u.verdict === "URGENT") counts.urgent++;
+    else if (u.verdict === "FIXED") counts.fixed++;
+    else if (u.verdict === "SAFE") counts.safe++;
+    else if (u.verdict === "REVIEW") counts.review++;
+    else if (u.verdict === "BREAKS") counts.breaks++;
+  }
+  return counts;
+}
+
+function getPreviousVerdictCounts(store: Store & { _db: any }, currentRunId: string): VerdictCounts | null {
+  const row = store._db.prepare(
+    "SELECT id FROM runs WHERE status = 'finished' AND id != ? ORDER BY started_at DESC LIMIT 1"
+  ).get(currentRunId) as { id: string } | undefined;
+
+  if (!row) return null;
+
+  const upgrades = store.listUpgrades(row.id);
+  return getVerdictCountsFromUpgrades(upgrades);
+}
+
+function verdictCountsEqual(a: VerdictCounts | null, b: VerdictCounts): boolean {
+  if (!a) return false;
+  return a.urgent === b.urgent && a.fixed === b.fixed && a.safe === b.safe && a.review === b.review && a.breaks === b.breaks;
+}
+
 /**
  * runCycle chains the existing tools from src/tools into one governed cycle:
  * scout (clone, manifest, latest stable per dependency; outdated ones become upgrade rows),
  * sentry per upgrade (queryOsv; a CVE marks it URGENT),
  * tester per upgrade (testUpgrade; pass -> SAFE, URGENT stays URGENT),
  * fixer for upgrades whose tests failed (runFixer),
- * herald (buildReport, then postDiscord), and finally finishRun.
+ * herald (buildReport, then postDiscord only if verdict counts differ from previous finished run),
+ * and finally finishRun.
  * Every dependency is injectable via deps.
  */
 export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
@@ -344,10 +384,17 @@ export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
     track(`fix:${upgrade.name}`, outcome);
   }
 
-  // --- herald: buildReport, then postDiscord. ---
+  // --- herald: buildReport, then postDiscord only when verdict counts differ from previous finished run. ---
   const heraldOutcome = await runStep(ctx, "herald", "herald", async () => {
     const report = await (deps.buildReportImpl ?? buildReport)(config.dbPath, runId);
-    if (webhookUrl) {
+    const currentCounts = getVerdictCountsFromUpgrades(store.listUpgrades(runId));
+    const previousCounts = getPreviousVerdictCounts(storeAug, runId);
+
+    let shouldPost = true;
+    if (verdictCountsEqual(previousCounts, currentCounts)) {
+      shouldPost = false;
+      await logEvent(ctx, "herald", "skipped", "herald.post", "verdict counts unchanged from previous run");
+    } else if (webhookUrl) {
       await (deps.postDiscordImpl ?? postDiscord)(report, webhookUrl, {
         fetchImpl,
         ...(deps.discordReportUrl ? { reportUrl: deps.discordReportUrl } : {}),
@@ -355,7 +402,8 @@ export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
     } else {
       await logEvent(ctx, "herald", "skipped", "herald.post", "discord webhook not configured");
     }
-    return JSON.stringify({ headline: report.headline, posted: Boolean(webhookUrl) });
+
+    return JSON.stringify({ headline: report.headline, posted: Boolean(shouldPost && webhookUrl) });
   });
   track("herald", heraldOutcome);
 
@@ -368,4 +416,106 @@ export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
   }
 
   return { runId, resumed, finished, completed, skipped, failed };
+}
+
+/** Writes a timestamped heartbeat line to the log file every heartbeatMs while waiting. */
+export async function waitWithHeartbeat(
+  logFile: string,
+  intervalMs: number,
+  heartbeatMs: number,
+  nextCycleAt: Date,
+  shouldStop: () => boolean,
+  sleepImpl: (ms: number) => Promise<void>
+): Promise<void> {
+  const endTime = Date.now() + intervalMs;
+  while (Date.now() < endTime && !shouldStop()) {
+    const remaining = endTime - Date.now();
+    const waitTime = Math.min(heartbeatMs, remaining);
+    await sleepImpl(waitTime);
+
+    if (shouldStop()) break;
+
+    await appendLogLine(
+      logFile,
+      new Date().toISOString(),
+      "system",
+      "heartbeat",
+      "idle",
+      `next cycle at ${nextCycleAt.toISOString()}`
+    );
+  }
+}
+
+/** Runs runCycle repeatedly with a configurable interval, heartbeating while idle. */
+export async function runLoop(deps: RunDeps): Promise<void> {
+  const config: RunConfig = {
+    ...configFromEnv(deps.env ?? process.env),
+    ...(deps.config ?? {}),
+  };
+  const store = deps.store;
+  const sleepImpl = deps.sleepImpl ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const intervalMs = deps.loopIntervalMs ?? (parseInt(process.env.M0LT_INTERVAL_MINUTES || "60", 10) * 60 * 1000);
+  const heartbeatMs = deps.heartbeatMs ?? 5 * 60 * 1000;
+
+  let stopping = false;
+
+  const handleSignal = () => {
+    stopping = true;
+  };
+
+  process.on("SIGTERM", handleSignal);
+  process.on("SIGINT", handleSignal);
+
+  try {
+    while (!stopping) {
+      await runCycle(deps);
+
+      if (stopping) break;
+
+      const nextCycleAt = new Date(Date.now() + intervalMs);
+      await waitWithHeartbeat(
+        config.logFile,
+        intervalMs,
+        heartbeatMs,
+        nextCycleAt,
+        () => stopping,
+        sleepImpl
+      );
+    }
+  } finally {
+    process.off("SIGTERM", handleSignal);
+    process.off("SIGINT", handleSignal);
+  }
+
+  await appendLogLine(
+    config.logFile,
+    new Date().toISOString(),
+    "system",
+    "stopping",
+    "run.stopping",
+    "Received stop signal"
+  );
+}
+
+/** CLI entry point: --loop runs forever, otherwise runs once. */
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const loop = args.includes("--loop");
+
+  const config = configFromEnv();
+  const store = createStore(config.dbPath);
+
+  try {
+    if (loop) {
+      await runLoop({ store, config });
+    } else {
+      await runCycle({ store, config });
+    }
+  } finally {
+    store.close();
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  await main();
 }
