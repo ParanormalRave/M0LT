@@ -214,7 +214,7 @@ Then fill in `~/.m0lt-secrets.env`:
 | `GITHUB_TOKEN` | The fine-grained token above |
 | `SONAR_TOKEN` | Your SonarQube Cloud token |
 | `SONAR_PROJECT_KEY` | The target repo's SonarQube project key, e.g. `you_your-app` |
-| `DISCORD_WEBHOOK_URL` | Where the Morning Report goes |
+| `M0LT_DISCORD_WEBHOOK` | Where the Morning Report goes |
 | `M0LT_REPORT_URL` | Optional. Link to the web report, added to the Discord message |
 | `TIRION_BIN` | Path to the Tirion CLI. Find it with `command -v tirion` |
 | `M0LT_FIX_MODEL` | Optional. Model the Fixer asks Tirion to use. If unset, Tirion uses its own Build model |
