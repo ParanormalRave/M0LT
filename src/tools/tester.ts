@@ -97,7 +97,7 @@ export async function testUpgrade(
     const installCmd = hasLockfile ? "npm ci" : "npm install";
 
     const podmanArgs = [
-      "run", "--rm",
+      "run", "--rm", "--init", "--timeout=570",
       "--userns=keep-id",
       "--memory=2g",
       "--cpus=2",
