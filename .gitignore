@@ -17,3 +17,4 @@ work/
 #coverage output (CI uploads it to SonarQube itself)
 coverage/.tirion/
 .agents/
+logs/
