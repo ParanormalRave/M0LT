@@ -308,6 +308,20 @@ interface ShareCardProps {
   onMakePicture: () => void;
 }
 
+/** One short, honest line for a package that needs attention. */
+function needsYouLine(u: Upgrade): string {
+  const change = `${u.name} ${u.from} \u2192 ${u.to}`;
+  if (u.verdict === "URGENT") {
+    const advisory = u.cve ? `${u.cve.id} (${u.cve.severity})` : (u.reason?.split(",")[0] ?? "known vulnerability");
+    return `${change}: ${advisory}, upgrade it`;
+  }
+  if (u.verdict === "BREAKS") {
+    const tries = u.fixAttempts > 0 ? `, Tirion tried ${u.fixAttempts}\u00d7` : "";
+    return `${change}: tests fail${tries}`;
+  }
+  return `${change}: ${u.reason ?? "needs a look"}`;
+}
+
 export function ShareCard({ report, onMakePicture }: ShareCardProps) {
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -352,6 +366,15 @@ export function ShareCard({ report, onMakePicture }: ShareCardProps) {
       </div>
       <div className="detail">
         {report.oldest && <p className="lead arrive-slide" style={after(1.3)}>Oldest one out there: {report.oldest.name}, {ageInWords(report.oldest.ageDays)} old.</p>}
+        <p className="lead arrive-slide" style={after(1.35)}>
+          {report.hoursUnattended}h unattended · survived {report.restartsSurvived} restart{report.restartsSurvived === 1 ? "" : "s"}
+        </p>
+        {report.upgrades
+          .filter((u) => u.verdict === "URGENT" || u.verdict === "BREAKS" || u.verdict === "REVIEW")
+          .slice(0, 3)
+          .map((u, index) => (
+            <p key={u.name} className="lead arrive-slide" style={after(1.4 + index * 0.1)}>{needsYouLine(u)}</p>
+          ))}
         <div className="actions">
           <button type="button" className="button arrive-pop" style={after(1.5)} onClick={() => { sound.press(); onMakePicture(); }}>Make a picture</button>
           <button type="button" className="button button-quiet arrive-pop" style={after(1.6)} onClick={shareLink}>{copied ? "Link copied" : "Share the link"}</button>
