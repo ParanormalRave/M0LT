@@ -7,7 +7,12 @@ import type { MorningReport, RunLogLine } from "../types/report";
 import { sampleNights, type SampleName } from "../mocks/sampleNights";
 
 /** Empty means "same address as this page", which is how the API serves it in production. */
-const API_BASE = (import.meta.env.VITE_API_BASE ?? "").replace(/\/+$/, "");
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return value.slice(0, end);
+}
+const API_BASE = trimTrailingSlashes(import.meta.env.VITE_API_BASE ?? "");
 const IS_DEMO = import.meta.env.VITE_DEMO === "true";
 const TIMEOUT_MS = 8000;
 
@@ -17,9 +22,18 @@ export type LoadResult =
   | { kind: "unreachable" };
 
 /** Reads the run id from /r/:runId. Any other address means the latest night. */
+const RUN_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Reads the run id from /r/:runId. Anything else, or a strange id, means the latest night. */
 export function readRunId(pathname: string): string {
-  const match = pathname.match(/\/r\/([^/]+)\/?$/);
-  return match ? decodeURIComponent(match[1]) : "latest";
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length !== 2 || parts[0] !== "r") return "latest";
+  try {
+    const id = decodeURIComponent(parts[1]);
+    return RUN_ID_PATTERN.test(id) ? id : "latest";
+  } catch {
+    return "latest";
+  }
 }
 
 /** Reads ?sample=name. A demo build falls back to the mixed night. */
@@ -31,6 +45,7 @@ export function readSampleName(search: string): SampleName | null {
 
 /** Fetches JSON and gives up after a few seconds so nobody waits on a dead server. */
 async function fetchJson(path: string): Promise<Response> {
+  if (!/^\/api\/[A-Za-z0-9_/-]+$/.test(path)) throw new Error("Refusing an unexpected API path");
   return fetch(`${API_BASE}${path}`, {
     headers: { accept: "application/json" },
     signal: AbortSignal.timeout(TIMEOUT_MS),
