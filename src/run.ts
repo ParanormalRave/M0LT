@@ -454,7 +454,7 @@ export async function runLoop(deps: RunDeps): Promise<void> {
   };
   const store = deps.store;
   const sleepImpl = deps.sleepImpl ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
-  const intervalMs = deps.loopIntervalMs ?? (parseInt(process.env.M0LT_INTERVAL_MINUTES || "60", 10) * 60 * 1000);
+  const intervalMs = deps.loopIntervalMs ?? (Number.parseInt(process.env.M0LT_INTERVAL_MINUTES || "60", 10) * 60 * 1000);
   const heartbeatMs = deps.heartbeatMs ?? 5 * 60 * 1000;
 
   let stopping = false;

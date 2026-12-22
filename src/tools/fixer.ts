@@ -126,16 +126,17 @@ function defaultRunCommand(file: string, args: string[], options: { cwd: string;
 
 /** Parses " N files changed, N insertions(+), N deletions(-)"; missing parts count as 0. */
 function parseShortstat(stat: string): { filesChanged: number; linesAdded: number; linesRemoved: number } {
-  const files = /(\d+) files? changed/.exec(stat);
-  const added = /(\d+) insertions?\(\+\)/.exec(stat);
-  const removed = /(\d+) deletions?\(-\)/.exec(stat);
-  return {
-    filesChanged: files ? Number.parseInt(files[1], 10) : 0,
-    linesAdded: added ? Number.parseInt(added[1], 10) : 0,
-    linesRemoved: removed ? Number.parseInt(removed[1], 10) : 0
-  };
+  const result = { filesChanged: 0, linesAdded: 0, linesRemoved: 0 };
+  for (const part of stat.split(",")) {
+    const trimmed = part.trim();
+    const count = Number.parseInt(trimmed, 10);
+    if (Number.isNaN(count)) continue;
+    if (trimmed.includes("file")) result.filesChanged = count;
+    else if (trimmed.includes("insertion")) result.linesAdded = count;
+    else if (trimmed.includes("deletion")) result.linesRemoved = count;
+  }
+  return result;
 }
-
 /** Bump one dependency in place via a Podman container, then verify the result with the fix pipeline. */
 export async function bumpDependency(repoDir: string, name: string, version: string, runner: CommandRunner): Promise<void> {
   if (!validatePackageName(name)) {

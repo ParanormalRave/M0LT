@@ -36,7 +36,7 @@ function seedRun(): void {
       RUN_ID,
       "scout",
       JSON.stringify({
-        repoDir: "/tmp/work/repo",
+        repoDir: "/work/repo",
         oldest: { name: "moment", version: "2.24.0", ageDays: 2190 },
       })
     );
