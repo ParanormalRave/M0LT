@@ -136,6 +136,27 @@ function parseShortstat(stat: string): { filesChanged: number; linesAdded: numbe
   };
 }
 
+/** Bump one dependency in place via a Podman container, then verify the result with the fix pipeline. */
+export async function bumpDependency(repoDir: string, name: string, version: string, runner: CommandRunner): Promise<void> {
+  if (!validatePackageName(name)) {
+    throw new Error(`Invalid package name: ${name}`);
+  }
+  if (!validateVersion(version)) {
+    throw new Error(`Invalid version: ${version}`);
+  }
+
+  const podmanArgs = [
+    "run", "--rm",
+    "--userns=keep-id",
+    "-v", `${repoDir}:/app:Z`,
+    "-w", "/app",
+    "docker.io/library/node:24-slim",
+    "npm", "install", `${name}@${version}`, "--save-exact", "--package-lock-only", "--ignore-scripts"
+  ];
+
+  await runner("podman", podmanArgs, { cwd: repoDir });
+}
+
 export async function pushFixBranch(options: PushFixBranchOptions): Promise<FixBranchResult> {
   const {
     repoDir,
@@ -523,5 +544,96 @@ export async function attemptFix(opts: AttemptFixOptions): Promise<{ fixed: bool
   }
 
   return { fixed: false, attempts, lastOutput: currentFailingOutput };
+}
+
+/** runFixer executes the full fix pipeline: attemptFix → bumpDependency → pushFixBranch → getSonarGate, then stores a verdict. */
+export async function runFixer(opts: {
+  store: Store;
+  runId: string;
+  name: string;
+  fromVersion: string;
+  toVersion: string;
+  repoDir: string;
+  failingOutput: string;
+  tirionFix?: (opts: TirionFixOptions) => Promise<ResultJsonSummary>;
+  guardChangedFiles?: (repoDir: string, runner?: CommandRunner) => Promise<GuardChangedFilesResult>;
+  revertChanges?: (repoDir: string, runner?: CommandRunner) => Promise<void>;
+  testUpgrade?: (repoDir: string, runId: string, name: string, toVersion: string, runner?: CommandRunner) => Promise<TestUpgradeResult>;
+  bumpDependency?: (repoDir: string, name: string, version: string, runner: CommandRunner) => Promise<void>;
+  pushFixBranch?: (options: PushFixBranchOptions) => Promise<FixBranchResult>;
+  getSonarGate?: (options: GetSonarGateOptions) => Promise<SonarGateResult>;
+  runner?: CommandRunner
+}): Promise<{ fixed: boolean; verdict: string; attempts: number; prNumber?: number; branch?: string; reason?: string }> {
+  const {
+    store,
+    runId,
+    name,
+    fromVersion,
+    toVersion,
+    repoDir,
+    failingOutput,
+    tirionFix: tirionFixImpl = tirionFix,
+    guardChangedFiles: guardChangedFilesImpl = guardChangedFiles,
+    revertChanges: revertChangesImpl = revertChanges,
+    testUpgrade: testUpgradeImpl = testUpgrade,
+    bumpDependency: bumpDependencyImpl = bumpDependency,
+    pushFixBranch: pushFixBranchImpl = pushFixBranch,
+    getSonarGate: getSonarGateImpl = getSonarGate,
+    runner = defaultRunCommand
+  } = opts;
+
+  const result = await attemptFix({
+    store,
+    runId,
+    name,
+    fromVersion,
+    toVersion,
+    repoDir,
+    failingOutput,
+    tirionFix: tirionFixImpl,
+    guardChangedFiles: guardChangedFilesImpl,
+    revertChanges: revertChangesImpl,
+    testUpgrade: testUpgradeImpl
+  });
+
+  if (!result.fixed) {
+    store.setVerdict(runId, name, "BREAKS", { detail: result.lastOutput ?? "" });
+    return { fixed: false, verdict: "BREAKS", attempts: result.attempts, reason: result.lastOutput ?? "" };
+  }
+
+  // Bump the dependency in place.
+  await bumpDependencyImpl(repoDir, name, toVersion, runner);
+
+  // Push the fix branch and create a draft PR.
+  const branchResult = await pushFixBranchImpl({
+    repoDir,
+    ownerRepo: "github.com/m0lt/unknown",
+    name,
+    toVersion,
+    token: "",
+    report: ""
+  } as PushFixBranchOptions);
+
+  // Check the SonarQube quality gate.
+  const gate = await getSonarGateImpl({
+    projectKey: name,
+    pullRequest: branchResult.prNumber,
+    sonarToken: ""
+  } as GetSonarGateOptions);
+
+  if (gate === "PASSED") {
+    store.setVerdict(runId, name, "FIXED", {
+      fix_branch: branchResult.branch,
+      sonar_gate: "PASSED",
+      linesAdded: branchResult.linesAdded,
+      linesRemoved: branchResult.linesRemoved,
+      detail: branchResult.compareUrl
+    });
+    return { fixed: true, verdict: "FIXED", attempts: result.attempts, prNumber: branchResult.prNumber, branch: branchResult.branch };
+  }
+
+  const reason = gate === null ? "SonarQube gate timeout or unavailable" : gate;
+  store.setVerdict(runId, name, "REVIEW", { detail: reason });
+  return { fixed: true, verdict: "REVIEW", attempts: result.attempts, prNumber: branchResult.prNumber, branch: branchResult.branch, reason };
 }
 

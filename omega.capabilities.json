@@ -239,66 +239,7 @@
         "scaffoldStatus": "stubbed"
       }
     },
-    {
-      "name": "tirion_fix",
-      "description": "Ask Tirion to patch the code so the upgrade passes, given the failing test output. Commits on a local branch m0lt/fix-<package>-<version>.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "runId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "version": {
-            "type": "string"
-          },
-          "failingOutput": {
-            "type": "string"
-          },
-          "attempt": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 2
-          }
-        },
-        "required": [
-          "runId",
-          "name",
-          "version",
-          "failingOutput",
-          "attempt"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "title": "Tirion Fix",
-        "readOnly": false,
-        "destructive": false,
-        "idempotent": false,
-        "risk": "medium",
-        "approval": {
-          "mode": "never",
-          "reason": "Only edits a local fix branch in work/. Max 2 attempts per package."
-        },
-        "evidence": {
-          "required": true,
-          "kinds": [
-            "argument_keys",
-            "content_preview"
-          ],
-          "maxPreviewChars": 1200
-        },
-        "provenance": {
-          "kind": "local",
-          "source": "m0lt"
-        }
-      },
-      "result": {
-        "scaffoldStatus": "stubbed"
-      }
-    },
+
     {
       "name": "build_report",
       "description": "Assemble the Morning Report JSON for a run from the checkpoint store, in the contract shape used by /api/reports/:runId.",

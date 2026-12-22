@@ -211,7 +211,9 @@ const postDiscordTool = tool({
   }
 });
 
-import { pushFixBranch, getSonarGate } from "./tools/fixer.ts";
+import { pushFixBranch, getSonarGate, runFixer } from "./tools/fixer.ts";
+import { readManifest } from "./tools/scout.ts";
+import { createStore } from "./store/db.ts";
 
 const toolNames = [
   "tirion_fix",
@@ -248,7 +250,54 @@ export const scaffoldTools = [
   testUpgradeTool,
   buildReportTool,
   postDiscordTool,
-  makeStub("tirion_fix"),
+  tool({
+    name: "tirion_fix",
+    description:
+      "Ask Tirion to patch the code so the upgrade passes, given the failing test output. Commits on a local branch m0lt/fix-<package>-<version>.",
+    inputSchema: jsonObjectSchema({
+      properties: {
+        runId: { type: "string" },
+        name: { type: "string" },
+        version: { type: "string" },
+        failingOutput: { type: "string" }
+      },
+      required: ["runId", "name", "version", "failingOutput"],
+      additionalProperties: false
+    }),
+    annotations: {
+      title: "Tirion Fix",
+      readOnly: false,
+      destructive: false,
+      idempotent: false,
+      risk: "medium",
+      approval: { mode: "never", reason: "Only edits a local fix branch in work/. Max 2 attempts per package." },
+      evidence: { required: true, kinds: ["argument_keys", "content_preview"], maxPreviewChars: 1200 },
+      provenance: { kind: "local", source: "m0lt" }
+    },
+    async execute(input: JsonObject) {
+      const { runId, name, version, failingOutput } = input as {
+        runId: string;
+        name: string;
+        version: string;
+        failingOutput: string;
+      };
+      const repoDir = new URL(`../../work/${runId}/repo`, import.meta.url).pathname;
+      const dbPath = new URL(`../../work/${runId}/m0lt.db`, import.meta.url).pathname;
+      const store = createStore(dbPath);
+      const manifest = await readManifest(repoDir);
+      const fromVersion = manifest.dependencies?.[name] ?? manifest.devDependencies?.[name] ?? "0.0.0";
+      const result = await runFixer({
+        store,
+        runId,
+        name,
+        fromVersion,
+        toVersion: version,
+        repoDir,
+        failingOutput
+      });
+      return { tool: "tirion_fix", status: "success", result } as JsonObject;
+    }
+  }),
   tool({
     name: "push_fix_branch",
     description:
