@@ -162,3 +162,120 @@ Never commit `.env`. It's already listed in `.gitignore`.
 ## License
 
 MIT
+## Run M0LT on your own laptop
+
+M0LT watches one GitHub repository. Each night it upgrades that repo's dependencies in a sandbox, fixes what breaks with Tirion, checks every fix with SonarQube Cloud, and posts a Morning Report to Discord.
+
+### What you need
+
+| Tool | Version | Why |
+|---|---|---|
+| Linux (or macOS/Windows with a Podman machine) | any recent | Linux is what we tested on |
+| [Node.js](https://nodejs.org) | 24 or newer | M0LT uses Node's built-in SQLite |
+| [Podman](https://podman.io) | 4 or newer, rootless | Every upgrade is tested inside a throwaway container |
+| git | any | Scout clones the target repo |
+| [Tirion](https://tirion.ai) CLI | 0.5 or newer, with a model set up | The Fixer runs Tirion headless to repair broken code |
+
+You also need these accounts. All of them have a free tier:
+
+- **GitHub**: a [fine-grained token](https://github.com/settings/personal-access-tokens) for the **target repo only**, with **Contents: Read and write** and **Pull requests: Read and write**. The Fixer only ever pushes `m0lt/fix-*` branches and opens **draft** pull requests. It never touches `main`.
+- **SonarQube Cloud**: the target repo imported as a project with automatic analysis on, and a token from *My Account → Security*.
+- **Discord**: a webhook URL for the channel that gets the Morning Report.
+
+### 1. Install
+
+```bash
+git clone https://github.com/ParanormalRave/M0LT.git
+cd M0LT
+npm ci
+npm test            # every suite should pass
+```
+
+Check Podman works:
+
+```bash
+podman run --rm docker.io/library/node:24-slim node --version
+```
+
+### 2. Add your secrets
+
+Keep real secrets **outside** the project folder, so no agent working in the folder can read them:
+
+```bash
+cp .env.example ~/.m0lt-secrets.env
+chmod 600 ~/.m0lt-secrets.env        # only you can read it
+```
+
+Then fill in `~/.m0lt-secrets.env`:
+
+| Variable | What it is |
+|---|---|
+| `M0LT_REPO_URL` | The repo M0LT watches, e.g. `https://github.com/you/your-app.git` (https only) |
+| `GITHUB_TOKEN` | The fine-grained token above |
+| `SONAR_TOKEN` | Your SonarQube Cloud token |
+| `SONAR_PROJECT_KEY` | The target repo's SonarQube project key, e.g. `you_your-app` |
+| `DISCORD_WEBHOOK_URL` | Where the Morning Report goes |
+| `M0LT_REPORT_URL` | Optional. Link to the web report, added to the Discord message |
+| `TIRION_BIN` | Path to the Tirion CLI. Find it with `command -v tirion` |
+| `M0LT_FIX_MODEL` | Optional. Model the Fixer asks Tirion to use. If unset, Tirion uses its own Build model |
+| `M0LT_INTERVAL_MINUTES` | Optional. Minutes between cycles in loop mode. Default `60` |
+| `M0LT_DB_PATH` | Optional. Default `data/m0lt.db` |
+| `M0LT_LOG_FILE` | Optional. Default `logs/m0lt.log` |
+
+### 3. Try one night
+
+```bash
+npx tsx --env-file=$HOME/.m0lt-secrets.env src/run.ts
+```
+
+This runs one full cycle: **Scout → Sentry → Tester → Fixer → Herald**. Progress goes to `logs/m0lt.log`, not the screen:
+
+```bash
+tail -f logs/m0lt.log
+```
+
+### 4. Run it overnight
+
+```bash
+tmux new -s m0lt
+systemd-inhibit --what=idle:sleep:handle-lid-switch --why="M0LT night shift" \
+  bash -c 'while true; do npx tsx --env-file=$HOME/.m0lt-secrets.env src/run.ts --loop; sleep 10; done'
+```
+
+- `--loop` runs a cycle every `M0LT_INTERVAL_MINUTES` and writes a heartbeat line every 5 minutes while idle.
+- `systemd-inhibit` stops the laptop from sleeping while M0LT runs.
+- The `while` loop restarts M0LT if it ever crashes. Every finished step is checkpointed in SQLite, so a restarted run **resumes where it stopped** instead of starting over.
+- Detach with `ctrl+b` then `d`. Come back with `tmux attach -t m0lt`.
+
+On a server, use a systemd service instead, with `Restart=always` and `EnvironmentFile=` pointing at your secrets file.
+
+### 5. Read the Morning Report
+
+The report arrives in Discord. To open the full web version:
+
+```bash
+npm run api                 # terminal 1: read-only API on port 3001
+cd web && npm install && npm run dev    # terminal 2: open http://localhost:5173
+```
+
+Add `?sample=example` to the address to see a labelled example report without running anything.
+
+### Try it on our demo repo
+
+[`m0lt-demo-app`](https://github.com/ParanormalRave/m0lt-demo-app) is a tiny Express 4 app with one test. Upgrading it to Express 5 breaks it on purpose, because Express 5 removed `req.param()`. Point `M0LT_REPO_URL` at it to watch the whole crew work: the Tester catches the break, Tirion rewrites the route, SonarQube checks the fix, and the Morning Report marks it **FIXED**.
+
+### Useful commands
+
+| Command | What it does |
+|---|---|
+| `npm test` | All unit tests (API, store, every agent, runner) |
+| `npm start` | Loop mode. Reads its config from the environment |
+| `npm run run:once` | One cycle. Reads its config from the environment |
+| `npm run api` | The read-only API the web report uses |
+| `npm run typecheck` | TypeScript check |
+
+### Known limitations
+
+- If `npm install` fails inside the sandbox because of the **network**, the Tester currently records it as a failed test, so the Fixer may try to fix code that isn't broken. Run M0LT on a stable connection.
+- Free model tiers have daily request limits. If the Fixer's model is rate-limited, the upgrade is marked **BREAKS** and retried on the next night.
+- Only `npm` projects with a `package.json` are supported.
