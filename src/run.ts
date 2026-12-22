@@ -220,18 +220,47 @@ function isNetworkFailure(output: string): boolean {
   return NETWORK_ERRORS.some((code) => output.includes(code));
 }
 
-export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
-  const config: RunConfig = {
-    ...configFromEnv(deps.env ?? process.env),
-    ...(deps.config ?? {}),
-  };
-  const store = deps.store;
-  const fetchImpl = deps.fetchImpl ?? globalThis.fetch;
-  const webhookUrl = deps.discordWebhookUrl ?? process.env.M0LT_DISCORD_WEBHOOK ?? "";
+/** Everything one cycle's stages share. Rebuilt from the store after a restart. */
+export interface CycleState {
+  deps: RunDeps;
+  config: RunConfig;
+  store: Store;
+  storeAug: Store & { _db: any; _insertUpgrade: any };
+  fetchImpl: typeof fetch;
+  webhookUrl: string;
+  reportUrl: string;
+  readStepDetail: (runId: string, key: string) => string | null;
+  ctx: StepContext;
+  runId: string;
+  resumed: boolean;
+  repoDir: string | null;
+  completed: string[];
+  skipped: string[];
+  failed: string[];
+}
 
-  const reportUrl = deps.discordReportUrl ?? process.env.M0LT_REPORT_URL ?? "";
-  // The store returned by createStore carries _db and _insertUpgrade; these casts
-  // only widen the injected (real) store for addUpgrade and readStepDetail.
+function track(s: CycleState, key: string, outcome: StepOutcome): void {
+  if (outcome === "completed") s.completed.push(key);
+  else if (outcome === "skipped") s.skipped.push(key);
+  else s.failed.push(key);
+}
+
+/** After a restart, Scout may be skipped: read the repo folder back from its saved step. */
+function recoverRepoDir(s: CycleState): void {
+  if (s.repoDir) return;
+  const detail = s.readStepDetail(s.runId, "scout");
+  if (!detail) return;
+  try {
+    s.repoDir = (JSON.parse(detail) as ScoutStepDetail).repoDir;
+  } catch {
+    s.repoDir = null;
+  }
+}
+
+/** Resumes the active run, or starts a new one, and returns the state the stages share. */
+export async function startCycle(deps: RunDeps): Promise<CycleState> {
+  const config: RunConfig = { ...configFromEnv(deps.env ?? process.env), ...(deps.config ?? {}) };
+  const store = deps.store;
   const storeAug = store as Store & { _db: any; _insertUpgrade: any };
   const readStepDetail = (runId: string, key: string): string | null => {
     const row = storeAug._db
@@ -239,140 +268,104 @@ export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
       .get(runId, key) as { detail: string | null } | undefined;
     return row ? row.detail : null;
   };
-
-  // Ensure the log directory exists before the first line is appended.
   try {
     await fs.mkdir(path.dirname(config.logFile) || ".", { recursive: true });
   } catch {
     // best-effort: appendLogLine also swallows write errors
   }
 
-  // 1. If store.getActiveRun() exists -> resumeRun, else startRun.
   const active = store.getActiveRun();
   let resumed = false;
   let run;
   if (active) {
     run = store.resumeRun(active.id);
     resumed = true;
-    await appendLogLine(
-      config.logFile,
-      new Date().toISOString(),
-      "system",
-      "resumed",
-      "run.resumed",
-      `Restart ${run.restarts}`
-    );
+    await appendLogLine(config.logFile, new Date().toISOString(), "system", "resumed", "run.resumed", `Restart ${run.restarts}`);
   } else {
     run = store.startRun(projectFromRepoUrl(config.repoUrl));
     await logEvent({ store, runId: run.id, logFile: config.logFile }, "system", "started", "run.start", run.project);
   }
-  const runId = run.id;
 
-  const ctx: StepContext = { store, runId, logFile: config.logFile };
-  const completed: string[] = [];
-  const skipped: string[] = [];
-  const failed: string[] = [];
-
-  const track = (key: string, outcome: StepOutcome): void => {
-    if (outcome === "completed") completed.push(key);
-    else if (outcome === "skipped") skipped.push(key);
-    else failed.push(key);
+  const state: CycleState = {
+    deps, config, store, storeAug,
+    fetchImpl: deps.fetchImpl ?? globalThis.fetch,
+    webhookUrl: deps.discordWebhookUrl ?? process.env.M0LT_DISCORD_WEBHOOK ?? "",
+    reportUrl: deps.discordReportUrl ?? process.env.M0LT_REPORT_URL ?? "",
+    readStepDetail,
+    ctx: { store, runId: run.id, logFile: config.logFile },
+    runId: run.id,
+    resumed,
+    repoDir: null,
+    completed: [], skipped: [], failed: [],
   };
+  recoverRepoDir(state);
+  return state;
+}
 
-  // --- scout: cloneTargetRepo, readManifest, getLatestStable per dependency; record each outdated one as an upgrade row. ---
-  let repoDir: string | null = null;
-  const scoutOutcome = await runStep(ctx, "scout", "scout", async () => {
-    const clone = await (deps.cloneTargetRepoImpl ?? cloneTargetRepo)(config.repoUrl, runId);
-    repoDir = clone.repoDir;
-    const manifest = await (deps.readManifestImpl ?? readManifest)(clone.repoDir);
-    const existing = new Set(store.listUpgrades(runId).map((u: Upgrade) => u.name));
+export async function scoutStage(s: CycleState): Promise<void> {
+  const outcome = await runStep(s.ctx, "scout", "scout", async () => {
+    const clone = await (s.deps.cloneTargetRepoImpl ?? cloneTargetRepo)(s.config.repoUrl, s.runId);
+    s.repoDir = clone.repoDir;
+    const manifest = await (s.deps.readManifestImpl ?? readManifest)(clone.repoDir);
+    const existing = new Set(s.store.listUpgrades(s.runId).map((u: Upgrade) => u.name));
     const all = { ...manifest.dependencies, ...manifest.devDependencies };
-    let outdated = 0;
     for (const [name, range] of Object.entries(all)) {
       try {
-        const latest = await (deps.getLatestStableImpl ?? getLatestStable)(name, fetchImpl);
+        const latest = await (s.deps.getLatestStableImpl ?? getLatestStable)(name, s.fetchImpl);
         const current = baseVersion(range);
-        if (latest === current) continue;
-        if (existing.has(name)) continue;
-        addUpgrade(storeAug, runId, name, current, latest);
-        outdated++;
-        await logEvent(ctx, "scout", "completed", `scout.dep.${name}`, `${current} -> ${latest}`);
+        if (latest === current || existing.has(name)) continue;
+        addUpgrade(s.storeAug, s.runId, name, current, latest);
+        await logEvent(s.ctx, "scout", "completed", `scout.dep.${name}`, `${current} -> ${latest}`);
       } catch (error) {
         // One dependency failing must not stop the others.
-        await logEvent(
-          ctx,
-          "scout",
-          "failed",
-          `scout.dep.${name}`,
-          error instanceof Error ? error.message : String(error)
-        );
+        await logEvent(s.ctx, "scout", "failed", `scout.dep.${name}`, error instanceof Error ? error.message : String(error));
       }
     }
     const detail: ScoutStepDetail = { repoDir: clone.repoDir };
     return JSON.stringify(detail);
   });
-  track("scout", scoutOutcome);
+  track(s, "scout", outcome);
+  recoverRepoDir(s);
+}
 
-  if (!repoDir) {
-    const scoutDetail = readStepDetail(runId, "scout");
-    if (scoutDetail) {
-      try {
-        repoDir = (JSON.parse(scoutDetail) as ScoutStepDetail).repoDir;
-      } catch {
-        repoDir = null;
-      }
-    }
-  }
-
-  // --- sentry: queryOsv per upgrade; a CVE marks it URGENT. ---
-  for (const upgrade of store.listUpgrades(runId)) {
-    const outcome = await runStep(ctx, `sentry:${upgrade.name}`, "sentry", async () => {
-      const vulns = await (deps.queryOsvImpl ?? queryOsv)(upgrade.name, upgrade.from_version, fetchImpl);
+export async function sentryStage(s: CycleState): Promise<void> {
+  for (const upgrade of s.store.listUpgrades(s.runId)) {
+    const outcome = await runStep(s.ctx, `sentry:${upgrade.name}`, "sentry", async () => {
+      const vulns = await (s.deps.queryOsvImpl ?? queryOsv)(upgrade.name, upgrade.from_version, s.fetchImpl);
       if (vulns.length > 0) {
         const summary = vulns.map((v) => `${v.id} (${v.severity})`).join(", ");
-        store.setVerdict(runId, upgrade.name, "URGENT", { detail: summary });
+        s.store.setVerdict(s.runId, upgrade.name, "URGENT", { detail: summary });
       }
       return JSON.stringify({ checked: upgrade.from_version, vulnerabilities: vulns.length });
     });
-    track(`sentry:${upgrade.name}`, outcome);
+    track(s, `sentry:${upgrade.name}`, outcome);
   }
+}
 
-  // --- tester: testUpgrade per upgrade; pass -> SAFE (URGENT stays URGENT). ---
-  for (const upgrade of store.listUpgrades(runId)) {
-    const current = upgrade;
-    const outcome = await runStep(ctx, `test:${upgrade.name}`, "tester", async () => {
-      if (!repoDir) {
-        throw new Error("repoDir unavailable: scout step did not complete");
-      }
-      const result = await (deps.testUpgradeImpl ?? testUpgrade)(
-        repoDir,
-        runId,
-        current.name,
-        current.to_version,
-        deps.testRunner
-      );
-            if (!result.passed && isNetworkFailure(result.outputTail)) {
-        store.setVerdict(runId, current.name, "REVIEW", {
+export async function testerStage(s: CycleState): Promise<void> {
+  for (const upgrade of s.store.listUpgrades(s.runId)) {
+    const outcome = await runStep(s.ctx, `test:${upgrade.name}`, "tester", async () => {
+      if (!s.repoDir) throw new Error("repoDir unavailable: scout step did not complete");
+      const result = await (s.deps.testUpgradeImpl ?? testUpgrade)(s.repoDir, s.runId, upgrade.name, upgrade.to_version, s.deps.testRunner);
+      if (!result.passed && isNetworkFailure(result.outputTail)) {
+        s.store.setVerdict(s.runId, upgrade.name, "REVIEW", {
           detail: "Couldn't download packages (network error), so it wasn't tested yet. M0LT will retry.",
         });
-        throw new Error(`network error while installing ${current.name}; will retry`);
+        throw new Error(`network error while installing ${upgrade.name}; will retry`);
       }
-      if (result.passed && current.verdict !== "URGENT") {
-        store.setVerdict(runId, current.name, "SAFE", { detail: "all tests pass" });
+      if (result.passed && upgrade.verdict !== "URGENT") {
+        s.store.setVerdict(s.runId, upgrade.name, "SAFE", { detail: "all tests pass" });
       }
-      const detail: TestStepDetail = {
-        passed: result.passed,
-        exitCode: result.exitCode,
-        outputTail: result.outputTail,
-      };
+      const detail: TestStepDetail = { passed: result.passed, exitCode: result.exitCode, outputTail: result.outputTail };
       return JSON.stringify(detail);
     });
-    track(`test:${upgrade.name}`, outcome);
+    track(s, `test:${upgrade.name}`, outcome);
   }
+}
 
-  // --- fixer: runFixer for upgrades whose tests failed. ---
-  for (const upgrade of store.listUpgrades(runId)) {
-    const testDetail = readStepDetail(runId, `test:${upgrade.name}`);
+export async function fixerStage(s: CycleState): Promise<void> {
+  for (const upgrade of s.store.listUpgrades(s.runId)) {
+    const testDetail = s.readStepDetail(s.runId, `test:${upgrade.name}`);
     if (!testDetail) continue;
     let parsed: TestStepDetail;
     try {
@@ -381,56 +374,66 @@ export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
       continue;
     }
     if (parsed.passed !== false) continue;
-    const outcome = await runStep(ctx, `fix:${upgrade.name}`, "fixer", async () => {
-      if (!repoDir) {
-        throw new Error("repoDir unavailable: scout step did not complete");
-      }
-      const fix = await (deps.runFixerImpl ?? runFixer)({
-        store,
-        runId,
+    const outcome = await runStep(s.ctx, `fix:${upgrade.name}`, "fixer", async () => {
+      if (!s.repoDir) throw new Error("repoDir unavailable: scout step did not complete");
+      const fix = await (s.deps.runFixerImpl ?? runFixer)({
+        store: s.store,
+        runId: s.runId,
         name: upgrade.name,
         fromVersion: upgrade.from_version,
         toVersion: upgrade.to_version,
-        repoDir,
+        repoDir: s.repoDir,
         failingOutput: parsed.outputTail ?? "",
       });
       return JSON.stringify({ verdict: fix.verdict, attempts: fix.attempts });
     });
-    track(`fix:${upgrade.name}`, outcome);
+    track(s, `fix:${upgrade.name}`, outcome);
   }
-if (failed.length === 0) {
-  // --- herald: buildReport, then postDiscord only when verdict counts differ from previous finished run. ---
-  const heraldOutcome = await runStep(ctx, "herald", "herald", async () => {
-    const report = await (deps.buildReportImpl ?? buildReport)(config.dbPath, runId);
-    const currentCounts = getVerdictCountsFromUpgrades(store.listUpgrades(runId));
-    const previousCounts = getPreviousVerdictCounts(storeAug, runId);
+}
 
+/** Herald only runs when nothing failed this cycle, so it always reports a complete night. */
+export async function heraldStage(s: CycleState): Promise<void> {
+  if (s.failed.length > 0) return;
+  const outcome = await runStep(s.ctx, "herald", "herald", async () => {
+    const report = await (s.deps.buildReportImpl ?? buildReport)(s.config.dbPath, s.runId);
+    const currentCounts = getVerdictCountsFromUpgrades(s.store.listUpgrades(s.runId));
+    const previousCounts = getPreviousVerdictCounts(s.storeAug, s.runId);
     let shouldPost = true;
     if (verdictCountsEqual(previousCounts, currentCounts)) {
       shouldPost = false;
-      await logEvent(ctx, "herald", "skipped", "herald.post", "verdict counts unchanged from previous run");
-    } else if (webhookUrl) {
-      await (deps.postDiscordImpl ?? postDiscord)(report, webhookUrl, {
-        fetchImpl,
-                ...(reportUrl ? { reportUrl } : {}),
+      await logEvent(s.ctx, "herald", "skipped", "herald.post", "verdict counts unchanged from previous run");
+    } else if (s.webhookUrl) {
+      await (s.deps.postDiscordImpl ?? postDiscord)(report, s.webhookUrl, {
+        fetchImpl: s.fetchImpl,
+        ...(s.reportUrl ? { reportUrl: s.reportUrl } : {}),
       } as PostDiscordOptions);
     } else {
-      await logEvent(ctx, "herald", "skipped", "herald.post", "discord webhook not configured");
+      await logEvent(s.ctx, "herald", "skipped", "herald.post", "discord webhook not configured");
     }
-
-    return JSON.stringify({ headline: report.headline, posted: Boolean(shouldPost && webhookUrl) });
+    return JSON.stringify({ headline: report.headline, posted: Boolean(shouldPost && s.webhookUrl) });
   });
-  track("herald", heraldOutcome);
+  track(s, "herald", outcome);
 }
-  // --- finishRun (only when every step is done, so failed steps are retried next cycle). ---
-  let finished = false;
-  if (allStepsDone(store, runId, readStepDetail)) {
-    store.finishRun(runId);
-    finished = true;
-    await logEvent(ctx, "system", "finished", "run.finish", "all steps done");
-  }
 
-  return { runId, resumed, finished, completed, skipped, failed };
+/** Finishes the run only when every step is done, so failed steps are retried next cycle. */
+export async function finishCycle(s: CycleState): Promise<RunCycleResult> {
+  let finished = false;
+  if (allStepsDone(s.store, s.runId, s.readStepDetail)) {
+    s.store.finishRun(s.runId);
+    finished = true;
+    await logEvent(s.ctx, "system", "finished", "run.finish", "all steps done");
+  }
+  return { runId: s.runId, resumed: s.resumed, finished, completed: s.completed, skipped: s.skipped, failed: s.failed };
+}
+
+export async function runCycle(deps: RunDeps): Promise<RunCycleResult> {
+  const s = await startCycle(deps);
+  await scoutStage(s);
+  await sentryStage(s);
+  await testerStage(s);
+  await fixerStage(s);
+  await heraldStage(s);
+  return finishCycle(s);
 }
 
 /** Writes a timestamped heartbeat line to the log file every heartbeatMs while waiting. */
