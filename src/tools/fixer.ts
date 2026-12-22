@@ -548,6 +548,18 @@ export async function attemptFix(opts: AttemptFixOptions): Promise<{ fixed: bool
 }
 
 /** runFixer executes the full fix pipeline: attemptFix → bumpDependency → pushFixBranch → getSonarGate, then stores a verdict. */
+/** "owner/repo" from an https GitHub URL, e.g. https://github.com/ParanormalRave/m0lt-demo-app -> ParanormalRave/m0lt-demo-app. */
+export function ownerRepoFromUrl(repoUrl: string): string {
+  try {
+    const parts = new URL(repoUrl).pathname.split("/").filter(Boolean).slice(0, 2);
+    if (parts.length < 2) return "";
+    const repo = parts[1].endsWith(".git") ? parts[1].slice(0, -4) : parts[1];
+    return `${parts[0]}/${repo}`;
+  } catch {
+    return "";
+  }
+}
+
 export async function runFixer(opts: {
   store: Store;
   runId: string;
@@ -608,18 +620,18 @@ export async function runFixer(opts: {
   // Push the fix branch and create a draft PR.
   const branchResult = await pushFixBranchImpl({
     repoDir,
-    ownerRepo: "github.com/m0lt/unknown",
+    ownerRepo: ownerRepoFromUrl(process.env.M0LT_REPO_URL ?? ""),
     name,
     toVersion,
-    token: "",
-    report: ""
+    token: process.env.GITHUB_TOKEN ?? "",
+    report: `M0LT upgraded ${name} to ${toVersion}. The upgrade broke the tests, Tirion patched the app code (tests and package.json untouched), and the tests pass again in a clean Podman sandbox. Draft PR: please review before merging.`
   } as PushFixBranchOptions);
 
   // Check the SonarQube quality gate.
   const gate = await getSonarGateImpl({
-    projectKey: name,
+    projectKey: process.env.SONAR_PROJECT_KEY ?? name,
     pullRequest: branchResult.prNumber,
-    sonarToken: ""
+    sonarToken: process.env.SONAR_TOKEN ?? ""
   } as GetSonarGateOptions);
 
   if (gate === "PASSED") {
