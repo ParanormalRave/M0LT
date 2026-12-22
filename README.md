@@ -142,11 +142,11 @@ Never commit `.env`. It's already listed in `.gitignore`.
 ## Roadmap
 
 - [x] Plan, contract and mock API
-- [ ] Scout and Sentry
-- [ ] Checkpoints and resume
-- [ ] Tester in Podman sandboxes
-- [ ] Morning Report and Discord
-- [ ] Fixer: Tirion patches checked by SonarQube
+- [x] Scout and Sentry
+- [x] Checkpoints and resume
+- [x] Tester in Podman sandboxes
+- [x] Morning Report and Discord
+- [x] Fixer: Tirion patches checked by SonarQube
 - [ ] 6+ hour unattended run log
 - [ ] Later: pip, Cargo and Go support; Telegram and email alerts
 
