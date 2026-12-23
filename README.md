@@ -8,6 +8,7 @@ Built with [Tirion](https://github.com/tirioncode/tirion) · Runs on [Omega](htt
 
 - **Live Morning Report:** https://m0lt.paranormalrave.dev
 - **6-hour run log:** [`runs/night-shift.log`](runs/night-shift.log) (unattended from 21:53 to 04:21 UTC and beyond, 22–23 Dec 2026, from line 126)
+- **Pull-the-plug test:** [`runs/pull-the-plug-test.log`](runs/pull-the-plug-test.log) (killed mid-Tester, Omega resumed from its checkpoint)
 - **A real fix by Tirion:** [m0lt-demo-app PR #1](https://github.com/ParanormalRave/m0lt-demo-app/pull/1), with SonarQube "Quality Gate passed"
 - Built for the WeMakeDevs **Night Shift** hackathon (Sonar × Future AGI)
 
