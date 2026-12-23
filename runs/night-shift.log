@@ -52,3 +52,435 @@ fatal: unable to access 'https://github.com/ParanormalRave/m0lt-demo-app/': Coul
 2026-12-22T20:05:12.244Z system heartbeat idle next cycle at 2026-12-22T20:35:11.620Z
 2026-12-22T20:10:12.348Z system heartbeat idle next cycle at 2026-12-22T20:35:11.620Z
 2026-12-22T20:15:12.483Z system heartbeat idle next cycle at 2026-12-22T20:35:11.620Z
+2026-12-22T20:20:12.598Z system heartbeat idle next cycle at 2026-12-22T20:35:11.620Z
+2026-12-22T20:25:12.710Z system heartbeat idle next cycle at 2026-12-22T20:35:11.620Z
+2026-12-22T20:30:12.812Z system heartbeat idle next cycle at 2026-12-22T20:35:11.620Z
+2026-12-22T20:35:11.719Z system heartbeat idle next cycle at 2026-12-22T20:35:11.620Z
+2026-12-22T20:35:11.743Z omega resumed workflow from saved checkpoint
+2026-12-22T20:35:11.773Z omega workflow.step.started tester
+2026-12-22T20:35:11.784Z system resumed run.resumed Restart 2
+2026-12-22T20:35:11.787Z tester started test:lodash.start 
+2026-12-22T20:35:33.208Z tester completed test:lodash.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 10s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nchanged 1 package, and audited 72 packages in 10s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n4 vulnerabilities (1 moderate, 3 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nTue, 22 Dec 2026 20:35:32 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (53.207395ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 205.43844\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-22T20:35:33.214Z tester started test:express.start 
+2026-12-22T20:37:07.457Z tester failed test:express.error network error while installing express; will retry
+2026-12-22T20:37:07.461Z tester started test:ms.start 
+2026-12-22T20:38:57.525Z tester failed test:ms.error network error while installing ms; will retry
+2026-12-22T20:38:57.527Z omega workflow.step.finished tester
+2026-12-22T20:38:57.532Z omega workflow.step.started fixer
+2026-12-22T20:38:57.533Z omega workflow.step.finished fixer
+2026-12-22T20:38:57.533Z omega workflow.step.started herald
+2026-12-22T20:38:57.534Z omega workflow.step.finished herald
+2026-12-22T20:38:57.535Z omega workflow.step.started finish
+2026-12-22T20:38:57.535Z omega workflow.step.finished finish
+2026-12-22T20:38:57.537Z omega workflow.step.started final
+2026-12-22T20:38:57.537Z omega workflow.step.finished final
+2026-12-22T20:38:57.538Z omega workflow.finished workflow_run_0758e255-b296-4cd9-b23d-836eefe7cad4
+2026-12-22T20:43:57.639Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T20:48:57.779Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T20:53:57.909Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T20:58:58.019Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T21:03:58.124Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T21:08:58.224Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T21:13:58.325Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T21:18:58.427Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T21:23:58.528Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T21:28:58.628Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T21:33:58.730Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T21:38:57.588Z system heartbeat idle next cycle at 2026-12-22T21:38:57.539Z
+2026-12-22T21:38:57.632Z omega workflow.step.started input
+2026-12-22T21:38:57.633Z omega workflow.step.finished input
+2026-12-22T21:38:57.634Z omega workflow.step.started scout
+2026-12-22T21:38:57.642Z system resumed run.resumed Restart 3
+2026-12-22T21:38:57.644Z scout skipped scout.skip already done
+2026-12-22T21:38:57.646Z omega workflow.step.finished scout
+2026-12-22T21:38:57.646Z omega workflow.step.started sentry
+2026-12-22T21:38:57.647Z sentry skipped sentry:lodash.skip already done
+2026-12-22T21:38:57.655Z sentry skipped sentry:express.skip already done
+2026-12-22T21:38:57.656Z sentry skipped sentry:ms.skip already done
+2026-12-22T21:38:57.657Z omega workflow.step.finished sentry
+2026-12-22T21:38:57.657Z omega workflow.step.started tester
+2026-12-22T21:38:57.661Z tester skipped test:lodash.skip already done
+2026-12-22T21:38:57.663Z tester started test:express.start 
+2026-12-22T21:39:22.541Z tester completed test:express.done {"passed":false,"exitCode":1,"outputTail":"\nadded 71 packages, and audited 72 packages in 5s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nadded 4 packages, removed 7 packages, changed 26 packages, and audited 69 packages in 19s\n\n31 packages are looking for funding\n  run `npm fund` for details\n\n1 high severity vulnerability\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\n✖ GET /hello greets by name (55.446276ms)\nTypeError: req.param is not a function\n    at /app/app.js:6:20\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at next (/app/node_modules/router/lib/route.js:163:13)\n    at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)\n    at handle (/app/node_modules/router/index.js:449:11)\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at /app/node_modules/router/index.js:309:15\n    at processParams (/app/node_modules/router/index.js:619:12)\n    at next (/app/node_modules/router/index.js:305:5)\n    at router.handle (/app/node_modules/router/index.js:187:3)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 203.776666\n\n✖ failing tests:\n\ntest at app.test.js:5:1\n✖ GET /hello greets by name (55.446276ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  500 !== 200\n  \n      at TestContext.<anonymous> (/app/app.test.js:10:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1439:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 500,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-22T21:39:22.542Z tester started test:ms.start 
+2026-12-22T21:39:31.646Z tester completed test:ms.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 7s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nremoved 1 package, changed 1 package, and audited 71 packages in 1s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nTue, 22 Dec 2026 21:39:31 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (55.999515ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 202.859854\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-22T21:39:31.648Z omega workflow.step.finished tester
+2026-12-22T21:39:31.650Z omega workflow.step.started fixer
+2026-12-22T21:39:31.651Z fixer started fix:express.start 
+2026-12-22T21:42:01.722Z fixer failed fix:express.error Command failed: /usr/bin/git push https://github.com/github.com/m0lt/unknown.git HEAD:refs/heads/m0lt/fix-express-5.3.0
+remote: Not Found
+fatal: repository 'https://github.com/github.com/m0lt/unknown.git/' not found
+
+remote: Not Found
+fatal: repository 'https://github.com/github.com/m0lt/unknown.git/' not found
+
+2026-12-22T21:42:01.735Z omega workflow.step.finished fixer
+2026-12-22T21:42:01.737Z omega workflow.step.started herald
+2026-12-22T21:42:01.739Z omega workflow.step.finished herald
+2026-12-22T21:42:01.741Z omega workflow.step.started finish
+2026-12-22T21:42:01.743Z omega workflow.step.finished finish
+2026-12-22T21:42:01.745Z omega workflow.step.started final
+2026-12-22T21:42:01.745Z omega workflow.step.finished final
+2026-12-22T21:42:01.749Z omega workflow.finished workflow_run_aa370e0b-4a7e-4ed3-94b7-1241c0d7cc4e
+2026-12-22T21:47:01.849Z system heartbeat idle next cycle at 2026-12-22T22:42:01.750Z
+2026-12-22T21:53:53.846Z omega night shift started
+2026-12-22T21:53:53.851Z omega workflow.step.started input
+2026-12-22T21:53:53.853Z omega workflow.step.finished input
+2026-12-22T21:53:53.855Z omega workflow.step.started scout
+2026-12-22T21:53:53.859Z system resumed run.resumed Restart 4
+2026-12-22T21:53:53.860Z scout skipped scout.skip already done
+2026-12-22T21:53:53.862Z omega workflow.step.finished scout
+2026-12-22T21:53:53.862Z omega workflow.step.started sentry
+2026-12-22T21:53:53.863Z sentry skipped sentry:lodash.skip already done
+2026-12-22T21:53:53.864Z sentry skipped sentry:express.skip already done
+2026-12-22T21:53:53.865Z sentry skipped sentry:ms.skip already done
+2026-12-22T21:53:53.866Z omega workflow.step.finished sentry
+2026-12-22T21:53:53.866Z omega workflow.step.started tester
+2026-12-22T21:53:53.866Z tester skipped test:lodash.skip already done
+2026-12-22T21:53:53.867Z tester skipped test:express.skip already done
+2026-12-22T21:53:53.868Z tester skipped test:ms.skip already done
+2026-12-22T21:53:53.869Z omega workflow.step.finished tester
+2026-12-22T21:53:53.870Z omega workflow.step.started fixer
+2026-12-22T21:53:53.870Z fixer started fix:express.start 
+2026-12-22T21:58:54.228Z fixer completed fix:express.done {"verdict":"BREAKS","attempts":2}
+2026-12-22T21:58:54.233Z omega workflow.step.finished fixer
+2026-12-22T21:58:54.237Z omega workflow.step.started herald
+2026-12-22T21:58:54.244Z herald started herald.start 
+2026-12-22T21:58:54.269Z herald skipped herald.post discord webhook not configured
+2026-12-22T21:58:54.275Z herald completed herald.done {"headline":"1 urgent, 1 safe, 1 breaks while you slept","posted":false}
+2026-12-22T21:58:54.279Z omega workflow.step.finished herald
+2026-12-22T21:58:54.285Z omega workflow.step.started finish
+2026-12-22T21:58:54.296Z system finished run.finish all steps done
+2026-12-22T21:58:54.304Z omega workflow.step.finished finish
+2026-12-22T21:58:54.309Z omega workflow.step.started final
+2026-12-22T21:58:54.312Z omega workflow.step.finished final
+2026-12-22T21:58:54.323Z omega workflow.finished workflow_run_f8496c1f-b888-43b4-8395-8ade35cc6380
+2026-12-22T22:03:54.424Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:08:54.525Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:13:54.555Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:18:54.656Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:23:54.681Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:28:54.782Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:33:54.883Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:38:54.985Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:43:55.086Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:48:55.159Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:53:55.260Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:58:54.326Z system heartbeat idle next cycle at 2026-12-22T22:58:54.324Z
+2026-12-22T22:58:54.330Z omega workflow.step.started input
+2026-12-22T22:58:54.331Z omega workflow.step.finished input
+2026-12-22T22:58:54.333Z omega workflow.step.started scout
+2026-12-22T22:58:54.350Z system started run.start ParanormalRave/m0lt-demo-app
+2026-12-22T22:58:54.353Z scout started scout.start 
+2026-12-22T22:59:02.161Z scout completed scout.dep.express 4.21.2 -> 5.3.0
+2026-12-22T22:59:02.527Z scout completed scout.dep.lodash 4.17.20 -> 4.18.1
+2026-12-22T22:59:02.747Z scout completed scout.dep.ms 2.1.2 -> 2.1.3
+2026-12-22T22:59:02.751Z scout completed scout.done {"repoDir":"/home/rave/M0LT/work/run_1797980334337/repo"}
+2026-12-22T22:59:02.755Z omega workflow.step.finished scout
+2026-12-22T22:59:02.757Z omega workflow.step.started sentry
+2026-12-22T22:59:02.758Z sentry started sentry:express.start 
+2026-12-22T22:59:05.207Z sentry completed sentry:express.done {"checked":"4.21.2","vulnerabilities":0}
+2026-12-22T22:59:05.211Z sentry started sentry:lodash.start 
+2026-12-22T22:59:05.782Z sentry completed sentry:lodash.done {"checked":"4.17.20","vulnerabilities":4}
+2026-12-22T22:59:05.785Z sentry started sentry:ms.start 
+2026-12-22T22:59:06.139Z sentry completed sentry:ms.done {"checked":"2.1.2","vulnerabilities":0}
+2026-12-22T22:59:06.143Z omega workflow.step.finished sentry
+2026-12-22T22:59:06.146Z omega workflow.step.started tester
+2026-12-22T22:59:06.148Z tester started test:lodash.start 
+2026-12-22T22:59:13.633Z tester completed test:lodash.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 3s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nchanged 1 package, and audited 72 packages in 2s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n4 vulnerabilities (1 moderate, 3 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nTue, 22 Dec 2026 22:59:13 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (71.730464ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 291.682268\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-22T22:59:13.635Z tester started test:express.start 
+2026-12-22T22:59:35.087Z tester completed test:express.done {"passed":false,"exitCode":1,"outputTail":"\nadded 71 packages, and audited 72 packages in 3s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nadded 4 packages, removed 7 packages, changed 26 packages, and audited 69 packages in 17s\n\n31 packages are looking for funding\n  run `npm fund` for details\n\n1 high severity vulnerability\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\n✖ GET /hello greets by name (69.17196ms)\nTypeError: req.param is not a function\n    at /app/app.js:6:20\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at next (/app/node_modules/router/lib/route.js:163:13)\n    at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)\n    at handle (/app/node_modules/router/index.js:449:11)\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at /app/node_modules/router/index.js:309:15\n    at processParams (/app/node_modules/router/index.js:619:12)\n    at next (/app/node_modules/router/index.js:305:5)\n    at router.handle (/app/node_modules/router/index.js:187:3)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 256.21216\n\n✖ failing tests:\n\ntest at app.test.js:5:1\n✖ GET /hello greets by name (69.17196ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  500 !== 200\n  \n      at TestContext.<anonymous> (/app/app.test.js:10:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1439:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 500,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-22T22:59:35.088Z tester started test:ms.start 
+2026-12-22T22:59:39.992Z tester completed test:ms.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 3s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nremoved 1 package, changed 1 package, and audited 71 packages in 2s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nTue, 22 Dec 2026 22:59:39 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (54.384086ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 186.640256\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-22T22:59:39.993Z omega workflow.step.finished tester
+2026-12-22T22:59:39.994Z omega workflow.step.started fixer
+2026-12-22T22:59:39.994Z fixer started fix:express.start 
+2026-12-22T23:10:39.447Z fixer completed fix:express.done {"verdict":"BREAKS","attempts":2}
+2026-12-22T23:10:39.448Z omega workflow.step.finished fixer
+2026-12-22T23:10:39.449Z omega workflow.step.started herald
+2026-12-22T23:10:39.450Z herald started herald.start 
+2026-12-22T23:10:39.456Z herald skipped herald.post verdict counts unchanged from previous run
+2026-12-22T23:10:39.458Z herald completed herald.done {"headline":"1 urgent, 1 safe, 1 breaks while you slept","posted":false}
+2026-12-22T23:10:39.459Z omega workflow.step.finished herald
+2026-12-22T23:10:39.460Z omega workflow.step.started finish
+2026-12-22T23:10:39.461Z system finished run.finish all steps done
+2026-12-22T23:10:39.463Z omega workflow.step.finished finish
+2026-12-22T23:10:39.463Z omega workflow.step.started final
+2026-12-22T23:10:39.463Z omega workflow.step.finished final
+2026-12-22T23:10:39.465Z omega workflow.finished workflow_run_138e4dc4-b20d-4795-ab91-333ad863bdf1
+2026-12-22T23:15:39.564Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-22T23:20:39.665Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-22T23:25:39.767Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-22T23:30:39.868Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-22T23:35:39.969Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-22T23:40:40.070Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-22T23:45:40.172Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-22T23:50:40.274Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-22T23:55:40.281Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-23T00:00:40.383Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-23T00:05:40.446Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-23T00:10:39.545Z system heartbeat idle next cycle at 2026-12-23T00:10:39.465Z
+2026-12-23T00:10:39.555Z omega workflow.step.started input
+2026-12-23T00:10:39.555Z omega workflow.step.finished input
+2026-12-23T00:10:39.556Z omega workflow.step.started scout
+2026-12-23T00:10:39.560Z system started run.start ParanormalRave/m0lt-demo-app
+2026-12-23T00:10:39.562Z scout started scout.start 
+2026-12-23T00:10:42.974Z scout completed scout.dep.express 4.21.2 -> 5.3.0
+2026-12-23T00:10:43.196Z scout completed scout.dep.lodash 4.17.20 -> 4.18.1
+2026-12-23T00:10:43.395Z scout completed scout.dep.ms 2.1.2 -> 2.1.3
+2026-12-23T00:10:43.413Z scout completed scout.done {"repoDir":"/home/rave/M0LT/work/run_1797984639558/repo"}
+2026-12-23T00:10:43.415Z omega workflow.step.finished scout
+2026-12-23T00:10:43.416Z omega workflow.step.started sentry
+2026-12-23T00:10:43.417Z sentry started sentry:express.start 
+2026-12-23T00:10:49.325Z sentry completed sentry:express.done {"checked":"4.21.2","vulnerabilities":0}
+2026-12-23T00:10:49.329Z sentry started sentry:lodash.start 
+2026-12-23T00:10:49.821Z sentry completed sentry:lodash.done {"checked":"4.17.20","vulnerabilities":4}
+2026-12-23T00:10:49.824Z sentry started sentry:ms.start 
+2026-12-23T00:10:50.156Z sentry completed sentry:ms.done {"checked":"2.1.2","vulnerabilities":0}
+2026-12-23T00:10:50.160Z omega workflow.step.finished sentry
+2026-12-23T00:10:50.161Z omega workflow.step.started tester
+2026-12-23T00:10:50.163Z tester started test:lodash.start 
+2026-12-23T00:11:05.878Z tester completed test:lodash.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 13s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nchanged 1 package, and audited 72 packages in 2s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n4 vulnerabilities (1 moderate, 3 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nWed, 23 Dec 2026 00:11:05 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (54.334332ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 193.180364\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T00:11:05.879Z tester started test:express.start 
+2026-12-23T00:11:22.413Z tester completed test:express.done {"passed":false,"exitCode":1,"outputTail":"\nadded 71 packages, and audited 72 packages in 2s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nadded 4 packages, removed 7 packages, changed 26 packages, and audited 69 packages in 13s\n\n31 packages are looking for funding\n  run `npm fund` for details\n\n1 high severity vulnerability\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\n✖ GET /hello greets by name (48.17917ms)\nTypeError: req.param is not a function\n    at /app/app.js:6:20\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at next (/app/node_modules/router/lib/route.js:163:13)\n    at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)\n    at handle (/app/node_modules/router/index.js:449:11)\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at /app/node_modules/router/index.js:309:15\n    at processParams (/app/node_modules/router/index.js:619:12)\n    at next (/app/node_modules/router/index.js:305:5)\n    at router.handle (/app/node_modules/router/index.js:187:3)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 182.634781\n\n✖ failing tests:\n\ntest at app.test.js:5:1\n✖ GET /hello greets by name (48.17917ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  500 !== 200\n  \n      at TestContext.<anonymous> (/app/app.test.js:10:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1439:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 500,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T00:11:22.414Z tester started test:ms.start 
+2026-12-23T00:11:27.042Z tester completed test:ms.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 3s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nremoved 1 package, changed 1 package, and audited 71 packages in 1s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nWed, 23 Dec 2026 00:11:26 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (51.205034ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 180.987615\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T00:11:27.043Z omega workflow.step.finished tester
+2026-12-23T00:11:27.044Z omega workflow.step.started fixer
+2026-12-23T00:11:27.044Z fixer started fix:express.start 
+2026-12-23T00:14:31.913Z fixer failed fix:express.error Command failed: /usr/bin/git push https://github.com/ParanormalRave/m0lt-demo-app.git HEAD:refs/heads/m0lt/fix-express-5.3.0
+To https://github.com/ParanormalRave/m0lt-demo-app.git
+ ! [rejected]        HEAD -> m0lt/fix-express-5.3.0 (fetch first)
+error: failed to push some refs to 'https://github.com/ParanormalRave/m0lt-demo-app.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+
+To https://github.com/ParanormalRave/m0lt-demo-app.git
+ ! [rejected]        HEAD -> m0lt/fix-express-5.3.0 (fetch first)
+error: failed to push some refs to 'https://github.com/ParanormalRave/m0lt-demo-app.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+
+2026-12-23T00:14:31.925Z omega workflow.step.finished fixer
+2026-12-23T00:14:31.926Z omega workflow.step.started herald
+2026-12-23T00:14:31.927Z omega workflow.step.finished herald
+2026-12-23T00:14:31.927Z omega workflow.step.started finish
+2026-12-23T00:14:31.928Z omega workflow.step.finished finish
+2026-12-23T00:14:31.929Z omega workflow.step.started final
+2026-12-23T00:14:31.930Z omega workflow.step.finished final
+2026-12-23T00:14:31.931Z omega workflow.finished workflow_run_6d68ea81-0ddd-4299-8064-1200afb86f39
+2026-12-23T00:19:31.999Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T00:24:32.112Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T00:29:32.225Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T00:34:32.269Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T00:39:32.370Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T00:44:32.471Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T00:49:32.572Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T00:54:32.663Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T00:59:32.760Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T01:04:32.861Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T01:09:32.946Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T01:14:32.033Z system heartbeat idle next cycle at 2026-12-23T01:14:31.932Z
+2026-12-23T01:14:32.047Z omega workflow.step.started input
+2026-12-23T01:14:32.047Z omega workflow.step.finished input
+2026-12-23T01:14:32.049Z omega workflow.step.started scout
+2026-12-23T01:14:32.051Z system resumed run.resumed Restart 1
+2026-12-23T01:14:32.052Z scout skipped scout.skip already done
+2026-12-23T01:14:32.053Z omega workflow.step.finished scout
+2026-12-23T01:14:32.054Z omega workflow.step.started sentry
+2026-12-23T01:14:32.054Z sentry skipped sentry:lodash.skip already done
+2026-12-23T01:14:32.056Z sentry skipped sentry:ms.skip already done
+2026-12-23T01:14:32.057Z sentry skipped sentry:express.skip already done
+2026-12-23T01:14:32.060Z omega workflow.step.finished sentry
+2026-12-23T01:14:32.061Z omega workflow.step.started tester
+2026-12-23T01:14:32.062Z tester skipped test:lodash.skip already done
+2026-12-23T01:14:32.063Z tester skipped test:ms.skip already done
+2026-12-23T01:14:32.064Z tester skipped test:express.skip already done
+2026-12-23T01:14:32.066Z omega workflow.step.finished tester
+2026-12-23T01:14:32.067Z omega workflow.step.started fixer
+2026-12-23T01:14:32.068Z fixer started fix:express.start 
+2026-12-23T01:14:32.072Z fixer completed fix:express.done {"verdict":"BREAKS","attempts":0}
+2026-12-23T01:14:32.074Z omega workflow.step.finished fixer
+2026-12-23T01:14:32.075Z omega workflow.step.started herald
+2026-12-23T01:14:32.076Z herald started herald.start 
+2026-12-23T01:14:32.080Z herald skipped herald.post verdict counts unchanged from previous run
+2026-12-23T01:14:32.083Z herald completed herald.done {"headline":"1 urgent, 1 safe, 1 breaks while you slept","posted":false}
+2026-12-23T01:14:32.084Z omega workflow.step.finished herald
+2026-12-23T01:14:32.086Z omega workflow.step.started finish
+2026-12-23T01:14:32.088Z system finished run.finish all steps done
+2026-12-23T01:14:32.090Z omega workflow.step.finished finish
+2026-12-23T01:14:32.092Z omega workflow.step.started final
+2026-12-23T01:14:32.092Z omega workflow.step.finished final
+2026-12-23T01:14:32.095Z omega workflow.finished workflow_run_f7431151-2bc9-41c2-8d0b-59975d6ee19d
+2026-12-23T01:19:32.196Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T01:24:32.302Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T01:29:32.375Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T01:34:32.446Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T01:39:32.507Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T01:44:32.612Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T01:49:32.714Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T01:54:32.817Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T01:59:32.918Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T02:04:32.946Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T02:09:33.000Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T02:14:32.102Z system heartbeat idle next cycle at 2026-12-23T02:14:32.095Z
+2026-12-23T02:14:32.112Z omega workflow.step.started input
+2026-12-23T02:14:32.113Z omega workflow.step.finished input
+2026-12-23T02:14:32.114Z omega workflow.step.started scout
+2026-12-23T02:14:32.122Z system started run.start ParanormalRave/m0lt-demo-app
+2026-12-23T02:14:32.124Z scout started scout.start 
+2026-12-23T02:14:40.562Z scout completed scout.dep.express 4.21.2 -> 5.3.0
+2026-12-23T02:14:40.791Z scout completed scout.dep.lodash 4.17.20 -> 4.18.1
+2026-12-23T02:14:40.983Z scout completed scout.dep.ms 2.1.2 -> 2.1.3
+2026-12-23T02:14:41.020Z scout completed scout.done {"repoDir":"/home/rave/M0LT/work/run_1797992072118/repo"}
+2026-12-23T02:14:41.025Z omega workflow.step.finished scout
+2026-12-23T02:14:41.026Z omega workflow.step.started sentry
+2026-12-23T02:14:41.027Z sentry started sentry:express.start 
+2026-12-23T02:14:46.879Z sentry completed sentry:express.done {"checked":"4.21.2","vulnerabilities":0}
+2026-12-23T02:14:46.882Z sentry started sentry:lodash.start 
+2026-12-23T02:14:47.399Z sentry completed sentry:lodash.done {"checked":"4.17.20","vulnerabilities":4}
+2026-12-23T02:14:47.402Z sentry started sentry:ms.start 
+2026-12-23T02:14:47.751Z sentry completed sentry:ms.done {"checked":"2.1.2","vulnerabilities":0}
+2026-12-23T02:14:47.754Z omega workflow.step.finished sentry
+2026-12-23T02:14:47.756Z omega workflow.step.started tester
+2026-12-23T02:14:47.757Z tester started test:lodash.start 
+2026-12-23T02:15:03.503Z tester completed test:lodash.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 8s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nchanged 1 package, and audited 72 packages in 7s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n4 vulnerabilities (1 moderate, 3 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nWed, 23 Dec 2026 02:15:03 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (42.356999ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 154.059752\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T02:15:03.504Z tester started test:express.start 
+2026-12-23T02:15:20.125Z tester completed test:express.done {"passed":false,"exitCode":1,"outputTail":"\nadded 71 packages, and audited 72 packages in 3s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nadded 4 packages, removed 7 packages, changed 26 packages, and audited 69 packages in 13s\n\n31 packages are looking for funding\n  run `npm fund` for details\n\n1 high severity vulnerability\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\n✖ GET /hello greets by name (39.476819ms)\nTypeError: req.param is not a function\n    at /app/app.js:6:20\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at next (/app/node_modules/router/lib/route.js:163:13)\n    at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)\n    at handle (/app/node_modules/router/index.js:449:11)\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at /app/node_modules/router/index.js:309:15\n    at processParams (/app/node_modules/router/index.js:619:12)\n    at next (/app/node_modules/router/index.js:305:5)\n    at router.handle (/app/node_modules/router/index.js:187:3)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 146.923977\n\n✖ failing tests:\n\ntest at app.test.js:5:1\n✖ GET /hello greets by name (39.476819ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  500 !== 200\n  \n      at TestContext.<anonymous> (/app/app.test.js:10:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1439:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 500,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T02:15:20.126Z tester started test:ms.start 
+2026-12-23T02:15:29.590Z tester completed test:ms.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 3s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nremoved 1 package, changed 1 package, and audited 71 packages in 6s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nWed, 23 Dec 2026 02:15:29 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (51.991252ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 166.594583\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T02:15:29.591Z omega workflow.step.finished tester
+2026-12-23T02:15:29.592Z omega workflow.step.started fixer
+2026-12-23T02:15:29.592Z fixer started fix:express.start 
+2026-12-23T02:18:33.541Z fixer completed fix:express.done {"verdict":"BREAKS","attempts":2}
+2026-12-23T02:18:33.542Z omega workflow.step.finished fixer
+2026-12-23T02:18:33.543Z omega workflow.step.started herald
+2026-12-23T02:18:33.544Z herald started herald.start 
+2026-12-23T02:18:33.553Z herald skipped herald.post verdict counts unchanged from previous run
+2026-12-23T02:18:33.555Z herald completed herald.done {"headline":"1 urgent, 1 safe, 1 breaks while you slept","posted":false}
+2026-12-23T02:18:33.557Z omega workflow.step.finished herald
+2026-12-23T02:18:33.557Z omega workflow.step.started finish
+2026-12-23T02:18:33.559Z system finished run.finish all steps done
+2026-12-23T02:18:33.560Z omega workflow.step.finished finish
+2026-12-23T02:18:33.561Z omega workflow.step.started final
+2026-12-23T02:18:33.561Z omega workflow.step.finished final
+2026-12-23T02:18:33.562Z omega workflow.finished workflow_run_64db5418-fdce-4f5c-822c-76d91a5cc6c2
+2026-12-23T02:23:33.651Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T02:28:33.704Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T02:33:33.799Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T02:38:33.900Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T02:43:33.907Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T02:48:33.991Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T02:53:34.009Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T02:58:34.079Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T03:03:34.180Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T03:08:34.282Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T03:13:34.304Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T03:18:33.609Z system heartbeat idle next cycle at 2026-12-23T03:18:33.562Z
+2026-12-23T03:18:33.612Z omega workflow.step.started input
+2026-12-23T03:18:33.612Z omega workflow.step.finished input
+2026-12-23T03:18:33.613Z omega workflow.step.started scout
+2026-12-23T03:18:33.627Z system started run.start ParanormalRave/m0lt-demo-app
+2026-12-23T03:18:33.629Z scout started scout.start 
+2026-12-23T03:18:40.921Z scout completed scout.dep.express 4.21.2 -> 5.3.0
+2026-12-23T03:18:41.130Z scout completed scout.dep.lodash 4.17.20 -> 4.18.1
+2026-12-23T03:18:41.299Z scout completed scout.dep.ms 2.1.2 -> 2.1.3
+2026-12-23T03:18:41.302Z scout completed scout.done {"repoDir":"/home/rave/M0LT/work/run_1797995913615/repo"}
+2026-12-23T03:18:41.304Z omega workflow.step.finished scout
+2026-12-23T03:18:41.305Z omega workflow.step.started sentry
+2026-12-23T03:18:41.306Z sentry started sentry:express.start 
+2026-12-23T03:18:46.999Z sentry completed sentry:express.done {"checked":"4.21.2","vulnerabilities":0}
+2026-12-23T03:18:47.002Z sentry started sentry:lodash.start 
+2026-12-23T03:18:47.432Z sentry completed sentry:lodash.done {"checked":"4.17.20","vulnerabilities":4}
+2026-12-23T03:18:47.434Z sentry started sentry:ms.start 
+2026-12-23T03:18:47.879Z sentry completed sentry:ms.done {"checked":"2.1.2","vulnerabilities":0}
+2026-12-23T03:18:47.882Z omega workflow.step.finished sentry
+2026-12-23T03:18:47.884Z omega workflow.step.started tester
+2026-12-23T03:18:47.885Z tester started test:lodash.start 
+2026-12-23T03:19:08.493Z tester completed test:lodash.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 18s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nchanged 1 package, and audited 72 packages in 2s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n4 vulnerabilities (1 moderate, 3 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nWed, 23 Dec 2026 03:19:08 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (61.479231ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 178.709724\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T03:19:08.494Z tester started test:express.start 
+2026-12-23T03:19:42.394Z tester completed test:express.done {"passed":false,"exitCode":1,"outputTail":"\nadded 71 packages, and audited 72 packages in 2s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nadded 4 packages, removed 7 packages, changed 26 packages, and audited 69 packages in 31s\n\n31 packages are looking for funding\n  run `npm fund` for details\n\n1 high severity vulnerability\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\n✖ GET /hello greets by name (39.132015ms)\nTypeError: req.param is not a function\n    at /app/app.js:6:20\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at next (/app/node_modules/router/lib/route.js:163:13)\n    at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)\n    at handle (/app/node_modules/router/index.js:449:11)\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at /app/node_modules/router/index.js:309:15\n    at processParams (/app/node_modules/router/index.js:619:12)\n    at next (/app/node_modules/router/index.js:305:5)\n    at router.handle (/app/node_modules/router/index.js:187:3)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 152.888206\n\n✖ failing tests:\n\ntest at app.test.js:5:1\n✖ GET /hello greets by name (39.132015ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  500 !== 200\n  \n      at TestContext.<anonymous> (/app/app.test.js:10:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1439:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 500,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T03:19:42.395Z tester started test:ms.start 
+2026-12-23T03:19:52.179Z tester completed test:ms.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 8s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nremoved 1 package, changed 1 package, and audited 71 packages in 1s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nWed, 23 Dec 2026 03:19:52 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (41.228329ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 145.176636\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T03:19:52.180Z omega workflow.step.finished tester
+2026-12-23T03:19:52.181Z omega workflow.step.started fixer
+2026-12-23T03:19:52.181Z fixer started fix:express.start 
+2026-12-23T03:21:28.716Z fixer failed fix:express.error Command failed: /usr/bin/git push https://github.com/ParanormalRave/m0lt-demo-app.git HEAD:refs/heads/m0lt/fix-express-5.3.0
+To https://github.com/ParanormalRave/m0lt-demo-app.git
+ ! [rejected]        HEAD -> m0lt/fix-express-5.3.0 (fetch first)
+error: failed to push some refs to 'https://github.com/ParanormalRave/m0lt-demo-app.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+
+To https://github.com/ParanormalRave/m0lt-demo-app.git
+ ! [rejected]        HEAD -> m0lt/fix-express-5.3.0 (fetch first)
+error: failed to push some refs to 'https://github.com/ParanormalRave/m0lt-demo-app.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+
+2026-12-23T03:21:28.720Z omega workflow.step.finished fixer
+2026-12-23T03:21:28.722Z omega workflow.step.started herald
+2026-12-23T03:21:28.724Z omega workflow.step.finished herald
+2026-12-23T03:21:28.727Z omega workflow.step.started finish
+2026-12-23T03:21:28.729Z omega workflow.step.finished finish
+2026-12-23T03:21:28.731Z omega workflow.step.started final
+2026-12-23T03:21:28.732Z omega workflow.step.finished final
+2026-12-23T03:21:28.736Z omega workflow.finished workflow_run_1ee26b2c-6ac3-414e-94b4-0dcd50e0014b
+2026-12-23T03:26:28.837Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T03:31:28.904Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T03:36:29.000Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T03:41:29.112Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T03:46:29.167Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T03:51:29.215Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T03:56:29.317Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T04:01:29.418Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T04:06:29.500Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T04:11:29.534Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T04:16:29.636Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T04:21:28.828Z system heartbeat idle next cycle at 2026-12-23T04:21:28.736Z
+2026-12-23T04:21:28.841Z omega workflow.step.started input
+2026-12-23T04:21:28.841Z omega workflow.step.finished input
+2026-12-23T04:21:28.843Z omega workflow.step.started scout
+2026-12-23T04:21:28.847Z system resumed run.resumed Restart 1
+2026-12-23T04:21:28.847Z scout skipped scout.skip already done
+2026-12-23T04:21:28.849Z omega workflow.step.finished scout
+2026-12-23T04:21:28.849Z omega workflow.step.started sentry
+2026-12-23T04:21:28.850Z sentry skipped sentry:lodash.skip already done
+2026-12-23T04:21:28.851Z sentry skipped sentry:ms.skip already done
+2026-12-23T04:21:28.852Z sentry skipped sentry:express.skip already done
+2026-12-23T04:21:28.853Z omega workflow.step.finished sentry
+2026-12-23T04:21:28.853Z omega workflow.step.started tester
+2026-12-23T04:21:28.854Z tester skipped test:lodash.skip already done
+2026-12-23T04:21:28.855Z tester skipped test:ms.skip already done
+2026-12-23T04:21:28.857Z tester skipped test:express.skip already done
+2026-12-23T04:21:28.858Z omega workflow.step.finished tester
+2026-12-23T04:21:28.859Z omega workflow.step.started fixer
+2026-12-23T04:21:28.859Z fixer started fix:express.start 
+2026-12-23T04:26:36.506Z fixer completed fix:express.done {"verdict":"BREAKS","attempts":2}
+2026-12-23T04:26:36.512Z omega workflow.step.finished fixer
+2026-12-23T04:26:36.514Z omega workflow.step.started herald
+2026-12-23T04:26:36.519Z herald started herald.start 
+2026-12-23T04:26:36.534Z herald skipped herald.post verdict counts unchanged from previous run
+2026-12-23T04:26:36.537Z herald completed herald.done {"headline":"1 urgent, 1 safe, 1 breaks while you slept","posted":false}
+2026-12-23T04:26:36.538Z omega workflow.step.finished herald
+2026-12-23T04:26:36.539Z omega workflow.step.started finish
+2026-12-23T04:26:36.541Z system finished run.finish all steps done
+2026-12-23T04:26:36.547Z omega workflow.step.finished finish
+2026-12-23T04:26:36.548Z omega workflow.step.started final
+2026-12-23T04:26:36.549Z omega workflow.step.finished final
+2026-12-23T04:26:36.550Z omega workflow.finished workflow_run_fe77057c-d64c-4437-bad2-9dd0f89b383c
+2026-12-23T04:31:36.651Z system heartbeat idle next cycle at 2026-12-23T05:26:36.551Z
+2026-12-23T04:36:36.759Z system heartbeat idle next cycle at 2026-12-23T05:26:36.551Z
+2026-12-23T04:41:36.894Z system heartbeat idle next cycle at 2026-12-23T05:26:36.551Z

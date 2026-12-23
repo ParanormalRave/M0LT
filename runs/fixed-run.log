@@ -1,0 +1,42 @@
+2026-12-23T00:11:48.082Z omega night shift started
+2026-12-23T00:11:48.088Z omega workflow.step.started input
+2026-12-23T00:11:48.091Z omega workflow.step.finished input
+2026-12-23T00:11:48.093Z omega workflow.step.started scout
+2026-12-23T00:11:48.097Z system started run.start ParanormalRave/m0lt-demo-app
+2026-12-23T00:11:48.099Z scout started scout.start 
+2026-12-23T00:11:55.372Z scout completed scout.dep.express 4.21.2 -> 5.3.0
+2026-12-23T00:11:55.587Z scout completed scout.dep.lodash 4.17.20 -> 4.18.1
+2026-12-23T00:11:55.774Z scout completed scout.dep.ms 2.1.2 -> 2.1.3
+2026-12-23T00:11:55.778Z scout completed scout.done {"repoDir":"/home/rave/M0LT/work/run_1797984708096/repo"}
+2026-12-23T00:11:55.783Z omega workflow.step.finished scout
+2026-12-23T00:11:55.785Z omega workflow.step.started sentry
+2026-12-23T00:11:55.787Z sentry started sentry:express.start 
+2026-12-23T00:12:01.452Z sentry completed sentry:express.done {"checked":"4.21.2","vulnerabilities":0}
+2026-12-23T00:12:01.455Z sentry started sentry:lodash.start 
+2026-12-23T00:12:01.979Z sentry completed sentry:lodash.done {"checked":"4.17.20","vulnerabilities":4}
+2026-12-23T00:12:01.983Z sentry started sentry:ms.start 
+2026-12-23T00:12:02.296Z sentry completed sentry:ms.done {"checked":"2.1.2","vulnerabilities":0}
+2026-12-23T00:12:02.301Z omega workflow.step.finished sentry
+2026-12-23T00:12:02.303Z omega workflow.step.started tester
+2026-12-23T00:12:02.306Z tester started test:lodash.start 
+2026-12-23T00:12:09.463Z tester completed test:lodash.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 4s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nchanged 1 package, and audited 72 packages in 2s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n4 vulnerabilities (1 moderate, 3 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nWed, 23 Dec 2026 00:12:09 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (55.741962ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 203.359272\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T00:12:09.465Z tester started test:express.start 
+2026-12-23T00:12:26.173Z tester completed test:express.done {"passed":false,"exitCode":1,"outputTail":"\nadded 71 packages, and audited 72 packages in 2s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nadded 4 packages, removed 7 packages, changed 26 packages, and audited 69 packages in 13s\n\n31 packages are looking for funding\n  run `npm fund` for details\n\n1 high severity vulnerability\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\n✖ GET /hello greets by name (48.59378ms)\nTypeError: req.param is not a function\n    at /app/app.js:6:20\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at next (/app/node_modules/router/lib/route.js:163:13)\n    at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)\n    at handle (/app/node_modules/router/index.js:449:11)\n    at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)\n    at /app/node_modules/router/index.js:309:15\n    at processParams (/app/node_modules/router/index.js:619:12)\n    at next (/app/node_modules/router/index.js:305:5)\n    at router.handle (/app/node_modules/router/index.js:187:3)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 187.43423\n\n✖ failing tests:\n\ntest at app.test.js:5:1\n✖ GET /hello greets by name (48.59378ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  500 !== 200\n  \n      at TestContext.<anonymous> (/app/app.test.js:10:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1439:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 500,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T00:12:26.174Z tester started test:ms.start 
+2026-12-23T00:12:31.763Z tester completed test:ms.done {"passed":true,"exitCode":0,"outputTail":"\nadded 71 packages, and audited 72 packages in 4s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\nremoved 1 package, changed 1 package, and audited 71 packages in 1s\n\n16 packages are looking for funding\n  run `npm fund` for details\n\n5 vulnerabilities (1 moderate, 4 high)\n\nTo address all issues, run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n\n> m0lt-demo-app@1.0.0 test\n> node --test\n\nWed, 23 Dec 2026 00:12:31 GMT express deprecated req.param(name): Use req.params, req.body, or req.query instead at app.js:6:20\n✔ GET /hello greets by name (54.834782ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 211.560824\n\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+2026-12-23T00:12:31.764Z omega workflow.step.finished tester
+2026-12-23T00:12:31.764Z omega workflow.step.started fixer
+2026-12-23T00:12:31.766Z fixer started fix:express.start 
+2026-12-23T00:14:54.674Z fixer completed fix:express.done {"verdict":"FIXED","attempts":1}
+2026-12-23T00:14:54.678Z omega workflow.step.finished fixer
+2026-12-23T00:14:54.680Z omega workflow.step.started herald
+2026-12-23T00:14:54.682Z herald started herald.start 
+2026-12-23T00:14:55.418Z herald completed herald.done {"headline":"1 urgent, 1 fixed, 1 safe while you slept","posted":true}
+2026-12-23T00:14:55.422Z omega workflow.step.finished herald
+2026-12-23T00:14:55.424Z omega workflow.step.started finish
+2026-12-23T00:14:55.431Z system finished run.finish all steps done
+2026-12-23T00:14:55.437Z omega workflow.step.finished finish
+2026-12-23T00:14:55.440Z omega workflow.step.started final
+2026-12-23T00:14:55.441Z omega workflow.step.finished final
+2026-12-23T00:14:55.448Z omega workflow.finished workflow_run_c6dd6265-9081-468f-9eb3-4ba285d13a6f
+2026-12-23T00:14:55.449Z omega night shift stopping
