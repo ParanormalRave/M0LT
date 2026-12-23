@@ -14,6 +14,13 @@ function trimTrailingSlashes(value: string): string {
 }
 const API_BASE = trimTrailingSlashes(import.meta.env.VITE_API_BASE ?? "");
 const IS_DEMO = import.meta.env.VITE_DEMO === "true";
+/** Static build (Vercel): the report files are exported into /data, so no API server is needed. */
+const IS_STATIC = import.meta.env.VITE_STATIC === "true";
+
+/** /api/reports/latest -> /data/reports/latest.json, /api/runs/<id>/log -> /data/runs/<id>/log.json */
+function staticPath(path: string): string {
+  return `/data${path.slice("/api".length)}.json`;
+}
 const TIMEOUT_MS = 8000;
 
 export type LoadResult =
@@ -46,7 +53,7 @@ export function readSampleName(search: string): SampleName | null {
 /** Fetches JSON and gives up after a few seconds so nobody waits on a dead server. */
 async function fetchJson(path: string): Promise<Response> {
   if (!/^\/api\/[A-Za-z0-9_/-]+$/.test(path)) throw new Error("Refusing an unexpected API path");
-  return fetch(`${API_BASE}${path}`, {
+  return fetch(IS_STATIC ? staticPath(path) : `${API_BASE}${path}`, {
     headers: { accept: "application/json" },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
